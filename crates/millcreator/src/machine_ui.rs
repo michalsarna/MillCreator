@@ -332,6 +332,7 @@ impl App {
             self.status = tr("Connect to the machine first (Device tab)").to_string();
             return;
         }
+        self.note_outside();
         let Some((all, secs)) = self.job_lines() else { return };
         let lines = match base_core::resume::plan(&all, from, self.device.safe_z, self.device.spindle.spin_up) {
             Ok(l) => l,
@@ -605,7 +606,12 @@ mod tests {
     #[test]
     fn a_job_stops_at_the_change_of_the_bit_and_its_time_is_counted_with_the_device() {
         let mut a = connected_app();
+        // An object beside the work area: the person is told when the machine starts.
+        let (w, _) = a.work_area();
+        a.scene.add(0, base_core::scene::Kind::Rect { w: 5.0, h: 5.0 }, base_core::geom::Xf::translate(w + 40.0, 10.0));
+        base_ui::area_note::tell(0, false);
         a.start_job();
+        assert_eq!(base_ui::area_note::shown().map(|o| o.count), Some(1));
         assert!(until(&mut a, 5.0, |a| a.machine.barrier.is_some()), "the demo job changes the bit");
         assert!(a.status.contains("Change the bit"), "{}", a.status);
         a.machine.continue_job();

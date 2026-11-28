@@ -1448,6 +1448,8 @@ impl App {
         self.update.tick(ctx, &update_glue::CONFIG);
         base_ui::alert_ui::window(ctx, &mut self.machine);
         self.program_options_window(ctx);
+        // Objects beside the work area, told when the preview, the G-code or the machine starts.
+        base_ui::area_note::show(ctx);
         if self.show_project_info {
             let info = base_ui::authorship_ui::Info { path: self.path.as_deref(), authorship: &self.kept.authorship };
             base_ui::authorship_ui::window(ctx, &mut self.show_project_info, &info);

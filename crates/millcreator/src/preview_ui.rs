@@ -28,6 +28,36 @@ impl App {
         self.make_program()
     }
 
+    /// How many objects of the job lie wholly beside its work area (each face or side beside its own), on layers that are milled,
+    /// and whether the job has more than one work area: they are left out of the preview, the G-code and the machine.
+    pub(crate) fn outside_objects(&self) -> (usize, bool) {
+        let made = |l: usize| self.layers.get(l).is_some_and(|l| l.enabled);
+        match &self.two {
+            Some(t) if t.is_solid() => {
+                let n = (0..t.others.len()).map(|i| {
+                    let area = self.face_stock(i).1.area;
+                    self.face_scene(i).off_area(area.x, area.y, made)
+                });
+                (n.sum(), true)
+            }
+            Some(_) if !self.selection_only => {
+                let (w, h) = self.work_area();
+                let (a, b) = self.sides_scenes();
+                (a.off_area(w, h, made) + b.map_or(0, |b| b.off_area(w, h, made)), true)
+            }
+            _ => {
+                let (w, h) = self.work_area();
+                (self.job_scene().off_area(w, h, made), false)
+            }
+        }
+    }
+
+    /// Tell the person what the job leaves out beside its work area (nothing when all of it is on it).
+    pub(crate) fn note_outside(&self) {
+        let (n, several) = self.outside_objects();
+        base_ui::area_note::tell(n, several);
+    }
+
     /// The work area of the drawing that is shown: the face of a post or a block, else the work area of the machine.
     pub(crate) fn work_area(&self) -> (f64, f64) {
         match (self.solid(), &self.two) {
@@ -218,6 +248,7 @@ impl App {
 
     /// Open the 3D window with a fresh program.
     pub(crate) fn open_preview(&mut self) {
+        self.note_outside();
         self.prog = Some(self.preview_program());
         self.prog_rev = self.job_stamp();
         self.show_3d = true;
@@ -292,6 +323,7 @@ impl App {
     /// The G-code of the project as text in a tab of its own (coloured, open to edits); nothing is written to the disk. A project has
     /// one such tab: when it is open already it is shown (and made again when nothing was changed by hand).
     pub(crate) fn preview_gcode(&mut self) {
+        self.note_outside();
         if self.two.is_some() && !self.selection_only {
             // A two-sided job: asked first whether as one text or one for each side (`show_sides`).
             self.sides_save.ask_show();
