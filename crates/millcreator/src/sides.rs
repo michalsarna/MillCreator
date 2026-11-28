@@ -634,23 +634,23 @@ mod tests {
         let (w, _) = a.work_area();
         a.scene.add(0, Kind::Rect { w: 20.0, h: 20.0 }, Xf::translate(20.0, 20.0));
         a.scene.add(0, Kind::Rect { w: 20.0, h: 20.0 }, Xf::translate(w + 50.0, 20.0));
-        tell(0, false);
+        tell(0, 0, false);
         a.preview_gcode();
-        assert_eq!(shown(), Some(Outside { count: 1, several: false }), "one side: the work area");
+        assert_eq!(shown(), Some(Outside { count: 1, partly: 0, several: false }), "one side: the work area");
         a.make_two_sided(crate::materials::FlipAxis::SideToSide);
         a.show_side(true);
         a.scene.add(0, Kind::Rect { w: 20.0, h: 20.0 }, Xf::translate(30.0, 30.0));
         a.scene.add(0, Kind::Rect { w: 20.0, h: 20.0 }, Xf::translate(-80.0, 30.0));
         // Partly on the work area: it is in the job.
         a.scene.add(0, Kind::Rect { w: 20.0, h: 20.0 }, Xf::translate(-10.0, 60.0));
-        tell(0, false);
+        tell(0, 0, false);
         a.preview_gcode();
-        assert_eq!(shown(), Some(Outside { count: 2, several: true }), "one beside each side");
-        tell(0, false);
+        assert_eq!(shown(), Some(Outside { count: 2, partly: 1, several: true }), "one beside each side, one across the edge");
+        tell(0, 0, false);
         a.refresh_gcode_text_after(std::time::Duration::ZERO);
         assert_eq!(shown(), None, "not when the G-code is made again by itself");
         a.open_preview();
-        assert_eq!(shown(), Some(Outside { count: 2, several: true }), "the preview");
+        assert_eq!(shown(), Some(Outside { count: 2, partly: 1, several: true }), "the preview");
         // On a layer that is not milled it does not count.
         a.layers[0].enabled = false;
         a.open_preview();

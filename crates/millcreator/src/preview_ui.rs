@@ -28,34 +28,37 @@ impl App {
         self.make_program()
     }
 
-    /// How many objects of the job lie wholly beside its work area (each face or side beside its own), on layers that are milled,
-    /// and whether the job has more than one work area: they are left out of the preview, the G-code and the machine.
-    pub(crate) fn outside_objects(&self) -> (usize, bool) {
+    /// How many objects of the job lie wholly beside its work area (each face or side beside its own) and how many reach beyond its
+    /// edge, on layers that are milled, and whether the job has more than one work area. The first are left out of the preview,
+    /// the G-code and the machine.
+    pub(crate) fn outside_objects(&self) -> (usize, usize, bool) {
         let made = |l: usize| self.layers.get(l).is_some_and(|l| l.enabled);
-        match &self.two {
+        let add = |a: (usize, usize), b: (usize, usize)| (a.0 + b.0, a.1 + b.1);
+        let ((off, partly), several) = match &self.two {
             Some(t) if t.is_solid() => {
                 let n = (0..t.others.len()).map(|i| {
                     let area = self.face_stock(i).1.area;
-                    self.face_scene(i).off_area(area.x, area.y, made)
+                    self.face_scene(i).outside_area(area.x, area.y, made)
                 });
-                (n.sum(), true)
+                (n.fold((0, 0), add), true)
             }
             Some(_) if !self.selection_only => {
                 let (w, h) = self.work_area();
                 let (a, b) = self.sides_scenes();
-                (a.off_area(w, h, made) + b.map_or(0, |b| b.off_area(w, h, made)), true)
+                (add(a.outside_area(w, h, made), b.map_or((0, 0), |b| b.outside_area(w, h, made))), true)
             }
             _ => {
                 let (w, h) = self.work_area();
-                (self.job_scene().off_area(w, h, made), false)
+                (self.job_scene().outside_area(w, h, made), false)
             }
-        }
+        };
+        (off, partly, several)
     }
 
     /// Tell the person what the job leaves out beside its work area (nothing when all of it is on it).
     pub(crate) fn note_outside(&self) {
-        let (n, several) = self.outside_objects();
-        base_ui::area_note::tell(n, several);
+        let (off, partly, several) = self.outside_objects();
+        base_ui::area_note::tell(off, partly, several);
     }
 
     /// The work area of the drawing that is shown: the face of a post or a block, else the work area of the machine.
