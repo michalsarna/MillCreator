@@ -628,6 +628,52 @@ mod tests {
     /// Preview G-code of a two-sided job asks how, then shows one tab with the whole job or a tab for each side; the tab of side B is
     /// made again with the project like the other one.
     #[test]
+    fn a_shape_clicked_in_the_g_code_selects_its_object_on_its_side() {
+        use base_ui::two_sided::SaveSides;
+        let mut a = crate::tests::app();
+        a.stock.width = 300.0;
+        a.stock.height = 200.0;
+        // Every object of its own size: the shape cut around it is as much bigger on both axes.
+        let mut ids_a = vec![];
+        for (i, (w, h, x, y)) in [(20.0, 30.0, 20.0, 20.0), (40.0, 12.0, 150.0, 30.0), (15.0, 15.0, 60.0, 120.0), (55.0, 25.0, 200.0, 140.0)].into_iter().enumerate() {
+            let id = if i == 2 { a.scene.add(0, Kind::Ellipse { w, h }, Xf::translate(x, y)) } else { a.scene.add(0, Kind::Rect { w, h }, Xf::translate(x, y)) };
+            ids_a.push(id);
+        }
+        a.make_two_sided(crate::materials::FlipAxis::SideToSide);
+        a.show_side(true);
+        let ids_b = vec![a.scene.add(0, Kind::Rect { w: 33.0, h: 21.0 }, Xf::translate(30.0, 40.0)), a.scene.add(0, Kind::Rect { w: 18.0, h: 44.0 }, Xf::translate(220.0, 100.0))];
+        a.show_side(false);
+        let slot = a.slot;
+        a.show_sides(SaveSides::OneFileWithHold);
+        let text = a.gcode_texts.iter().find(|g| g.slot == slot).expect("the tab").text.clone();
+        let mut g = base_ui::gcode_text_ui::GcodeText::new(slot, "t.nc", text);
+        let shapes: Vec<usize> = g.stages().iter().filter(|s| matches!(s.kind, base_ui::gcode_text_ui::StageKind::Shape(_))).map(|s| s.line).collect();
+        assert_eq!(shapes.len(), 6, "{}", g.text);
+        let mut found = vec![];
+        for line in shapes {
+            let l = g.locate(line).expect("a shape that cuts");
+            a.show_located(slot, &l);
+            assert_eq!(a.two.as_ref().map(|t| t.shown), Some(l.face), "its side is shown");
+            assert_eq!(a.ed.sel.len(), 1);
+            let id = a.ed.sel[0];
+            let b = a.scene.shapes.iter().find(|s| s.id == id).and_then(|s| s.bounds()).unwrap();
+            // In the middle of the work area, at the zoom it had, and kept there (not fitted again).
+            let centre = base_core::geom::Pt::new((b.min.x + b.max.x) / 2.0, (b.min.y + b.max.y) / 2.0);
+            let at = base_ui::editor::EditorHost::w2s(&a, egui::Pos2::ZERO, centre);
+            let (w, h) = a.ed.canvas_avail;
+            assert!((at.x - w / 2.0).abs() < 1.0 && (at.y - h / 2.0).abs() < 1.0, "in the middle: {at:?} of {w} x {h}");
+            assert!(!a.ed.view.need_fit && !a.ed.view.auto_fit);
+            let (dw, dh) = (l.shape[2] - l.shape[0] - b.width(), l.shape[3] - l.shape[1] - b.height());
+            assert!((dw - dh).abs() < 0.05 && dw.abs() < 10.0, "line {line}: the shape {:?} is not object {id} ({} x {})", l.shape, b.width(), b.height());
+            found.push((l.face, id));
+        }
+        found.sort();
+        let mut all: Vec<(usize, u64)> = ids_a.iter().map(|i| (0, *i)).chain(ids_b.iter().map(|i| (1, *i))).collect();
+        all.sort();
+        assert_eq!(found, all, "every object found once, on its side");
+    }
+
+    #[test]
     fn the_g_code_of_a_two_sided_job_is_shown_whole_or_a_tab_for_each_side() {
         use base_ui::two_sided::{SaveSides, SIDE_B_TEXT};
         let mut a = crate::tests::app();
