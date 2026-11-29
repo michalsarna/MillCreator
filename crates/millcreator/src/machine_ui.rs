@@ -609,7 +609,7 @@ mod tests {
         // An object beside the work area: the person is told when the machine starts.
         let (w, _) = a.work_area();
         a.scene.add(0, base_core::scene::Kind::Rect { w: 5.0, h: 5.0 }, base_core::geom::Xf::translate(w + 40.0, 10.0));
-        base_ui::area_note::tell(0, false);
+        base_ui::area_note::tell(0, 0, false);
         a.start_job();
         assert_eq!(base_ui::area_note::shown().map(|o| o.count), Some(1));
         assert!(until(&mut a, 5.0, |a| a.machine.barrier.is_some()), "the demo job changes the bit");

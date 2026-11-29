@@ -10,8 +10,8 @@ Each release gets the next version number. Newest first.
 * **The right button on a stage** of the list: **Fold** / **Unfold**, and **Preview**: a window with only that shape on the material of the whole job, as if nothing else were made, with its length of cut and time.
 * **Program options with Save and Cancel** at the bottom of the window; the options scroll above them. Cancel puts back what the options were when the window opened; the typeface and size of the G-code editor are taken only when the window is saved or closed.
 * **The list of layers**: the name on the left, cut short with … when it does not fit, and the number of shapes in one column on the right.
-* **Objects beside the work area are told**: when the preview opens, the G-code is shown or the machine starts, a note at the bottom of the window says how many objects lie wholly beside the work area (or beside the work areas of the sides or faces) and are not in the job.
-* baseCreator v3.0.3 (v3.0.1: the window of the preview of one shape keeps its size; it grew up to the height of the screen).
+* **Objects beside the work area are told**: when the preview opens, the G-code is shown or the machine starts, a note at the bottom of the window says how many objects lie wholly beside the work area (or beside the work areas of the sides or faces) and are not in the job, and how many reach beyond its edge.
+* baseCreator v3.0.4 (v3.0.1: the window of the preview of one shape keeps its size; it grew up to the height of the screen).
 
 ## v1.1.1
 
