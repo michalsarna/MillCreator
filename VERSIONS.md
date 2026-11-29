@@ -2,7 +2,7 @@
 
 Each release gets the next version number. Newest first.
 
-## v1.1.3 (not released yet)
+## v1.1.3
 
 * **The animation of the preview stops when you click away from it**: a click on the drawing beside the preview, in another window of the program or in another program pauses the lasering, milling or drawing being played; the controls of the preview and the list of speeds do not.
 * baseCreator v3.0.6.
