@@ -87,9 +87,14 @@ fn seg_dist(a: Pt, b: Pt, p: Pt) -> f64 {
 }
 
 /// The height map of the shapes (each a list of closed outlines, holes included, in the coordinates of the page) on a grid of
-/// `step` mm round them, `margin` mm wider than their box (where a raised shape has its background cut away).
-pub fn height_map(shapes: &[Vec<Polyline>], model: &Model, depth: f64, step: f64, margin: f64) -> Option<HeightMap> {
-    let all: Vec<&Polyline> = shapes.iter().flatten().filter(|p| p.closed && p.pts.len() >= 3).collect();
+/// `step` mm round them, `margin` mm wider than their box (where a raised shape has its background cut away). With a `boundary`
+/// (closed outlines of the page) the grid is its box instead and nothing is cut outside of it; a raised shape has the whole
+/// inside of the boundary round it cut down.
+pub fn height_map(shapes: &[Vec<Polyline>], model: &Model, depth: f64, step: f64, margin: f64, boundary: Option<&[Polyline]>) -> Option<HeightMap> {
+    let all: Vec<&Polyline> = match boundary {
+        Some(b) => b.iter().filter(|p| p.closed && p.pts.len() >= 3).collect(),
+        None => shapes.iter().flatten().filter(|p| p.closed && p.pts.len() >= 3).collect(),
+    };
     let mut lo = Pt::new(f64::INFINITY, f64::INFINITY);
     let mut hi = Pt::new(f64::NEG_INFINITY, f64::NEG_INFINITY);
     for p in all.iter().flat_map(|p| &p.pts) {
@@ -99,7 +104,7 @@ pub fn height_map(shapes: &[Vec<Polyline>], model: &Model, depth: f64, step: f64
     if !lo.x.is_finite() {
         return None;
     }
-    let m = if model.raised { margin.max(0.0) } else { 0.0 };
+    let m = if model.raised && boundary.is_none() { margin.max(0.0) } else { 0.0 };
     let (lo, hi) = (Pt::new(lo.x - m, lo.y - m), Pt::new(hi.x + m, hi.y + m));
     let mut step = step.max(0.05);
     while ((hi.x - lo.x) / step).ceil() * ((hi.y - lo.y) / step).ceil() > MAX_CELLS as f64 {
@@ -135,9 +140,12 @@ pub fn height_map(shapes: &[Vec<Polyline>], model: &Model, depth: f64, step: f64
             }
         }
     }
+    let outside = |i: usize| boundary.is_some_and(|b| b.iter().filter(|q| q.contains(grid.centre(i % cols, i / cols))).count() % 2 == 0);
     let h = (0..cols * rows)
         .map(|i| {
-            if model.raised {
+            if outside(i) {
+                0.0
+            } else if model.raised {
                 // The background is cut down to the depth; the shape rises out of it to the top of the material.
                 if inside_any[i] { -depth * (1.0 - rise[i]) } else { -depth }
             } else if inside_any[i] {
@@ -161,7 +169,7 @@ mod tests {
     #[test]
     fn a_dome_rises_to_the_top_in_the_middle_and_a_sunken_slope_goes_down() {
         let m = Model::default();
-        let map = height_map(&[square(0.0, 0.0, 20.0)], &m, 4.0, 0.5, 3.0).unwrap();
+        let map = height_map(&[square(0.0, 0.0, 20.0)], &m, 4.0, 0.5, 3.0, None).unwrap();
         let at = |x: f64, y: f64| {
             let c = ((x - map.grid.min.x) / map.grid.step) as usize;
             let r = ((y - map.grid.min.y) / map.grid.step) as usize;
@@ -171,7 +179,7 @@ mod tests {
         assert!(at(0.3, 10.0) < -2.0, "near the edge it is low: {}", at(0.3, 10.0));
         assert!((at(-2.0, 10.0) + 4.0).abs() < 1e-9, "the background is cut to the depth");
         let sunk = Model { form: Form::Slope, raised: false, slope: 4.0 };
-        let map = height_map(&[square(0.0, 0.0, 20.0)], &sunk, 4.0, 0.5, 3.0).unwrap();
+        let map = height_map(&[square(0.0, 0.0, 20.0)], &sunk, 4.0, 0.5, 3.0, None).unwrap();
         let at = |x: f64, y: f64| {
             let c = ((x - map.grid.min.x) / map.grid.step) as usize;
             let r = ((y - map.grid.min.y) / map.grid.step) as usize;
@@ -190,7 +198,7 @@ mod tests {
         let mut hole = square(10.0, 10.0, 10.0);
         hole[0].pts.reverse();
         ring.append(&mut hole);
-        let map = height_map(&[ring], &Model { form: Form::Flat, raised: true, slope: 5.0 }, 2.0, 0.5, 2.0).unwrap();
+        let map = height_map(&[ring], &Model { form: Form::Flat, raised: true, slope: 5.0 }, 2.0, 0.5, 2.0, None).unwrap();
         let at = |x: f64, y: f64| map.at(((x - map.grid.min.x) / map.grid.step) as usize, ((y - map.grid.min.y) / map.grid.step) as usize);
         assert!(at(5.0, 5.0).abs() < 1e-9 && (at(15.0, 15.0) + 2.0).abs() < 1e-9);
     }

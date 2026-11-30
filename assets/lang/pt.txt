@@ -576,3 +576,11 @@
 575|{}: fresada depois de {}, que abre o lugar onde começa ({} mm de profundidade)
 576|{}: começa a {} mm de profundidade, mas nenhuma camada retira ali o material por cima: a fresa entra no material
 577|A fresa {} volta a ser posta depois de outra: com as suas camadas seguidas seria trocada menos vezes
+578|Limite
+579|Uma forma fechada à volta da talha (um círculo, um retângulo): uma forma 3D ou um relevo só são fresados dentro dela, uma gravação em V talha entre ela e as formas. É desenhada tracejada e não é fresada.
+580|Clique na forma no desenho (Esc: cancelar)
+581|Escolher no desenho
+582|A forma fica na camada como uma das suas formas
+583|{}: o limite está definido; é desenhado tracejado e não é fresado
+584|Clique numa forma fechada (círculo, retângulo, contorno) que limite a talha
+585|{}: o limite não é uma forma fechada: é ignorado

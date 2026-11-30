@@ -576,3 +576,11 @@
 575|{}: es fresa després de {}, que obre el lloc on comença ({} mm de profunditat)
 576|{}: comença a {} mm de profunditat, però cap capa no treu allà el material de sobre: la fresa entra al material
 577|La fresa {} es torna a posar després d'una altra: amb les seves capes una rere l'altra es canviaria menys sovint
+578|Límit
+579|Una forma tancada al voltant de la talla (un cercle, un rectangle): una forma 3D o un relleu només es fresen a dins, un gravat en V talla entre ella i les formes. Es dibuixa discontínua i no es fresa.
+580|Feu clic a la forma del dibuix (Esc: cancel·la)
+581|Tria al dibuix
+582|La forma es queda a la capa com una de les seves formes
+583|{}: el límit és establert; es dibuixa discontinu i no es fresa
+584|Feu clic a una forma tancada (cercle, rectangle, contorn) que limiti la talla
+585|{}: el límit no és una forma tancada: s’omet

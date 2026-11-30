@@ -576,3 +576,11 @@
 575|{}: difrais setelah {}, yang membuka tempat ia dimulai ({} mm dalam)
 576|{}: dimulai pada kedalaman {} mm, tetapi tidak ada lapisan yang membuang bahan di atasnya di sana: mata frais masuk ke bahan
 577|Mata frais {} dipasang lagi setelah yang lain: dengan lapisannya berurutan, mata frais lebih jarang diganti
+578|Batas
+579|Bentuk tertutup di sekeliling ukiran (lingkaran, persegi panjang): bentuk 3D atau relief hanya dipotong di dalamnya, V-carve mengukir di antara bentuk itu dan bentuk-bentuknya. Digambar putus-putus dan tidak dipotong.
+580|Klik bentuk pada gambar (Esc: batal)
+581|Pilih pada gambar
+582|Bentuk tetap di lapisan sebagai salah satu bentuknya
+583|{}: batas sudah diatur; digambar putus-putus dan tidak dipotong
+584|Klik bentuk tertutup (lingkaran, persegi panjang, garis luar) untuk membatasi ukiran
+585|{}: batas bukan bentuk tertutup: diabaikan

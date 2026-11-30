@@ -576,3 +576,11 @@
 575|{} : fraisé après {}, qui ouvre l'endroit où il commence ({} mm de profondeur)
 576|{} : il commence à {} mm de profondeur, mais aucun calque n'enlève la matière au-dessus à cet endroit : la fraise descend dans la matière
 577|La fraise {} est remise après une autre : avec ses calques à la suite, elle serait changée moins souvent
+578|Limite
+579|Une forme fermée autour de la sculpture (un cercle, un rectangle) : une forme 3D ou un relief n’est fraisé qu’à l’intérieur, une gravure en V sculpte entre elle et les formes. Elle est dessinée en pointillés et n’est pas fraisée.
+580|Cliquez sur la forme dans le dessin (Échap : annuler)
+581|Choisir dans le dessin
+582|La forme reste sur le calque comme une de ses formes
+583|{} : la limite est définie ; elle est dessinée en pointillés et n’est pas fraisée
+584|Cliquez sur une forme fermée (cercle, rectangle, contour) qui limite la sculpture
+585|{} : la limite n’est pas une forme fermée : elle est ignorée

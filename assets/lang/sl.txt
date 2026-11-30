@@ -576,3 +576,11 @@
 575|{}: rezka se po {}, ki odpre mesto, kjer se začne ({} mm globoko)
 576|{}: začne se {} mm globoko, a tam nobena plast ne odstrani materiala nad njo: rezkar gre v material
 577|Rezkar {} je znova vpet za drugim: z njegovimi plastmi zaporedoma bi ga menjali redkeje
+578|Meja
+579|Zaprta oblika okoli rezbarije (krog, pravokotnik): 3D oblika ali relief se rezkata le v njej, V-rezbarjenje rezbari med njo in oblikami. Riše se črtkano in se ne rezka.
+580|Kliknite obliko na risbi (Esc: prekliči)
+581|Izberi na risbi
+582|Oblika ostane na plasti kot ena od njenih oblik
+583|{}: meja je nastavljena; riše se črtkano in se ne rezka
+584|Kliknite zaprto obliko (krog, pravokotnik, obris), ki omeji rezbarijo
+585|{}: meja ni zaprta oblika: izpuščena je

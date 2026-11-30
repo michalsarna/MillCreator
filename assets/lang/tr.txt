@@ -576,3 +576,11 @@
 575|{}: başladığı yeri açan {} katmanından sonra frezelenir ({} mm derinlikte)
 576|{}: {} mm derinlikte başlıyor, ama orada üstündeki malzemeyi hiçbir katman kaldırmıyor: freze malzemeye iner
 577|Freze {} başka bir frezeden sonra yeniden takılıyor: katmanları art arda olsa daha seyrek değiştirilirdi
+578|Sınır
+579|Oymanın çevresinde kapalı bir şekil (daire, dikdörtgen): 3B şekil veya kabartma yalnızca içinde kesilir, V-oyma onunla şekiller arasında oyar. Kesikli çizgiyle çizilir ve kesilmez.
+580|Çizimdeki şekle tıklayın (Esc: iptal)
+581|Çizimde seç
+582|Şekil, katmanın şekillerinden biri olarak katmanda kalır
+583|{}: sınır ayarlandı; kesikli çizgiyle çizilir ve kesilmez
+584|Oymayı sınırlamak için kapalı bir şekle (daire, dikdörtgen, dış hat) tıklayın
+585|{}: sınır kapalı bir şekil değil: dışarıda bırakıldı

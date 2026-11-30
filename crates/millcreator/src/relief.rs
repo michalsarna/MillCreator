@@ -38,6 +38,18 @@ impl HeightMap {
     pub fn at(&self, c: usize, r: usize) -> f64 {
         self.h[r * self.grid.cols + c]
     }
+
+    /// Leave the material uncut outside of `bound` (closed outlines in the coordinates of the page, even-odd): the bit stays inside.
+    pub fn keep_inside(&mut self, bound: &[base_core::geom::Polyline]) {
+        for r in 0..self.grid.rows {
+            for c in 0..self.grid.cols {
+                let p = self.grid.centre_in_area(c, r);
+                if bound.iter().filter(|q| q.contains(p)).count() % 2 == 0 {
+                    self.h[r * self.grid.cols + c] = 0.0;
+                }
+            }
+        }
+    }
 }
 
 /// How far the cutting surface of the bit rises above its tip at the distance `d` from the axis; `None` where the bit has no

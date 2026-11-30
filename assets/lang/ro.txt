@@ -576,3 +576,11 @@
 575|{}: frezat după {}, care deschide locul unde începe ({} mm adâncime)
 576|{}: începe la {} mm adâncime, dar niciun strat nu îndepărtează acolo materialul de deasupra: freza intră în material
 577|Freza {} este pusă din nou după alta: cu straturile ei unul după altul ar fi schimbată mai rar
+578|Limită
+579|O formă închisă în jurul sculpturii (un cerc, un dreptunghi): o formă 3D sau un relief se frezează doar în interiorul ei, o gravură în V sculptează între ea și forme. Este desenată punctat și nu se frezează.
+580|Faceți clic pe formă în desen (Esc: anulare)
+581|Alege în desen
+582|Forma rămâne pe strat ca una dintre formele lui
+583|{}: limita este setată; este desenată punctat și nu se frezează
+584|Faceți clic pe o formă închisă (cerc, dreptunghi, contur) care să limiteze sculptura
+585|{}: limita nu este o formă închisă: este omisă

@@ -576,3 +576,11 @@
 575|{}: frézuje se po {}, která otevírá místo, kde začíná ({} mm hluboko)
 576|{}: začíná v hloubce {} mm, ale žádná vrstva tam neodebírá materiál nad ní: fréza jde do materiálu
 577|Fréza {} se znovu nasazuje po jiné: s jejími vrstvami za sebou by se měnila méně často
+578|Hranice
+579|Uzavřený tvar kolem řezby (kruh, obdélník): 3D tvar nebo reliéf se frézuje jen uvnitř něj, V-řezba vyřezává mezi ním a tvary. Kreslí se čárkovaně a nefrézuje se.
+580|Klikněte na tvar ve výkresu (Esc: zrušit)
+581|Vybrat ve výkresu
+582|Tvar zůstane ve vrstvě jako jeden z jejích tvarů
+583|{}: hranice je nastavena; kreslí se čárkovaně a nefrézuje se
+584|Klikněte na uzavřený tvar (kruh, obdélník, obrys), který ohraničí řezbu
+585|{}: hranice není uzavřený tvar: vynechává se

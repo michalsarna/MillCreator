@@ -576,3 +576,11 @@
 575|{}: gloda se nakon {}, koji otvara mjesto gdje počinje ({} mm dubine)
 576|{}: počinje na {} mm dubine, ali nijedan sloj ondje ne uklanja materijal iznad njega: glodalo ulazi u materijal
 577|Glodalo {} ponovno se stavlja nakon drugog: s njegovim slojevima jedan za drugim mijenjalo bi se rjeđe
+578|Granica
+579|Zatvoreni oblik oko rezbarije (krug, pravokutnik): 3D oblik ili reljef glodaju se samo unutar njega, V-rezbarenje rezbari između njega i oblika. Crta se isprekidano i ne glođe se.
+580|Kliknite oblik na crtežu (Esc: odustani)
+581|Odaberi na crtežu
+582|Oblik ostaje na sloju kao jedan od njegovih oblika
+583|{}: granica je postavljena; crta se isprekidano i ne glođe se
+584|Kliknite zatvoreni oblik (krug, pravokutnik, obris) koji ograničava rezbariju
+585|{}: granica nije zatvoreni oblik: izostavljena je

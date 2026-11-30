@@ -576,3 +576,11 @@
 575|{}: a(z) {} után marva, amely megnyitja a helyet, ahol kezdődik ({} mm mélyen)
 576|{}: {} mm mélyen kezdődik, de ott egyik réteg sem távolítja el fölötte az anyagot: a maró az anyagba megy
 577|A(z) {} marót egy másik után újra befogják: ha a rétegei egymás után jönnének, ritkábban kellene cserélni
+578|Határ
+579|Zárt alakzat a faragás körül (kör, téglalap): a 3D alakzatot vagy a domborművet csak a belsejében marja, a V-faragás közte és az alakzatok között farag. Szaggatott vonallal rajzolódik, és nem marja.
+580|Kattintson az alakzatra a rajzon (Esc: mégse)
+581|Kijelölés a rajzon
+582|Az alakzat a rétegen marad, annak egyik alakzataként
+583|{}: a határ be van állítva; szaggatott vonallal rajzolódik, és nem marja
+584|Kattintson egy zárt alakzatra (kör, téglalap, körvonal), amely határolja a faragást
+585|{}: a határ nem zárt alakzat: kimarad

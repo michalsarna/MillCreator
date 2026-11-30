@@ -377,6 +377,12 @@ impl Operation {
         matches!(self, Operation::ProfileOutside | Operation::ProfileInside | Operation::Pocket | Operation::OnPath | Operation::Bore | Operation::DogboneSlot | Operation::Drill)
     }
 
+    /// Can a closed shape bound the carving of the layer (`MillLayer::boundary`)? A V-carve, a 3D shape and a relief (of a picture
+    /// or of a 3D model).
+    pub fn has_boundary(self, picture: PictureMethod) -> bool {
+        matches!(self, Operation::VCarve | Operation::Shape3d) || (self == Operation::Picture && picture == PictureMethod::Relief)
+    }
+
     pub const ALL: [Operation; 17] = [Operation::ProfileOutside, Operation::ProfileInside, Operation::OnPath, Operation::Pocket, Operation::Drill, Operation::Picture, Operation::Face, Operation::Bore, Operation::Chamfer, Operation::DogboneSlot, Operation::VCarve, Operation::DragKnife, Operation::ThreadMill, Operation::Fluting, Operation::Moulding, Operation::Texture, Operation::Shape3d];
 
     pub fn label(self) -> &'static str {
@@ -442,6 +448,11 @@ pub struct MillLayer {
     /// in passes (`Operation::has_start`); 0 = from the top.
     #[serde(default, skip_serializing_if = "is_zero")]
     pub start: f64,
+    /// The id of the closed shape that bounds a carving (`Operation::has_boundary`): a 3D shape or a relief is cut only inside it
+    /// (round a raised shape its whole inside is cut down), a V-carve carves what lies between it and the shapes of the layer. The
+    /// shape is kept on this layer, drawn dashed and never cut itself. `None`: no boundary.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub boundary: Option<u64>,
     /// How deep one pass goes (mm).
     pub step_down: f64,
     /// How far the next ring of a pocket is, as a part of the diameter (percent).
@@ -608,6 +619,11 @@ impl MillLayer {
         v
     }
 
+    /// The boundary of the layer while its operation takes one (`Operation::has_boundary`).
+    pub fn active_boundary(&self) -> Option<u64> {
+        self.boundary.filter(|_| self.op.has_boundary(self.picture))
+    }
+
     /// Where the passes of the layer start below the top of the material (mm): its start, for an operation that has one.
     pub fn top(&self) -> f64 {
         if self.op.has_start() { self.start.max(0.0) } else { 0.0 }
@@ -679,6 +695,7 @@ pub fn default_layers(tools: &crate::tools::Library) -> Vec<MillLayer> {
                 tool: None,
                 depth,
                 start: 0.0,
+                boundary: None,
                 step_down: 1.0,
                 step_over_pct: 40.0,
                 feed: 800.0,
@@ -809,4 +826,9 @@ mod tests {
         // Older projects have no ranks: the order is the numbers.
         assert_eq!(layer_order(&default_layers(&lib)), (0..l.len()).collect::<Vec<_>>());
     }
+}
+
+/// Is the shape the boundary of the layer it is on (drawn dashed, not cut)?
+pub fn is_boundary(layers: &[MillLayer], s: &base_core::scene::Shape) -> bool {
+    layers.get(s.layer).and_then(MillLayer::active_boundary) == Some(s.id)
 }

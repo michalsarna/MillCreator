@@ -576,3 +576,11 @@
 575|{}: se fresa después de {}, que abre el lugar donde empieza ({} mm de profundidad)
 576|{}: empieza a {} mm de profundidad, pero ninguna capa quita allí el material de encima: la fresa entra en el material
 577|La fresa {} se vuelve a poner después de otra: con sus capas una tras otra se cambiaría menos a menudo
+578|Límite
+579|Una forma cerrada alrededor de la talla (un círculo, un rectángulo): una forma 3D o un relieve solo se fresan dentro de ella, un tallado en V talla entre ella y las formas. Se dibuja discontinua y no se fresa.
+580|Haz clic en la forma del dibujo (Esc: cancelar)
+581|Elegir en el dibujo
+582|La forma se queda en la capa como una de sus formas
+583|{}: el límite está fijado; se dibuja discontinuo y no se fresa
+584|Haz clic en una forma cerrada (círculo, rectángulo, contorno) que limite la talla
+585|{}: el límite no es una forma cerrada: se omite

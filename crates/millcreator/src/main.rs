@@ -5,6 +5,7 @@
 mod add_device_ui;
 mod autosave_glue;
 mod camera_glue;
+mod boundary;
 mod clear;
 mod backup_ui;
 mod cutting_calc;
@@ -380,6 +381,8 @@ struct App {
     tabs_state: workspaces::Tabs,
     /// The next click on the work area sets the zero of the program (the button in the device settings).
     pick_origin: bool,
+    /// The next click on a shape makes it the boundary of this layer (the button in the panel of the layer).
+    boundary_pick: Option<usize>,
     /// The icon of the work coordinate system is being dragged.
     wcs_drag: bool,
     /// The zero before the last pick or drag, for one step of undo (forgotten when something else is changed).
@@ -600,6 +603,7 @@ impl App {
             saved_rev: 0,
             tabs_state: Default::default(),
             pick_origin: false,
+            boundary_pick: None,
             wcs_drag: false,
             wcs_undo: None,
             gcode_texts: vec![],
@@ -1731,6 +1735,9 @@ impl EditorHost for App {
         let made = self.layers.get(layer).is_none_or(|l| l.enabled);
         self.layer_visible(layer).then(|| if made { c } else { base_ui::editor::faded_colour(c, self.bed_fill()) })
     }
+    fn shape_dashed(&self, s: &base_core::scene::Shape) -> bool {
+        crate::layers::is_boundary(&self.layers, s)
+    }
     fn layer_color(&self, layer: usize) -> egui::Color32 {
         self.layers.get(layer).map_or(egui::Color32::from_rgb(0x20, 0x20, 0x30), |l| l.color32())
     }
@@ -1765,7 +1772,7 @@ impl EditorHost for App {
         base_ui::rotary_ui::paint(v.painter, &|p| self.w2s(v.origin, p), v.bed, units, &self.device.rotary, self.device.area.y);
     }
     fn pointer_claimed(&mut self, resp: &egui::Response, origin: egui::Pos2, _press: Option<egui::Pos2>, hover: Option<egui::Pos2>) -> bool {
-        self.wcs_pointer(resp, origin, hover) || self.hand_tabs_pointer(resp, origin, hover)
+        self.boundary_pointer(resp, origin, hover) || self.wcs_pointer(resp, origin, hover) || self.hand_tabs_pointer(resp, origin, hover)
     }
 }
 
@@ -3055,6 +3062,26 @@ mod tests {
         a.close_shown_tab_for_test(second);
         frame(&mut a);
         assert_eq!(a.panes.layout().len(), 1, "the pane without tabs is gone");
+    }
+
+    #[test]
+    fn the_lines_the_machine_answered_with_an_error_are_red_in_the_g_code_tab() {
+        let _data = DATA.lock().unwrap_or_else(|e| e.into_inner());
+        let mut a = app();
+        drawn(&mut a, 1);
+        a.preview_gcode();
+        // The job as it is sent: the text without its comments; the machine answered its first cut with error:20.
+        let sent = base_ui::link::clean_gcode(&a.gcode_texts[0].text);
+        let j = sent.iter().position(|l| l.starts_with("G1")).unwrap();
+        a.machine.job_errors.start(&sent, true);
+        a.machine.job_errors.error(j, 20);
+        let ctx = egui::Context::default();
+        let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
+            egui::CentralPanel::no_frame().show(ui, |ui| a.central_panes(ui));
+        });
+        out.textures_delta.clear();
+        let line = a.gcode_texts[0].text.lines().position(|l| base_ui::link::clean_gcode(l).first() == Some(&sent[j])).unwrap();
+        assert_eq!(a.gcode_texts[0].errors(), &[(line, 20)]);
     }
 
     #[test]

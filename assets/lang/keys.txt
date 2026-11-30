@@ -576,3 +576,11 @@
 575	{}: cut after {}, which opens the place where it starts ({} mm deep)
 576	{}: it starts {} mm deep, but no layer clears the material above it there: the bit goes down into the material
 577	The bit {} is put in again after another one: with its layers one after the other it would be changed less often
+578	Boundary
+579	A closed shape round the carving (a circle, a rectangle): a 3D shape or a relief is cut only inside it, a V-carve carves between it and the shapes. It is drawn dashed and is not cut.
+580	Click the shape on the drawing (Esc: cancel)
+581	Pick on the drawing
+582	The shape stays on the layer as one of its shapes
+583	{}: the boundary is set; it is drawn dashed and is not cut
+584	Click a closed shape (a circle, a rectangle, an outline) to bound the carving
+585	{}: the boundary is not a closed shape: it is left out

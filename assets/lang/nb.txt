@@ -576,3 +576,11 @@
 575|{}: freses etter {}, som åpner stedet der det begynner ({} mm dypt)
 576|{}: det begynner {} mm dypt, men ingen lag fjerner materialet over det der: fresen går ned i materialet
 577|Fresen {} settes inn igjen etter en annen: med lagene etter hverandre ville den blitt byttet sjeldnere
+578|Grense
+579|En lukket form rundt utskjæringen (en sirkel, et rektangel): en 3D-form eller et relieff freses bare innenfor den, en V-utskjæring skjærer mellom den og formene. Den tegnes stiplet og freses ikke.
+580|Klikk på formen på tegningen (Esc: avbryt)
+581|Velg på tegningen
+582|Formen blir værende på laget som en av formene
+583|{}: grensen er satt; den tegnes stiplet og freses ikke
+584|Klikk på en lukket form (sirkel, rektangel, omriss) som avgrenser utskjæringen
+585|{}: grensen er ikke en lukket form: den utelates

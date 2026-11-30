@@ -576,3 +576,11 @@
 575|{}: fräses efter {}, som öppnar platsen där det börjar ({} mm djupt)
 576|{}: det börjar {} mm djupt, men inget lager tar bort materialet ovanför där: fräsen går ned i materialet
 577|Fräsen {} sätts i igen efter en annan: med dess lager efter varandra skulle den bytas mer sällan
+578|Gräns
+579|En sluten form runt snidningen (en cirkel, en rektangel): en 3D-form eller en relief fräses bara innanför den, en V-gravyr snider mellan den och formerna. Den ritas streckad och fräses inte.
+580|Klicka på formen i ritningen (Esc: avbryt)
+581|Välj i ritningen
+582|Formen blir kvar på lagret som en av dess former
+583|{}: gränsen är satt; den ritas streckad och fräses inte
+584|Klicka på en sluten form (cirkel, rektangel, kontur) som avgränsar snidningen
+585|{}: gränsen är inte en sluten form: den utelämnas

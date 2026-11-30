@@ -576,3 +576,11 @@
 575|{}: fræst á eftir {}, sem opnar staðinn þar sem það byrjar ({} mm djúpt)
 576|{}: það byrjar {} mm djúpt, en ekkert lag fjarlægir efnið fyrir ofan það þar: fræsinn fer niður í efnið
 577|Fræsinn {} er settur aftur í eftir annan: með lögin hans hvert á eftir öðru yrði sjaldnar skipt
+578|Afmörkun
+579|Lokað form utan um útskurðinn (hringur, rétthyrningur): 3D-form eða upphleyping er aðeins fræst innan í því, V-skurður sker á milli þess og formanna. Það er teiknað með strikalínu og er ekki fræst.
+580|Smelltu á formið á teikningunni (Esc: hætta við)
+581|Velja á teikningunni
+582|Formið verður áfram á laginu sem eitt af formum þess
+583|{}: afmörkunin er stillt; hún er teiknuð með strikalínu og er ekki fræst
+584|Smelltu á lokað form (hring, rétthyrning, útlínu) sem afmarkar útskurðinn
+585|{}: afmörkunin er ekki lokað form: henni er sleppt

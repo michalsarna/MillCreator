@@ -638,7 +638,7 @@ impl App {
                 }
                 let area_h = self.device.area.y;
                 let parts = if self.view.show_dims {
-                    let milled = self.scene.shapes.iter().filter(|s| self.layers.get(s.layer).is_some_and(|l| l.enabled && l.visible));
+                    let milled = self.scene.shapes.iter().filter(|s| self.layers.get(s.layer).is_some_and(|l| l.enabled && l.visible) && !crate::layers::is_boundary(&self.layers, s));
                     base_ui::dims::Features::of(milled, &|p| base_core::geom::Pt::new(p.x, area_h - p.y))
                 } else {
                     base_ui::dims::Features::default()

@@ -576,3 +576,11 @@
 575|{}: gefreesd na {}, die de plek opent waar ze begint ({} mm diep)
 576|{}: ze begint {} mm diep, maar geen laag haalt daar het materiaal erboven weg: de frees gaat het materiaal in
 577|De frees {} wordt opnieuw geplaatst na een andere: met haar lagen achter elkaar zou minder vaak gewisseld worden
+578|Grens
+579|Een gesloten vorm rond het snijwerk (een cirkel, een rechthoek): een 3D-vorm of reliëf wordt alleen binnen die vorm gefreesd, een V-gravure snijdt tussen die vorm en de vormen. Hij wordt gestippeld getekend en niet gefreesd.
+580|Klik op de vorm in de tekening (Esc: annuleren)
+581|Kiezen in de tekening
+582|De vorm blijft op de laag als een van haar vormen
+583|{}: de grens is ingesteld; hij wordt gestippeld getekend en niet gefreesd
+584|Klik op een gesloten vorm (cirkel, rechthoek, omtrek) die het snijwerk begrenst
+585|{}: de grens is geen gesloten vorm: hij wordt weggelaten

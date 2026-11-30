@@ -576,3 +576,11 @@
 575|{}: gearrtha i ndiaidh {}, a osclaíonn an áit a dtosaíonn sí ({} mm domhain)
 576|{}: tosaíonn sí {} mm domhain, ach ní ghlanann aon sraith an t-ábhar os a cionn ansin: téann an giotán síos san ábhar
 577|Cuirtear an giotán {} isteach arís i ndiaidh giotáin eile: lena shraitheanna i ndiaidh a chéile d'athrófaí é níos lú
+578|Teorainn
+579|Cruth dúnta timpeall na snoíodóireachta (ciorcal, dronuilleog): ní ghearrtar cruth 3D ná rilíf ach taobh istigh de, snoíonn V-shnoí idir é agus na cruthanna. Tarraingítear le líne bhriste é agus ní ghearrtar é.
+580|Cliceáil ar an gcruth sa líníocht (Esc: cealaigh)
+581|Roghnaigh sa líníocht
+582|Fanann an cruth ar an gciseal mar cheann dá chruthanna
+583|{}: tá an teorainn socraithe; tarraingítear le líne bhriste í agus ní ghearrtar í
+584|Cliceáil ar chruth dúnta (ciorcal, dronuilleog, imlíne) chun teorainn a chur leis an snoíodóireacht
+585|{}: ní cruth dúnta í an teorainn: fágtar ar lár í
