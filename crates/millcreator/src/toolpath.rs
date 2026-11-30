@@ -631,16 +631,31 @@ fn elements_by_distance(shapes: &[&Shape], scene: &Scene, from: Pt) -> (Vec<Scen
 }
 
 /// The order the layers are cut in: the order of the list (`layers::layer_order`), except that a layer which starts below the
-/// top of the material comes after every layer that opens its place: one that clears the inside of its shapes (a pocket, a face,
-/// an inside profile, a bore, a dogbone slot) from higher up down to at least where it starts, over the same part of the work
-/// area. Also the layers moved that way (each with the last layer it was moved after) and the layers that start below the top
-/// with nothing to open their place.
-pub(crate) fn job_order(scene: &Scene, layers: &[MillLayer]) -> (Vec<usize>, Vec<(usize, usize)>, Vec<usize>) {
+/// top of the material comes after every layer that opens its place: one that clears the inside of its shapes from higher up
+/// down to at least where it starts, over the same part of the work area (a pocket, a face; an inside profile, a bore or a
+/// dogbone slot only when it goes through the material without tabs, so that the inside falls out). A rest pocket also comes
+/// after the layer it takes over from. Also the layers moved after an opener (each with the last one) and the layers that start
+/// below the top with a shape that no opener's shape holds.
+pub(crate) fn job_order(scene: &Scene, layers: &[MillLayer], thickness: f64) -> (Vec<usize>, Vec<(usize, usize)>, Vec<usize>) {
     let base = crate::layers::layer_order(layers);
     let n = layers.len();
     let boxes: Vec<Option<base_core::geom::Rect>> = (0..n).map(|li| scene.shapes.iter().filter(|s| s.layer == li).filter_map(|s| s.bounds()).reduce(base_core::geom::Rect::union)).collect();
     let active = |li: usize| layers[li].enabled && boxes[li].is_some();
-    // openers[l]: the layers that have to be cut before l.
+    // Does layer m take away all the material inside its shapes?
+    let opens = |m: &MillLayer| match m.op {
+        Operation::Pocket | Operation::Face => true,
+        Operation::ProfileInside | Operation::Bore | Operation::DogboneSlot => m.depth >= thickness - 1e-9 && !(m.tabs.enabled && m.op == Operation::ProfileInside),
+        _ => false,
+    };
+    // Is every point of the shape inside a closed shape of layer m (for a face: inside the box of its shapes)?
+    let held = |s: &Shape, m: usize| -> bool {
+        let pts: Vec<Pt> = s.polys().into_iter().flat_map(|p| p.pts).collect();
+        if layers[m].op == Operation::Face {
+            return boxes[m].is_some_and(|b| pts.iter().all(|p| b.contains(*p)));
+        }
+        scene.shapes.iter().filter(|o| o.layer == m).any(|o| o.polys().iter().any(|ring| ring.closed && pts.iter().all(|p| ring.contains(*p))))
+    };
+    // openers[l]: the layers that open the place of l; after[l]: all the layers that have to be cut before l.
     let mut openers: Vec<Vec<usize>> = vec![vec![]; n];
     let mut unopened = vec![];
     for l in (0..n).filter(|&l| active(l) && layers[l].top() > 1e-9) {
@@ -648,12 +663,18 @@ pub(crate) fn job_order(scene: &Scene, layers: &[MillLayer]) -> (Vec<usize>, Vec
         let bl = boxes[l].unwrap();
         for m in (0..n).filter(|&m| m != l && active(m)) {
             let lm = &layers[m];
-            if lm.op.clears_inside() && lm.top() < t - 1e-9 && lm.depth >= t - 1e-9 && boxes[m].unwrap().intersects(&bl) {
+            if opens(lm) && lm.top() < t - 1e-9 && lm.depth >= t - 1e-9 && boxes[m].unwrap().intersects(&bl) {
                 openers[l].push(m);
             }
         }
-        if openers[l].is_empty() {
+        if !scene.shapes.iter().filter(|s| s.layer == l).all(|s| openers[l].iter().any(|&m| held(s, m))) {
             unopened.push(l);
+        }
+    }
+    let mut after = openers.clone();
+    for l in 0..n {
+        if let Some(r) = layers[l].rest_of.filter(|&r| r < n && r != l && active(r)) {
+            after[l].push(r);
         }
     }
     // A stable order: of the layers whose openers are done, the first in the list. An opener starts higher than the layer it
@@ -669,7 +690,7 @@ pub(crate) fn job_order(scene: &Scene, layers: &[MillLayer]) -> (Vec<usize>, Vec
     let mut order = Vec::with_capacity(n);
     let mut moved = vec![];
     for _ in 0..n {
-        let next = base.iter().copied().find(|&l| !done[l] && openers[l].iter().all(|&m| done[m])).or_else(|| base.iter().copied().find(|&l| !done[l]));
+        let next = base.iter().copied().find(|&l| !done[l] && after[l].iter().all(|&m| done[m])).or_else(|| base.iter().copied().find(|&l| !done[l]));
         let Some(l) = next else { break };
         if let Some(&m) = openers[l].iter().filter(|&&m| place[m] > place[l]).max_by_key(|&&m| place[m]) {
             moved.push((l, m));
@@ -865,7 +886,7 @@ fn generate_side(scene: &Scene, layers: &[MillLayer], tools: &Library, dev: &Dev
 /// time, the nearest first.
 #[allow(clippy::too_many_arguments)]
 fn run_layers(b: &mut Builder, prog: &mut Program, scene: &Scene, layers: &[MillLayer], tools: &Library, dev: &Device, stock: &Stock, one_by_one: bool) {
-    let (order, moved, unopened) = job_order(scene, layers);
+    let (order, moved, unopened) = job_order(scene, layers, stock.thickness);
     for &(l, m) in &moved {
         prog.warnings.push(Warn::new("{}: cut after {}, which opens the place where it starts ({} mm deep)", &[&layers[l].name, &layers[m].name, &num(layers[l].top())]));
     }
@@ -3037,6 +3058,45 @@ mod tests {
         // A start at or under the depth is refused.
         layers[0].start = 6.0;
         assert!(layers[0].check().is_err());
+        layers[0].start = 3.0;
+        layers[1].enabled = true;
+        let warned = |layers: &[MillLayer], scene: &Scene| generate(scene, layers, &lib, &dev, &stock).warnings.iter().any(|w| w.to_string().contains("no layer clears the material above it"));
+        assert!(!warned(&layers, &scene), "the pocket holds the small circle");
+        // An inside profile 3 mm deep leaves the inside standing: it opens nothing (and orders nothing).
+        layers[1].op = Operation::ProfileInside;
+        assert!(warned(&layers, &scene));
+        // A small circle half outside the big pocket is not opened where it sticks out.
+        layers[1].op = Operation::Pocket;
+        let mut out = Scene::default();
+        out.add(1, Kind::Ellipse { w: 60.0, h: 60.0 }, Xf::translate(50.0, 50.0));
+        out.add(0, Kind::Ellipse { w: 30.0, h: 30.0 }, Xf::translate(95.0, 65.0));
+        assert!(warned(&layers, &out));
+    }
+
+    /// A rest pocket stays after the layer it takes over from when that layer is moved after its opener.
+    #[test]
+    fn a_rest_pocket_follows_its_layer_when_that_one_is_moved() {
+        let (_lib, _dev, stock, mut layers) = setup();
+        for (i, l) in layers.iter_mut().enumerate() {
+            l.op = Operation::Pocket;
+            l.rank = i as u32;
+            l.enabled = i < 3;
+            l.depth = 3.0;
+        }
+        // The list: 0 a pocket from 3 mm, 1 its rest pocket, 2 the pocket that opens it.
+        layers[0].start = 3.0;
+        layers[0].depth = 6.0;
+        layers[1].rest_of = Some(0);
+        layers[1].start = 3.0;
+        layers[1].depth = 6.0;
+        let mut scene = Scene::default();
+        scene.add(2, Kind::Ellipse { w: 60.0, h: 60.0 }, Xf::translate(50.0, 50.0));
+        scene.add(0, Kind::Ellipse { w: 30.0, h: 30.0 }, Xf::translate(65.0, 65.0));
+        scene.add(1, Kind::Ellipse { w: 30.0, h: 30.0 }, Xf::translate(65.0, 65.0));
+        let (order, moved, unopened) = job_order(&scene, &layers, stock.thickness);
+        let pos = |l: usize| order.iter().position(|&x| x == l).unwrap();
+        assert!(pos(2) < pos(0) && pos(0) < pos(1), "{order:?}");
+        assert!(moved.contains(&(0, 2)) && unopened.is_empty(), "{moved:?} {unopened:?}");
     }
 
     /// The holes of a part before the part, and of the rest the nearest next, not the order of drawing.

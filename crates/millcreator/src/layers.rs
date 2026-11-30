@@ -377,12 +377,6 @@ impl Operation {
         matches!(self, Operation::ProfileOutside | Operation::ProfileInside | Operation::Pocket | Operation::OnPath | Operation::Bore | Operation::DogboneSlot | Operation::Drill)
     }
 
-    /// Does the operation take away all the material inside its shapes down to its depth (so that a layer starting there finds
-    /// it open)?
-    pub fn clears_inside(self) -> bool {
-        matches!(self, Operation::Pocket | Operation::Face | Operation::ProfileInside | Operation::Bore | Operation::DogboneSlot)
-    }
-
     pub const ALL: [Operation; 17] = [Operation::ProfileOutside, Operation::ProfileInside, Operation::OnPath, Operation::Pocket, Operation::Drill, Operation::Picture, Operation::Face, Operation::Bore, Operation::Chamfer, Operation::DogboneSlot, Operation::VCarve, Operation::DragKnife, Operation::ThreadMill, Operation::Fluting, Operation::Moulding, Operation::Texture, Operation::Shape3d];
 
     pub fn label(self) -> &'static str {
