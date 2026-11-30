@@ -576,3 +576,11 @@
 575|{}: maqtugħ wara {}, li jiftaħ il-post fejn jibda ({} mm fond)
 576|{}: jibda {} mm fond, iżda l-ebda saff ma jneħħi l-materjal fuqu hemmhekk: il-bit jinżel fil-materjal
 577|Il-bit {} jerġa' jitqiegħed wara ieħor: bis-saffi tiegħu wieħed wara l-ieħor jinbidel inqas spiss
+578|Konfini
+579|Forma magħluqa madwar l-intaljar (ċirku, rettangolu): forma 3D jew rilief jinqatgħu biss ġewwa fiha, V-carve jintalja bejnha u l-forom. Tinġibed bi strixxi u ma tinqatax.
+580|Ikklikkja fuq il-forma fit-tpinġija (Esc: ikkanċella)
+581|Agħżel fit-tpinġija
+582|Il-forma tibqa’ fis-saff bħala waħda mill-forom tiegħu
+583|{}: il-konfini huwa ssettjat; jinġibed bi strixxi u ma jinqatax
+584|Ikklikkja fuq forma magħluqa (ċirku, rettangolu, kontorn) biex tillimita l-intaljar
+585|{}: il-konfini mhuwiex forma magħluqa: jitħalla barra

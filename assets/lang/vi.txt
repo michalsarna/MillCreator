@@ -576,3 +576,11 @@
 575|{}: phay sau {}, lớp mở ra chỗ nó bắt đầu (sâu {} mm)
 576|{}: bắt đầu ở độ sâu {} mm, nhưng không lớp nào lấy đi vật liệu phía trên ở đó: mũi phay đi xuống vào vật liệu
 577|Mũi phay {} được lắp lại sau một mũi khác: nếu các lớp của nó liền nhau thì sẽ ít phải thay hơn
+578|Đường biên
+579|Một hình kín bao quanh phần chạm (hình tròn, hình chữ nhật): hình 3D hoặc phù điêu chỉ được cắt bên trong nó, V-carve chạm giữa nó và các hình. Nó được vẽ nét đứt và không bị cắt.
+580|Nhấp vào hình trên bản vẽ (Esc: hủy)
+581|Chọn trên bản vẽ
+582|Hình vẫn ở trên lớp như một trong các hình của lớp
+583|{}: đã đặt đường biên; nó được vẽ nét đứt và không bị cắt
+584|Nhấp vào một hình kín (hình tròn, hình chữ nhật, đường viền) để giới hạn phần chạm
+585|{}: đường biên không phải hình kín: bị bỏ qua

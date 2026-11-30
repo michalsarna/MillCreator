@@ -224,6 +224,26 @@ fn layer_outlines(scene: &Scene, layer: usize, area_y: f64, images: &mut usize, 
     out
 }
 
+/// The closed outlines of the boundary of every layer that has one (`MillLayer::active_boundary`), in the coordinates of the page; a
+/// boundary that is gone or is not closed is told.
+fn boundaries_of(scene: &Scene, layers: &[MillLayer], prog: &mut Program) -> Vec<Option<Vec<Polyline>>> {
+    layers
+        .iter()
+        .enumerate()
+        .map(|(li, l)| {
+            let id = l.active_boundary()?;
+            let rings: Vec<Polyline> = scene.shape(id).filter(|s| s.layer == li && !matches!(s.kind, Kind::Image(_))).map(|s| s.polys().into_iter().filter(|p| p.closed && p.pts.len() >= 3).collect()).unwrap_or_default();
+            if rings.is_empty() {
+                if l.enabled && scene.shape(id).is_some_and(|s| s.layer == li) {
+                    prog.warnings.push(Warn::new("{}: the boundary is not a closed shape: it is left out", &[&l.name]));
+                }
+                return None;
+            }
+            Some(rings)
+        })
+        .collect()
+}
+
 /// The pictures on a layer.
 fn layer_pictures(scene: &Scene, layer: usize) -> Vec<(&Shape, &ImageData)> {
     scene.shapes.iter().filter(|s| s.layer == layer).filter_map(|s| if let Kind::Image(im) = &s.kind { Some((s, im)) } else { None }).collect()
@@ -332,13 +352,14 @@ fn photo_vcarve_passes(b: &mut Builder, layer: &MillLayer, tool: &Tool, shape: &
 
 /// Engrave a picture: dots, rows, or rows whose depth follows the tone. The distance of the rows is the step over of the bit.
 /// Returns false when the program got too long and the rest was left out.
-fn engrave_picture(b: &mut Builder, layer: &MillLayer, tool: &Tool, shape: &Shape, im: &ImageData, area_y: f64, depth: f64, rest: Option<&Tool>) -> bool {
+#[allow(clippy::too_many_arguments)]
+fn engrave_picture(b: &mut Builder, layer: &MillLayer, tool: &Tool, shape: &Shape, im: &ImageData, area_y: f64, depth: f64, rest: Option<&Tool>, boundary: Option<&[Polyline]>) -> bool {
     let step = (tool.dims.diameter * layer.step_over_pct / 100.0).max(0.05);
     if layer.picture == PictureMethod::Sketch {
         return sketch_passes(b, layer, shape, im, area_y, depth, step);
     }
     if layer.picture == PictureMethod::Relief {
-        return relief_passes(b, layer, tool, shape, im, area_y, depth, step, rest);
+        return relief_passes(b, layer, tool, shape, im, area_y, depth, step, rest, boundary);
     }
     if layer.picture == PictureMethod::PhotoVCarve {
         return photo_vcarve_passes(b, layer, tool, shape, im, area_y, depth);
@@ -482,8 +503,11 @@ fn sketch_passes(b: &mut Builder, layer: &MillLayer, shape: &Shape, im: &ImageDa
 }
 
 #[allow(clippy::too_many_arguments)]
-fn relief_passes(b: &mut Builder, layer: &MillLayer, tool: &Tool, shape: &Shape, im: &ImageData, area_y: f64, depth: f64, step: f64, rest: Option<&Tool>) -> bool {
-    let Some(map) = crate::relief::HeightMap::of(shape, im, step, layer.scan_angle, depth) else { return true };
+fn relief_passes(b: &mut Builder, layer: &MillLayer, tool: &Tool, shape: &Shape, im: &ImageData, area_y: f64, depth: f64, step: f64, rest: Option<&Tool>, boundary: Option<&[Polyline]>) -> bool {
+    let Some(mut map) = crate::relief::HeightMap::of(shape, im, step, layer.scan_angle, depth) else { return true };
+    if let Some(bound) = boundary {
+        map.keep_inside(bound);
+    }
     relief_map_passes(b, layer, tool, &map, area_y, depth, rest)
 }
 
@@ -886,6 +910,11 @@ fn generate_side(scene: &Scene, layers: &[MillLayer], tools: &Library, dev: &Dev
 /// time, the nearest first.
 #[allow(clippy::too_many_arguments)]
 fn run_layers(b: &mut Builder, prog: &mut Program, scene: &Scene, layers: &[MillLayer], tools: &Library, dev: &Device, stock: &Stock, one_by_one: bool) {
+    // The boundaries of the layers are not cut themselves: taken out of the scene, kept by layer (in the coordinates of the page).
+    let boundaries = boundaries_of(scene, layers, prog);
+    let (next_id, next_group) = scene.counters();
+    let kept = Scene::from_parts(scene.shapes.iter().filter(|s| !crate::layers::is_boundary(layers, s)).cloned().collect(), next_id, next_group);
+    let scene = &kept;
     let (order, moved, unopened) = job_order(scene, layers, stock.thickness);
     for &(l, m) in &moved {
         prog.warnings.push(Warn::new("{}: cut after {}, which opens the place where it starts ({} mm deep)", &[&layers[l].name, &layers[m].name, &num(layers[l].top())]));
@@ -901,7 +930,7 @@ fn run_layers(b: &mut Builder, prog: &mut Program, scene: &Scene, layers: &[Mill
     if !one_by_one {
         for li in order {
             moved_note(b, li);
-            run_layer_of(b, prog, scene, li, layers, tools, dev, stock);
+            run_layer_of(b, prog, scene, li, layers, tools, dev, stock, boundaries[li].as_deref());
         }
         return;
     }
@@ -915,7 +944,14 @@ fn run_layers(b: &mut Builder, prog: &mut Program, scene: &Scene, layers: &[Mill
         let on_layer: Vec<&Shape> = scene.shapes.iter().filter(|s| s.layer == li).collect();
         let (elements, end) = elements_by_distance(&on_layer, scene, at);
         at = end;
-        items.extend(elements.into_iter().map(|e| (li, e)));
+        if boundaries[li].is_some() {
+            // A carving with a boundary is one element: the shapes inside it are carved together (a raised shape made alone would
+            // have the others inside the boundary cut down round it).
+            let (next_id, next_group) = scene.counters();
+            items.push((li, Scene::from_parts(on_layer.into_iter().cloned().collect(), next_id, next_group)));
+        } else {
+            items.extend(elements.into_iter().map(|e| (li, e)));
+        }
     }
     let total = items.len();
     let mut last = None;
@@ -925,7 +961,7 @@ fn run_layers(b: &mut Builder, prog: &mut Program, scene: &Scene, layers: &[Mill
             last = Some(*li);
         }
         b.notes.push(Note { at: b.moves.len(), text: format!("Element {} of {total} start: {} objects", i + 1, element.shapes.len()), before_layer: true });
-        run_layer_of(b, prog, element, *li, layers, tools, dev, stock);
+        run_layer_of(b, prog, element, *li, layers, tools, dev, stock, boundaries[*li].as_deref());
         b.note_end(format!("Element {} end", i + 1));
     }
     // Every element repeats the warnings of its layer: say each one once.
@@ -935,12 +971,16 @@ fn run_layers(b: &mut Builder, prog: &mut Program, scene: &Scene, layers: &[Mill
 
 /// The layer `li` of `scene` into `b`.
 #[allow(clippy::too_many_arguments)]
-fn run_layer_of(b: &mut Builder, prog: &mut Program, scene: &Scene, li: usize, layers: &[MillLayer], tools: &Library, dev: &Device, stock: &Stock) {
+fn run_layer_of(b: &mut Builder, prog: &mut Program, scene: &Scene, li: usize, layers: &[MillLayer], tools: &Library, dev: &Device, stock: &Stock, boundary: Option<&[Polyline]>) {
     {
         let layer = &layers[li];
         let mut images = 0;
         let picture_layer = layer.op == Operation::Picture;
-        let outlines = layer_outlines(scene, li, dev.area.y, &mut images, !picture_layer);
+        let mut outlines = layer_outlines(scene, li, dev.area.y, &mut images, !picture_layer);
+        // A V-carve with a boundary carves between the boundary and the shapes (even-odd: the shapes are its holes).
+        if let (Operation::VCarve, Some(bound), false) = (layer.op, boundary, outlines.is_empty()) {
+            outlines.extend(bound.iter().map(|p| Polyline::new(p.pts.iter().map(|q| Pt::new(q.x, dev.area.y - q.y)).collect(), true)));
+        }
         if images > 0 && layer.enabled {
             prog.warnings.push(Warn::new("{}: pictures are not milled", &[&layer.name]));
         }
@@ -1019,7 +1059,7 @@ fn run_layer_of(b: &mut Builder, prog: &mut Program, scene: &Scene, li: usize, l
             let shapes: Vec<Vec<Polyline>> = scene.shapes.iter().filter(|s| s.layer == li && !matches!(s.kind, Kind::Image(_))).map(|s| s.polys().into_iter().filter(|p| p.closed).collect::<Vec<_>>()).filter(|v: &Vec<Polyline>| !v.is_empty()).collect();
             let step = (tool.dims.diameter * layer.step_over_pct / 100.0).max(0.05);
             let full = depths.last().copied().unwrap_or(layer.depth);
-            if let Some(map) = crate::shape3d::height_map(&shapes, &layer.model, full, step, tool.dims.diameter) {
+            if let Some(map) = crate::shape3d::height_map(&shapes, &layer.model, full, step, tool.dims.diameter, boundary) {
                 b.note(format!("3D shape start: {} shapes, {}", shapes.len(), layer.model.form.label()));
                 relief_map_passes(b, &layer, tool, &map, dev.area.y, full, None);
                 b.note_end("3D shape end".into());
@@ -1037,7 +1077,7 @@ fn run_layer_of(b: &mut Builder, prog: &mut Program, scene: &Scene, li: usize, l
         let full = depths.last().copied().unwrap_or(layer.depth);
         for (i, (shape, im)) in pictures.iter().enumerate() {
             b.note(format!("Picture {} of {} start: {} x {} mm, {} mm deep", i + 1, pictures.len(), num(im.w), num(im.h), num(full)));
-            let whole = engrave_picture(b, &layer, tool, shape, im, dev.area.y, full, rest_tool);
+            let whole = engrave_picture(b, &layer, tool, shape, im, dev.area.y, full, rest_tool, boundary);
             b.note_end(format!("Picture {} end", i + 1));
             if !whole {
                 prog.warnings.push(Warn::new("{}: the program of the picture is too long: the rest was left out (use a bigger step over)", &[&layer.name]));
@@ -3531,6 +3571,97 @@ mod tests {
         let cuts: Vec<P3> = prog.moves.iter().filter(|m| m.kind == MoveKind::Cut).map(|m| m.to).collect();
         assert!(!cuts.is_empty() && cuts.iter().all(|p| p[0] > 40.0 - 1e-6 && p[0] < 60.0 + 1e-6 && p[1] < dev.area.y - 40.0 + 1e-6 && p[1] > dev.area.y - 60.0 - 1e-6), "inside the square");
         assert!(!serde_json::to_string(&default_layers(&lib)[0]).unwrap().contains("model"));
+    }
+
+    #[test]
+    fn a_boundary_bounds_a_3d_shape_and_a_v_carve_and_is_not_cut_itself() {
+        let (lib, dev, stock, mut layers) = setup();
+        layers[3].op = Operation::Shape3d;
+        layers[3].use_tool(lib.get("std-ball-3").unwrap());
+        layers[3].depth = 3.0;
+        layers[3].step_down = 1.0;
+        layers[3].step_over_pct = 20.0;
+        let mut scene = Scene::default();
+        square(&mut scene, 3, 40.0, 40.0, 20.0);
+        // A circle round the square, 60 mm across (centre at 50, 50), on a layer that would cut along it.
+        let ring = scene.add(1, Kind::Ellipse { w: 60.0, h: 60.0 }, Xf::translate(20.0, 20.0));
+        layers[1].op = Operation::OnPath;
+        with_tool(&mut layers, 1, &lib, "std-flat-3");
+        let alone = generate(&scene, &layers, &lib, &dev, &stock);
+        assert!(alone.moves.iter().any(|m| m.layer == 1 && m.kind == MoveKind::Cut), "the circle is cut along before it bounds");
+        scene.shapes.iter_mut().find(|s| s.id == ring).unwrap().layer = 3;
+        layers[3].boundary = Some(ring);
+        let prog = generate(&scene, &layers, &lib, &dev, &stock);
+        assert!(prog.warnings.is_empty(), "{:?}", prog.warnings);
+        let cuts: Vec<P3> = prog.moves.iter().filter(|m| m.kind == MoveKind::Cut).map(|m| m.to).collect();
+        let r = |p: &P3| ((p[0] - 50.0).powi(2) + (p[1] - (dev.area.y - 50.0)).powi(2)).sqrt();
+        // Near the circle the ball (radius 1.5) rises so that it never goes below the top outside of it (within one step of the grid,
+        // 0.6 mm: the inside of the circle is told cell by cell).
+        let lowest_allowed = |p: &P3| {
+            let d = 30.0 - r(p) + 0.6;
+            if d >= 1.5 { f64::NEG_INFINITY } else { -(1.5 - (2.25 - d.max(0.0).powi(2)).max(0.0).sqrt()) - 0.15 }
+        };
+        let bad: Vec<(f64, f64, f64)> = cuts.iter().filter(|p| !(r(p) <= 30.0 + 0.1 && p[2] >= lowest_allowed(p))).map(|p| (r(p), p[2], lowest_allowed(p))).take(5).collect();
+        assert!(bad.is_empty(), "the ball does not cut outside the circle: {bad:?}");
+        assert!(cuts.iter().any(|p| r(p) > 22.0 && (p[2] + 3.0).abs() < 1e-6), "the background is cut down all round inside the circle, beyond the box of the square");
+        // Without the boundary (the circle on its own layer) the background is only the box of the square and a bit round it.
+        assert!(alone.moves.iter().filter(|m| m.kind == MoveKind::Cut && m.layer == 3).all(|m| m.to[0] > 40.0 - 4.0 && m.to[0] < 60.0 + 4.0));
+        // A V-carve with the boundary carves between the circle and the square: nothing inside the square.
+        layers[3].op = Operation::VCarve;
+        with_tool(&mut layers, 3, &lib, "std-v-60");
+        layers[3].depth = 2.0;
+        let v = generate(&scene, &layers, &lib, &dev, &stock);
+        let vc: Vec<P3> = v.moves.iter().filter(|m| m.kind == MoveKind::Cut).map(|m| m.to).collect();
+        assert!(!vc.is_empty());
+        let inside_square = |p: &P3| p[0] > 41.0 && p[0] < 59.0 && p[1] > dev.area.y - 59.0 && p[1] < dev.area.y - 41.0;
+        assert!(!vc.iter().any(inside_square), "the square stays raised");
+        assert!(vc.iter().all(|p| r(p) <= 30.0 + 1e-6), "inside the circle");
+        // A boundary that is not closed is told and left out.
+        scene.shapes.iter_mut().find(|s| s.id == ring).unwrap().kind = Kind::Path(vec![Polyline::new(vec![Pt::new(0.0, 0.0), Pt::new(60.0, 0.0)], false)]);
+        let open = generate(&scene, &layers, &lib, &dev, &stock);
+        assert!(open.warnings.iter().any(|w| w.to_string().contains("the boundary is not a closed shape")), "{:?}", open.warnings);
+    }
+
+    #[test]
+    fn one_element_at_a_time_carves_the_shapes_inside_a_boundary_together() {
+        let (lib, dev, stock, mut layers) = setup();
+        layers[3].op = Operation::Shape3d;
+        layers[3].use_tool(lib.get("std-ball-3").unwrap());
+        layers[3].depth = 3.0;
+        layers[3].step_down = 1.0;
+        layers[3].step_over_pct = 25.0;
+        let mut scene = Scene::default();
+        square(&mut scene, 3, 30.0, 40.0, 15.0);
+        square(&mut scene, 3, 60.0, 40.0, 15.0);
+        let ring = scene.add(3, Kind::Rect { w: 70.0, h: 40.0 }, Xf::translate(20.0, 27.5));
+        layers[3].boundary = Some(ring);
+        let together = generate(&scene, &layers, &lib, &dev, &stock);
+        let one = generate_with(&scene, &layers, &lib, &dev, &stock, JobOptions { one_by_one: true, ..Default::default() });
+        // Over the middle of each square the bit stays near the top: neither raised square is cut down round the other one.
+        for x in [37.5, 67.5] {
+            let lowest = |p: &Program| p.moves.iter().filter(|m| m.kind == MoveKind::Cut && (m.to[0] - x).abs() < 2.0 && (m.to[1] - (dev.area.y - 47.5)).abs() < 2.0).map(|m| m.to[2]).fold(0.0f64, f64::min);
+            assert!((lowest(&one) - lowest(&together)).abs() < 1e-9 && lowest(&one) > -1.0, "square at {x}: {} against {}", lowest(&one), lowest(&together));
+        }
+        assert_eq!(one.moves.iter().filter(|m| m.kind == MoveKind::Cut).count(), together.moves.iter().filter(|m| m.kind == MoveKind::Cut).count());
+    }
+
+    #[test]
+    fn a_relief_with_a_boundary_is_cut_only_inside_it() {
+        let (lib, dev, stock, _) = setup();
+        let mut g = Scene::default();
+        picture(&mut g, 3, 20.0, 20.0, 40.0, 20.0, true);
+        let mut layers = engraving(PictureMethod::Relief);
+        layers[3].tool = Some("std-ball-3".into());
+        layers[3].depth = 2.0;
+        layers[3].step_over_pct = 40.0;
+        let whole = generate(&g, &layers, &lib, &dev, &stock);
+        assert!(whole.moves.iter().any(|m| m.kind == MoveKind::Cut && m.to[0] < 30.0), "the dark left side is cut");
+        // A rectangle over the right half of the picture bounds it.
+        let bound = g.add(3, Kind::Rect { w: 22.0, h: 22.0 }, Xf::translate(39.0, 19.0));
+        layers[3].boundary = Some(bound);
+        let half = generate(&g, &layers, &lib, &dev, &stock);
+        let cuts: Vec<P3> = half.moves.iter().filter(|m| m.kind == MoveKind::Cut).map(|m| m.to).collect();
+        assert!(!cuts.is_empty() && cuts.iter().all(|p| p[0] > 39.0), "only inside the rectangle: {:?}", cuts.iter().map(|p| p[0]).fold(f64::INFINITY, f64::min));
     }
 
     fn two_layer_job(lib: &Library) -> (Scene, Vec<MillLayer>) {

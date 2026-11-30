@@ -576,3 +576,11 @@
 575|{}: frēzē pēc {}, kas atver vietu, kur tas sākas ({} mm dziļumā)
 576|{}: tas sākas {} mm dziļumā, bet neviens slānis tur nenoņem materiālu virs tā: frēze iet materiālā
 577|Frēze {} tiek ielikta atkal pēc citas: ja tās slāņi būtu viens pēc otra, to mainītu retāk
+578|Robeža
+579|Slēgta figūra ap kokgriezumu (aplis, taisnstūris): 3D figūru vai reljefu frēzē tikai tās iekšpusē, V griešana grebj starp to un figūrām. To zīmē ar pārtrauktu līniju, un to nefrēzē.
+580|Noklikšķiniet uz figūras zīmējumā (Esc: atcelt)
+581|Izvēlēties zīmējumā
+582|Figūra paliek slānī kā viena no tā figūrām
+583|{}: robeža iestatīta; to zīmē ar pārtrauktu līniju, un to nefrēzē
+584|Noklikšķiniet uz slēgtas figūras (apļa, taisnstūra, kontūras), kas ierobežo kokgriezumu
+585|{}: robeža nav slēgta figūra: tā tiek izlaista

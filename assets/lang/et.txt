@@ -576,3 +576,11 @@
 575|{}: freesitakse pärast kihti {}, mis avab koha, kust see algab ({} mm sügavusel)
 576|{}: see algab {} mm sügavuselt, kuid ükski kiht ei eemalda seal materjali selle kohalt: frees läheb materjali
 577|Frees {} pannakse uuesti pärast teist: kui selle kihid oleksid järjest, vahetataks seda harvem
+578|Piir
+579|Suletud kujund nikerduse ümber (ring, ristkülik): 3D-kujundit või reljeefi freesitakse ainult selle sees, V-nikerdus nikerdab selle ja kujundite vahel. See joonistatakse katkendjoonega ja seda ei freesita.
+580|Klõpsake joonisel kujundil (Esc: loobu)
+581|Vali joonisel
+582|Kujund jääb kihile ühe selle kujundina
+583|{}: piir on määratud; see joonistatakse katkendjoonega ja seda ei freesita
+584|Klõpsake suletud kujundil (ring, ristkülik, kontuur), mis piirab nikerdust
+585|{}: piir ei ole suletud kujund: see jäetakse välja

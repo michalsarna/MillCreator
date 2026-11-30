@@ -576,3 +576,11 @@
 575|{}: frezuojama po {}, kuris atveria vietą, kur ji prasideda ({} mm gylyje)
 576|{}: prasideda {} mm gylyje, bet joks sluoksnis ten nepašalina medžiagos virš jo: freza eina į medžiagą
 577|Freza {} vėl įstatoma po kitos: jei jos sluoksniai eitų vienas po kito, ji būtų keičiama rečiau
+578|Riba
+579|Uždara forma aplink drožinį (apskritimas, stačiakampis): 3D forma ar reljefas frezuojami tik jos viduje, V raižymas raižo tarp jos ir formų. Ji piešiama punktyru ir nefrezuojama.
+580|Spustelėkite formą brėžinyje (Esc: atšaukti)
+581|Pasirinkti brėžinyje
+582|Forma lieka sluoksnyje kaip viena iš jo formų
+583|{}: riba nustatyta; ji piešiama punktyru ir nefrezuojama
+584|Spustelėkite uždarą formą (apskritimą, stačiakampį, kontūrą), kuri apribos drožinį
+585|{}: riba nėra uždara forma: ji praleidžiama

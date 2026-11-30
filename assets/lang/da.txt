@@ -576,3 +576,11 @@
 575|{}: fræses efter {}, som åbner stedet, hvor det begynder ({} mm dybt)
 576|{}: det begynder {} mm dybt, men intet lag fjerner materialet over det dér: fræseren går ned i materialet
 577|Fræseren {} sættes i igen efter en anden: med dens lag efter hinanden ville den blive skiftet sjældnere
+578|Grænse
+579|En lukket form rundt om udskæringen (en cirkel, et rektangel): en 3D-form eller et relief fræses kun inden i den, en V-udskæring skærer mellem den og formerne. Den tegnes stiplet og fræses ikke.
+580|Klik på formen på tegningen (Esc: annuller)
+581|Vælg på tegningen
+582|Formen bliver på laget som en af dets former
+583|{}: grænsen er sat; den tegnes stiplet og fræses ikke
+584|Klik på en lukket form (cirkel, rektangel, omrids), der afgrænser udskæringen
+585|{}: grænsen er ikke en lukket form: den udelades

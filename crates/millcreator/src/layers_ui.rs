@@ -9,10 +9,11 @@ use base_ui::units_ui::drag_len;
 use eframe::egui::{self, Color32, RichText};
 
 impl App {
-    /// How many shapes lie on each layer.
+    /// How many shapes lie on each layer (its boundary left out).
     pub(crate) fn shapes_per_layer(&self) -> Vec<usize> {
         let mut n = vec![0; self.layers.len()];
-        for s in &self.scene.shapes {
+        // The boundary of a layer is not one of its shapes: it is not cut.
+        for s in self.scene.shapes.iter().filter(|s| !crate::layers::is_boundary(&self.layers, s)) {
             if let Some(c) = n.get_mut(s.layer) {
                 *c += 1;
             }
@@ -112,6 +113,10 @@ impl App {
         let mut open_library = false;
         let layer_names: Vec<String> = self.layers.iter().enumerate().map(|(i, l)| if l.name.is_empty() { format!("{}", i + 1) } else { l.name.clone() }).collect();
         let mut edit_tabs = self.tab_edit;
+        // The boundary of the layer, as its size, while it is still there; and whether it is being picked.
+        let bound_size = self.layers[li].boundary.and_then(|id| self.scene.shape(id)).filter(|s| s.layer == li).and_then(|s| s.bounds()).map(|b| format!("{} × {}", base_ui::units_ui::fmt_len(units, b.max.x - b.min.x, 1), base_ui::units_ui::fmt_len(units, b.max.y - b.min.y, 1)));
+        let picking_boundary = self.boundary_pick == Some(li);
+        let (mut pick_boundary, mut drop_boundary) = (false, false);
         {
             let presets_ui = &mut self.presets_ui;
             let l = &mut self.layers[li];
@@ -139,6 +144,23 @@ impl App {
                         }
                     });
                     ui.end_row();
+                    // A closed shape that bounds the carving, picked on the drawing.
+                    if l.op.has_boundary(l.picture) {
+                        let hint = tr("A closed shape round the carving (a circle, a rectangle): a 3D shape or a relief is cut only inside it, a V-carve carves between it and the shapes. It is drawn dashed and is not cut.");
+                        ui.label(tr("Boundary")).on_hover_text(hint);
+                        ui.horizontal(|ui| {
+                            ui.label(bound_size.clone().unwrap_or_else(|| tr("None").to_string()));
+                            if picking_boundary {
+                                ui.label(RichText::new(tr("Click the shape on the drawing (Esc: cancel)")).color(theme::accent()));
+                            } else if ui.button(tr("Pick on the drawing")).on_hover_text(hint).clicked() {
+                                pick_boundary = true;
+                            }
+                            if bound_size.is_some() && ui.button(tr("Remove")).on_hover_text(tr("The shape stays on the layer as one of its shapes")).clicked() {
+                                drop_boundary = true;
+                            }
+                        });
+                        ui.end_row();
+                    }
                     ui.label(tr("Bit"));
                     ui.horizontal(|ui| {
                         let current = l.tool.as_deref().and_then(|id| lib.get(id)).map(|t| t.name.clone()).unwrap_or_else(|| tr("No bit").to_string());
@@ -531,6 +553,14 @@ impl App {
             });
         }
         self.tab_edit = edit_tabs;
+        if pick_boundary {
+            self.boundary_pick = Some(li);
+            self.status = tr("Click the shape on the drawing (Esc: cancel)").to_string();
+        }
+        if drop_boundary {
+            self.layers[li].boundary = None;
+            changed = true;
+        }
         if open_library {
             self.tools_win.open = true;
         }

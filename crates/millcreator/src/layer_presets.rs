@@ -11,6 +11,7 @@ pub fn of(l: &MillLayer) -> MillLayer {
     let mut layer = l.clone();
     layer.tabs.manual.clear();
     layer.rest_of = None;
+    layer.boundary = None;
     layer
 }
 
@@ -19,12 +20,12 @@ pub fn valid(l: &MillLayer) -> bool {
     l.check().is_ok()
 }
 
-/// Put the way of cutting on a layer; its name, colour, visibility, rank, the layer it takes over from and the tabs placed by hand stay.
-/// A bit that is not in the library any more is left off the layer; the answer says so.
+/// Put the way of cutting on a layer; its name, colour, visibility, rank, the layer it takes over from, the tabs placed by hand and its
+/// boundary stay. A bit that is not in the library any more is left off the layer; the answer says so.
 pub fn apply(preset: &MillLayer, to: &mut MillLayer, bit_exists: &dyn Fn(&str) -> bool) -> bool {
-    let keep = (to.name.clone(), to.color, to.visible, to.enabled, to.rank, to.rest_of, std::mem::take(&mut to.tabs.manual));
+    let keep = (to.name.clone(), to.color, to.visible, to.enabled, to.rank, to.rest_of, std::mem::take(&mut to.tabs.manual), to.boundary);
     *to = preset.clone();
-    (to.name, to.color, to.visible, to.enabled, to.rank, to.rest_of, to.tabs.manual) = keep;
+    (to.name, to.color, to.visible, to.enabled, to.rank, to.rest_of, to.tabs.manual, to.boundary) = keep;
     match to.tool.as_deref() {
         Some(id) if !bit_exists(id) => {
             to.tool = None;
@@ -50,14 +51,17 @@ mod tests {
         layers[0].leave = 0.2;
         layers[0].tabs.enabled = true;
         layers[0].tabs.manual.push(crate::layers::ManualTab { shape: 7, at: 0.5 });
+        layers[0].boundary = Some(7);
         let p = of(&layers[0]);
-        assert!(p.tabs.manual.is_empty(), "tabs placed on shapes are not a way of cutting");
+        assert!(p.tabs.manual.is_empty() && p.boundary.is_none(), "tabs placed on shapes and the boundary are not a way of cutting");
         let mut other = layers[1].clone();
         other.name = "My layer".into();
         other.color = [1, 2, 3];
         other.rank = 9;
         other.tabs.manual.push(crate::layers::ManualTab { shape: 3, at: 0.1 });
+        other.boundary = Some(3);
         assert!(apply(&p, &mut other, &|id| lib.get(id).is_some()));
+        assert_eq!(other.boundary, Some(3), "its own boundary stays");
         assert_eq!((other.op, other.depth, other.leave, other.tabs.enabled), (Operation::Pocket, 4.0, 0.2, true));
         assert_eq!((other.name.as_str(), other.color, other.rank), ("My layer", [1, 2, 3], 9));
         assert_eq!(other.tabs.manual.len(), 1, "its own hand-placed tab stays");

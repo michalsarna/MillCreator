@@ -115,7 +115,7 @@ impl App {
     /// (all of them, shown or hidden in the editor). A job on more than one side draws the whole object with the parts of every face.
     pub(crate) fn drawing_sheet(&self) -> Sheet {
         let title = self.path.as_ref().and_then(|p| p.file_stem()).map_or_else(|| tr("Untitled").to_string(), |s| s.to_string_lossy().into_owned());
-        let milled = |s: &&base_core::scene::Shape| self.layers.get(s.layer).is_some_and(|l| l.enabled);
+        let milled = |s: &&base_core::scene::Shape| self.layers.get(s.layer).is_some_and(|l| l.enabled) && !crate::layers::is_boundary(&self.layers, s);
         if let Some(solid) = self.solid() {
             return self.solid_sheet(&solid, title);
         }
@@ -148,7 +148,7 @@ impl App {
             let f = solid.face(i);
             // Into the object from the face, in the drawing (its Y the other way round).
             let inward = [-f.out[0], f.out[1], -f.out[2]];
-            for s in self.face_scene(i).shapes.iter().filter(|s| self.layers.get(s.layer).is_some_and(|l| l.enabled)) {
+            for s in self.face_scene(i).shapes.iter().filter(|s| self.layers.get(s.layer).is_some_and(|l| l.enabled) && !crate::layers::is_boundary(&self.layers, s)) {
                 let depth = self.layers[s.layer].depth.min(f.depth);
                 let lines: Vec<Vec<[f64; 3]>> = s
                     .polys()
@@ -168,7 +168,7 @@ impl App {
                 }
             }
         }
-        let tops: Vec<&base_core::scene::Shape> = self.face_scene(0).shapes.iter().filter(|s| self.layers.get(s.layer).is_some_and(|l| l.enabled)).collect();
+        let tops: Vec<&base_core::scene::Shape> = self.face_scene(0).shapes.iter().filter(|s| self.layers.get(s.layer).is_some_and(|l| l.enabled) && !crate::layers::is_boundary(&self.layers, s)).collect();
         let features = base_ui::dims::Features::of(tops.into_iter(), &|p: Pt| Pt::new(p.x, by - p.y));
         let material = format!("{} · {}", tr(self.stock.kind.label()), base_ui::two_sided::job_title(solid));
         Sheet { w: bx, h: by, t: bz, parts, title, material, units: base_ui::editor::EditorHost::units(self), machine: self.device.units, standard: self.drawing_standard, features }
