@@ -372,6 +372,11 @@ impl PictureMethod {
 }
 
 impl Operation {
+    /// Does the operation cut down in passes from a start depth (`MillLayer::start`)?
+    pub fn has_start(self) -> bool {
+        matches!(self, Operation::ProfileOutside | Operation::ProfileInside | Operation::Pocket | Operation::OnPath | Operation::Bore | Operation::DogboneSlot | Operation::Drill)
+    }
+
     pub const ALL: [Operation; 17] = [Operation::ProfileOutside, Operation::ProfileInside, Operation::OnPath, Operation::Pocket, Operation::Drill, Operation::Picture, Operation::Face, Operation::Bore, Operation::Chamfer, Operation::DogboneSlot, Operation::VCarve, Operation::DragKnife, Operation::ThreadMill, Operation::Fluting, Operation::Moulding, Operation::Texture, Operation::Shape3d];
 
     pub fn label(self) -> &'static str {
@@ -432,6 +437,11 @@ pub struct MillLayer {
     pub tool: Option<String>,
     /// The total depth below the top of the material (mm).
     pub depth: f64,
+    /// Where the layer starts, below the top of the material (mm): its passes go from there down to `depth`. A layer that starts
+    /// below the top is cut after the layers that open its place (`toolpath::job_order`). Only for the operations that cut down
+    /// in passes (`Operation::has_start`); 0 = from the top.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub start: f64,
     /// How deep one pass goes (mm).
     pub step_down: f64,
     /// How far the next ring of a pocket is, as a part of the diameter (percent).
@@ -552,6 +562,10 @@ fn is_false(b: &bool) -> bool {
     !*b
 }
 
+fn is_zero(v: &f64) -> bool {
+    *v == 0.0
+}
+
 
 impl MillLayer {
     /// A layer set up from a bit: its speeds and a pass depth that suits its diameter.
@@ -579,21 +593,31 @@ impl MillLayer {
     /// depth. A pass depth of 0 means the full depth in one pass.
     pub fn passes(&self) -> Vec<f64> {
         let depth = self.depth.max(0.0);
-        let step = if self.step_down <= 0.0 { depth } else { self.step_down.max(0.01) };
-        if depth <= 0.0 {
+        let top = self.top();
+        let span = depth - top;
+        let step = if self.step_down <= 0.0 { span } else { self.step_down.max(0.01) };
+        if depth <= 0.0 || span <= 1e-9 {
             return vec![];
         }
-        let n = ((depth / step) - 1e-9).ceil().max(1.0) as usize;
+        let n = ((span / step) - 1e-9).ceil().max(1.0) as usize;
         let n = n.min(500);
-        let mut v: Vec<f64> = (1..=n).map(|i| (step * i as f64).min(depth)).collect();
+        let mut v: Vec<f64> = (1..=n).map(|i| (top + step * i as f64).min(depth)).collect();
         if let Some(last) = v.last_mut() {
             *last = depth;
         }
         v
     }
 
+    /// Where the passes of the layer start below the top of the material (mm): its start, for an operation that has one.
+    pub fn top(&self) -> f64 {
+        if self.op.has_start() { self.start.max(0.0) } else { 0.0 }
+    }
+
     /// Is every number of the layer usable?
     pub fn check(&self) -> Result<(), String> {
+        if self.op.has_start() && (!self.start.is_finite() || self.start < 0.0 || (self.start > 0.0 && self.start >= self.depth - 1e-9)) {
+            return Err(format!("layer {}: it has to start above its depth", self.name));
+        }
         let ok = |v: f64, lo: f64, hi: f64| v.is_finite() && v >= lo && v <= hi;
         if !ok(self.depth, 0.0, 1000.0) || !ok(self.step_down, 0.0, 1000.0) || !ok(self.step_over_pct, 1.0, 100.0) || !ok(self.feed, 1.0, 100_000.0) || !ok(self.plunge, 1.0, 100_000.0) || !ok(self.rpm, 0.0, 1_000_000.0) || !ok(self.scan_angle, -360.0, 360.0) || !ok(self.leave, 0.0, 100.0) || !ok(self.ramp_angle, 0.1, 89.0) || !ok(self.ramp_feed, 0.0, 100_000.0) || !ok(self.raster_angle, -360.0, 360.0) || !ok(self.overhang, 0.0, 1000.0) || !ok(self.chamfer, 0.0, 1000.0) || !ok(self.trochoid.diameter, 0.1, 1000.0) || !ok(self.trochoid.step, 0.05, 1000.0) || !ok(self.vc_start, 0.0, 1000.0) || !ok(self.inlay_gap, 0.0, 100.0) || !ok(self.photo_spacing, 0.1, 50.0) {
             return Err(format!("layer {}: a number is out of range", self.name));
@@ -654,6 +678,7 @@ pub fn default_layers(tools: &crate::tools::Library) -> Vec<MillLayer> {
                 op,
                 tool: None,
                 depth,
+                start: 0.0,
                 step_down: 1.0,
                 step_over_pct: 40.0,
                 feed: 800.0,

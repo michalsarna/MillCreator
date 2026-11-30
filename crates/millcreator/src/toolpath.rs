@@ -568,9 +568,9 @@ fn centre(p: &Polyline) -> Option<Pt> {
 /// What the program asks of a job beyond the project (an option of the Control tab, never saved).
 #[derive(Clone, Copy, Debug, Default)]
 pub struct JobOptions {
-    /// Cut the elements one after the other: all the layers (and their passes) of an element, a group or a single shape that
-    /// is in none, before the next one, the nearest element first. Off: a layer after a layer. The layers of an element are
-    /// meant to use the same bit; with different bits the bit is changed (M0) at every switch.
+    /// Cut the elements one after the other: the layers keep their order, and on each layer its elements (a group, or a single
+    /// shape that is in none) are cut one at a time, all the passes of one before the next, the nearest first. A group over
+    /// several layers is an element on each of them. Off: a layer after a layer, all its shapes together.
     pub one_by_one: bool,
     /// The side of a two-sided job that is cut now: only its layers, the bottom turned over as the material is.
     pub side: crate::layers::Side,
@@ -598,14 +598,15 @@ pub fn generate(scene: &Scene, layers: &[MillLayer], tools: &Library, dev: &Devi
     generate_with(scene, layers, tools, dev, stock, JobOptions::default())
 }
 
-/// The elements of the scene in the order they are cut one by one: groups (even over several layers) and single shapes, each next
-/// one the nearest to where the head was left (it starts at the machine's zero). Each element is a scene of its own shapes.
-fn elements_by_distance(scene: &Scene, dev: &Device) -> Vec<Scene> {
+/// The elements among `shapes` in the order they are cut one by one: groups and single shapes, each next one the nearest to where
+/// the head was left (`from`, in the coordinates of the page). Each element is a scene of its own shapes (with the counters of
+/// `scene`); also the middle of the last one, where the next layer starts looking.
+fn elements_by_distance(shapes: &[&Shape], scene: &Scene, from: Pt) -> (Vec<Scene>, Pt) {
     let mut elements: Vec<(Option<u64>, Vec<Shape>)> = vec![];
-    for s in &scene.shapes {
+    for s in shapes {
         match s.group.and_then(|g| elements.iter().position(|(k, _)| *k == Some(g))) {
-            Some(i) => elements[i].1.push(s.clone()),
-            None => elements.push((s.group, vec![s.clone()])),
+            Some(i) => elements[i].1.push((*s).clone()),
+            None => elements.push((s.group, vec![(*s).clone()])),
         }
     }
     let (next_id, next_group) = scene.counters();
@@ -616,8 +617,7 @@ fn elements_by_distance(scene: &Scene, dev: &Device) -> Vec<Scene> {
         }
     };
     let mut left: Vec<(Pt, Vec<Shape>)> = elements.into_iter().map(|(_, e)| (center(&e), e)).collect();
-    // The machine's zero is the bottom left of the work area; the scene counts from the top.
-    let (mut at, mut out) = (Pt::new(0.0, dev.area.y), vec![]);
+    let (mut at, mut out) = (from, vec![]);
     while !left.is_empty() {
         let next = (0..left.len()).min_by(|&a, &b| {
             let d = |i: usize| (left[i].0.x - at.x).powi(2) + (left[i].0.y - at.y).powi(2);
@@ -627,7 +627,128 @@ fn elements_by_distance(scene: &Scene, dev: &Device) -> Vec<Scene> {
         at = c;
         out.push(Scene::from_parts(e, next_id, next_group));
     }
-    out
+    (out, at)
+}
+
+/// The order the layers are cut in: the order of the list (`layers::layer_order`), except that a layer which starts below the
+/// top of the material comes after every layer that opens its place: one that clears the inside of its shapes from higher up
+/// down to at least where it starts, over the same part of the work area (a pocket, a face; an inside profile, a bore or a
+/// dogbone slot only when it goes through the material without tabs, so that the inside falls out). A rest pocket also comes
+/// after the layer it takes over from. Also the layers moved after an opener (each with the last one) and the layers that start
+/// below the top with a shape that no opener's shape holds.
+pub(crate) fn job_order(scene: &Scene, layers: &[MillLayer], thickness: f64) -> (Vec<usize>, Vec<(usize, usize)>, Vec<usize>) {
+    let base = crate::layers::layer_order(layers);
+    let n = layers.len();
+    let boxes: Vec<Option<base_core::geom::Rect>> = (0..n).map(|li| scene.shapes.iter().filter(|s| s.layer == li).filter_map(|s| s.bounds()).reduce(base_core::geom::Rect::union)).collect();
+    let active = |li: usize| layers[li].enabled && boxes[li].is_some();
+    // Does layer m take away all the material inside its shapes?
+    let opens = |m: &MillLayer| match m.op {
+        Operation::Pocket | Operation::Face => true,
+        Operation::ProfileInside | Operation::Bore | Operation::DogboneSlot => m.depth >= thickness - 1e-9 && !(m.tabs.enabled && m.op == Operation::ProfileInside),
+        _ => false,
+    };
+    // Is every point of the shape inside a closed shape of layer m (for a face: inside the box of its shapes)?
+    let held = |s: &Shape, m: usize| -> bool {
+        let pts: Vec<Pt> = s.polys().into_iter().flat_map(|p| p.pts).collect();
+        if layers[m].op == Operation::Face {
+            return boxes[m].is_some_and(|b| pts.iter().all(|p| b.contains(*p)));
+        }
+        scene.shapes.iter().filter(|o| o.layer == m).any(|o| o.polys().iter().any(|ring| ring.closed && pts.iter().all(|p| ring.contains(*p))))
+    };
+    // openers[l]: the layers that open the place of l; after[l]: all the layers that have to be cut before l.
+    let mut openers: Vec<Vec<usize>> = vec![vec![]; n];
+    let mut unopened = vec![];
+    for l in (0..n).filter(|&l| active(l) && layers[l].top() > 1e-9) {
+        let t = layers[l].top();
+        let bl = boxes[l].unwrap();
+        for m in (0..n).filter(|&m| m != l && active(m)) {
+            let lm = &layers[m];
+            if opens(lm) && lm.top() < t - 1e-9 && lm.depth >= t - 1e-9 && boxes[m].unwrap().intersects(&bl) {
+                openers[l].push(m);
+            }
+        }
+        if !scene.shapes.iter().filter(|s| s.layer == l).all(|s| openers[l].iter().any(|&m| held(s, m))) {
+            unopened.push(l);
+        }
+    }
+    let mut after = openers.clone();
+    for l in 0..n {
+        if let Some(r) = layers[l].rest_of.filter(|&r| r < n && r != l && active(r)) {
+            after[l].push(r);
+        }
+    }
+    // A stable order: of the layers whose openers are done, the first in the list. An opener starts higher than the layer it
+    // opens, so there is no circle.
+    let place: Vec<usize> = {
+        let mut p = vec![0; n];
+        for (i, &li) in base.iter().enumerate() {
+            p[li] = i;
+        }
+        p
+    };
+    let mut done = vec![false; n];
+    let mut order = Vec::with_capacity(n);
+    let mut moved = vec![];
+    for _ in 0..n {
+        let next = base.iter().copied().find(|&l| !done[l] && after[l].iter().all(|&m| done[m])).or_else(|| base.iter().copied().find(|&l| !done[l]));
+        let Some(l) = next else { break };
+        if let Some(&m) = openers[l].iter().filter(|&&m| place[m] > place[l]).max_by_key(|&&m| place[m]) {
+            moved.push((l, m));
+        }
+        done[l] = true;
+        order.push(l);
+    }
+    (order, moved, unopened)
+}
+
+/// The order the paths of a layer are cut in: what lies inside a closed path before it (the holes before the part round them, the
+/// parts before the sheet round them), and of the paths that may go next the one that starts nearest to where the bit is.
+pub(crate) fn cut_order(paths: &[Polyline], from: Pt) -> Vec<usize> {
+    let n = paths.len();
+    let boxes: Vec<Option<base_core::geom::Rect>> = paths.iter().map(|p| p.bounds()).collect();
+    // How many paths inside each one are not cut yet, and the paths each one lies in.
+    let mut waiting = vec![0usize; n];
+    let mut outer_of: Vec<Vec<usize>> = vec![vec![]; n];
+    for i in 0..n {
+        let (Some(p), Some(bi)) = (paths[i].pts.first(), boxes[i]) else { continue };
+        let area_i = bi.width() * bi.height();
+        for j in 0..n {
+            let Some(bj) = boxes[j] else { continue };
+            if i == j || !paths[j].closed || paths[j].pts.len() < 3 {
+                continue;
+            }
+            let holds = bj.min.x <= bi.min.x + 1e-9 && bj.min.y <= bi.min.y + 1e-9 && bj.max.x >= bi.max.x - 1e-9 && bj.max.y >= bi.max.y - 1e-9;
+            if holds && bj.width() * bj.height() > area_i + 1e-9 && paths[j].contains(*p) {
+                waiting[j] += 1;
+                outer_of[i].push(j);
+            }
+        }
+    }
+    let mut done = vec![false; n];
+    let mut order = Vec::with_capacity(n);
+    let mut at = from;
+    for _ in 0..n {
+        let dist = |i: usize| paths[i].pts.first().map_or(f64::INFINITY, |p| (p.x - at.x).powi(2) + (p.y - at.y).powi(2));
+        let next = (0..n).filter(|&i| !done[i] && waiting[i] == 0).min_by(|&a, &b| dist(a).total_cmp(&dist(b))).or_else(|| (0..n).find(|&i| !done[i]));
+        let Some(i) = next else { break };
+        done[i] = true;
+        order.push(i);
+        for &j in &outer_of[i] {
+            waiting[j] = waiting[j].saturating_sub(1);
+        }
+        let p = &paths[i].pts;
+        if let Some(end) = if paths[i].closed { p.first() } else { p.last() } {
+            at = *end;
+        }
+    }
+    order
+}
+
+/// The paths in the order of `cut_order`.
+fn in_cut_order(paths: Vec<Polyline>, b: &Builder) -> Vec<Polyline> {
+    let order = cut_order(&paths, Pt::new(b.at[0], b.at[1]));
+    let mut slots: Vec<Option<Polyline>> = paths.into_iter().map(Some).collect();
+    order.into_iter().filter_map(|i| slots[i].take()).collect()
 }
 
 /// The bottom side of a two-sided project (File → Project setup…): the shapes drawn on side B as they are (side B is drawn as the
@@ -704,19 +825,27 @@ pub fn generate_sides(scene: &Scene, side_b: Option<&Scene>, layers: &[MillLayer
 fn generate_side(scene: &Scene, layers: &[MillLayer], tools: &Library, dev: &Device, stock: &Stock, opts: JobOptions) -> Program {
     let mut prog = Program::default();
     let mut b = Builder { moves: vec![], notes: vec![], at: [0.0, 0.0, dev.safe_z], safe: dev.safe_z, layer: 0, feed: 0.0, plunge: 0.0, dev, zones: zones_of(dev), zone_margin: 1.0, zone_blocked: vec![] };
-    if opts.one_by_one {
-        let elements = elements_by_distance(scene, dev);
-        let total = elements.len();
-        for (i, element) in elements.iter().enumerate() {
-            b.notes.push(Note { at: b.moves.len(), text: format!("Element {} of {total} start: {} objects", i + 1, element.shapes.len()), before_layer: true });
-            run_layers(&mut b, &mut prog, element, layers, tools, dev, stock);
-            b.note_end(format!("Element {} end", i + 1));
+    run_layers(&mut b, &mut prog, scene, layers, tools, dev, stock, opts.one_by_one);
+    // A bit that comes back after another one: the layers of one bit one after the other would change it less often.
+    let bit_of = |l: &MillLayer| if l.op == Operation::DragKnife { Some("drag-knife".to_string()) } else { l.tool.clone() };
+    let mut runs: Vec<Option<String>> = vec![];
+    let mut last_layer = None;
+    for m in &b.moves {
+        if last_layer != Some(m.layer) {
+            last_layer = Some(m.layer);
+            let bit = layers.get(m.layer).and_then(bit_of);
+            if runs.last() != Some(&bit) {
+                runs.push(bit);
+            }
         }
-        // Every element repeats the warnings of its layers: say each one once.
-        let mut seen = std::collections::HashSet::new();
-        prog.warnings.retain(|w| seen.insert(w.to_string()));
-    } else {
-        run_layers(&mut b, &mut prog, scene, layers, tools, dev, stock);
+    }
+    let mut told = vec![];
+    for (i, bit) in runs.iter().enumerate() {
+        if let Some(id) = bit.as_ref().filter(|_| runs[..i].contains(bit)).filter(|id| !told.contains(*id)) {
+            told.push(id.clone());
+            let name = if id == "drag-knife" { "Drag knife".to_string() } else { tools.get(id).map_or(id.clone(), |t| t.name.clone()) };
+            prog.warnings.push(Warn::new("The bit {} is put in again after another one: with its layers one after the other it would be changed less often", &[&name]));
+        }
     }
     // Back to the zero of the program round the zones (the G-code ends with the move to X0 Y0).
     if !b.zones.is_empty() && !b.moves.is_empty() {
@@ -753,9 +882,61 @@ fn generate_side(scene: &Scene, layers: &[MillLayer], tools: &Library, dev: &Dev
     prog
 }
 
-/// The layers of `scene` one after the other, in the order of their rank, into `b`.
-fn run_layers(b: &mut Builder, prog: &mut Program, scene: &Scene, layers: &[MillLayer], tools: &Library, dev: &Device, stock: &Stock) {
-    for li in crate::layers::layer_order(layers) {
+/// The layers of `scene` one after the other, in the order of `job_order`, into `b`; one by one, on each layer its elements one at a
+/// time, the nearest first.
+#[allow(clippy::too_many_arguments)]
+fn run_layers(b: &mut Builder, prog: &mut Program, scene: &Scene, layers: &[MillLayer], tools: &Library, dev: &Device, stock: &Stock, one_by_one: bool) {
+    let (order, moved, unopened) = job_order(scene, layers, stock.thickness);
+    for &(l, m) in &moved {
+        prog.warnings.push(Warn::new("{}: cut after {}, which opens the place where it starts ({} mm deep)", &[&layers[l].name, &layers[m].name, &num(layers[l].top())]));
+    }
+    for &l in &unopened {
+        prog.warnings.push(Warn::new("{}: it starts {} mm deep, but no layer clears the material above it there: the bit goes down into the material", &[&layers[l].name, &num(layers[l].top())]));
+    }
+    let moved_note = |b: &mut Builder, li: usize| {
+        if let Some(&(_, m)) = moved.iter().find(|(l, _)| *l == li) {
+            b.notes.push(Note { at: b.moves.len(), text: format!("{} after {}: it starts where {} opens the material", layers[li].name, layers[m].name, layers[m].name), before_layer: true });
+        }
+    };
+    if !one_by_one {
+        for li in order {
+            moved_note(b, li);
+            run_layer_of(b, prog, scene, li, layers, tools, dev, stock);
+        }
+        return;
+    }
+    // The machine's zero is the bottom left of the work area; the scene counts from the top.
+    let mut at = Pt::new(0.0, dev.area.y);
+    let mut items: Vec<(usize, Scene)> = vec![];
+    for li in order {
+        if !layers[li].enabled {
+            continue;
+        }
+        let on_layer: Vec<&Shape> = scene.shapes.iter().filter(|s| s.layer == li).collect();
+        let (elements, end) = elements_by_distance(&on_layer, scene, at);
+        at = end;
+        items.extend(elements.into_iter().map(|e| (li, e)));
+    }
+    let total = items.len();
+    let mut last = None;
+    for (i, (li, element)) in items.iter().enumerate() {
+        if last != Some(*li) {
+            moved_note(b, *li);
+            last = Some(*li);
+        }
+        b.notes.push(Note { at: b.moves.len(), text: format!("Element {} of {total} start: {} objects", i + 1, element.shapes.len()), before_layer: true });
+        run_layer_of(b, prog, element, *li, layers, tools, dev, stock);
+        b.note_end(format!("Element {} end", i + 1));
+    }
+    // Every element repeats the warnings of its layer: say each one once.
+    let mut seen = std::collections::HashSet::new();
+    prog.warnings.retain(|w| seen.insert(w.to_string()));
+}
+
+/// The layer `li` of `scene` into `b`.
+#[allow(clippy::too_many_arguments)]
+fn run_layer_of(b: &mut Builder, prog: &mut Program, scene: &Scene, li: usize, layers: &[MillLayer], tools: &Library, dev: &Device, stock: &Stock) {
+    {
         let layer = &layers[li];
         let mut images = 0;
         let picture_layer = layer.op == Operation::Picture;
@@ -765,17 +946,17 @@ fn run_layers(b: &mut Builder, prog: &mut Program, scene: &Scene, layers: &[Mill
         }
         let pictures = if picture_layer { layer_pictures(scene, li) } else { vec![] };
         if !layer.enabled || (outlines.is_empty() && pictures.is_empty()) {
-            continue;
+            return;
         }
         if let Err(e) = layer.check() {
             prog.warnings.push(Warn::new("{}", &[&e]));
-            continue;
+            return;
         }
         // A drag knife needs no bit: the path is that of its axis, as thin as a line.
         let knife_tool = crate::tools::Tool::new("drag-knife", "Drag knife", crate::tools::ToolKind::FlatEnd, crate::tools::Dims { diameter: 0.0, ..Default::default() });
         let Some(tool) = (if layer.op == Operation::DragKnife { Some(&knife_tool) } else { layer.tool.as_deref().and_then(|id| tools.get(id)) }) else {
             prog.warnings.push(Warn::new("{}: no bit chosen", &[&layer.name]));
-            continue;
+            return;
         };
         // A pass that goes deeper in one go than the cutting part of the bit is long.
         let one_pass = if layer.step_down <= 0.0 { layer.depth } else { layer.step_down.min(layer.depth) };
@@ -811,7 +992,7 @@ fn run_layers(b: &mut Builder, prog: &mut Program, scene: &Scene, layers: &[Mill
         }
         let depths = layer.passes();
         if depths.is_empty() {
-            continue;
+            return;
         }
         // A rest pocket: the radius of the bit of the layer whose leftovers it clears.
         let rest_r = layer.rest_of.filter(|_| layer.op == Operation::Pocket).and_then(|i| layers.get(i)).and_then(|l| l.tool.as_deref()).and_then(|id| tools.get(id)).map(|t| t.radius());
@@ -825,7 +1006,7 @@ fn run_layers(b: &mut Builder, prog: &mut Program, scene: &Scene, layers: &[Mill
         b.plunge = layer.plunge;
         b.zone_margin = tool.radius() + 1.0;
         let start = b.moves.len();
-        if stock.first_pass && stock.first_pass_depth > 0.0 && stock.first_pass_depth < layer.depth - 1e-9 {
+        if stock.first_pass && stock.first_pass_depth > 0.0 && stock.first_pass_depth < layer.depth - 1e-9 && layer.top() <= 0.0 {
             b.note(format!("First shallow pass along the edges start: {} mm deep", num(stock.first_pass_depth)));
             first_pass(b, &layer, tool, &outlines, stock.first_pass_depth);
             b.note_end("First shallow pass end".into());
@@ -990,11 +1171,14 @@ fn run_layer(b: &mut Builder, layer: &MillLayer, tool: &Tool, outlines: &[Polyli
             }
             let d = if layer.op == Operation::ProfileOutside { r } else { -r };
             let left = layer.leave.max(0.0);
-            go_rings(b, ops::offset(&closed, d + d.signum() * left), depths, &mut notes, None);
+            // The holes before the part round them, the nearest next.
+            let rings = in_cut_order(ops::offset(&closed, d + d.signum() * left), b);
+            go_rings(b, rings, depths, &mut notes, None);
             // The material that was left on the wall comes off in one more pass at the full depth.
             if left > 0.0 && layer.finish {
                 b.note(format!("Finishing pass at the full depth start: {} mm left on the wall", num(left)));
-                go_rings(b, ops::offset(&closed, d), &[full], &mut notes, None);
+                let rings = in_cut_order(ops::offset(&closed, d), b);
+                go_rings(b, rings, &[full], &mut notes, None);
                 b.note_end("Finishing pass end".into());
             }
         }
@@ -1047,6 +1231,7 @@ fn run_layer(b: &mut Builder, layer: &MillLayer, tool: &Tool, outlines: &[Polyli
             }
         }
         Operation::OnPath | Operation::Chamfer | Operation::Picture => {
+            let outlines = in_cut_order(outlines.to_vec(), b);
             for (i, line) in outlines.iter().enumerate() {
                 b.note(format!("Line {} of {} start: {}, {} mm", i + 1, outlines.len(), if line.closed { "closed" } else { "open" }, num(line.length())));
                 // Trochoids: the bit loops along the line, the slot is the loops plus the bit wide.
@@ -1119,6 +1304,7 @@ fn run_layer(b: &mut Builder, layer: &MillLayer, tool: &Tool, outlines: &[Polyli
             }
         }
         Operation::Fluting => {
+            let outlines = in_cut_order(outlines.to_vec(), b);
             for (i, line) in outlines.iter().enumerate() {
                 b.note(format!("Flute {} of {} start: {} mm", i + 1, outlines.len(), num(line.length())));
                 crate::special::flute(b, line, depths, &layer.decor);
@@ -1126,6 +1312,7 @@ fn run_layer(b: &mut Builder, layer: &MillLayer, tool: &Tool, outlines: &[Polyli
             }
         }
         Operation::Moulding => {
+            let outlines = in_cut_order(outlines.to_vec(), b);
             for (i, line) in outlines.iter().enumerate() {
                 b.note(format!("Moulding {} of {} start: {}, {} mm wide", i + 1, outlines.len(), layer.decor.profile.label(), num(layer.decor.width)));
                 crate::special::moulding(b, line, depths, &layer.decor, tool, step);
@@ -1144,7 +1331,7 @@ fn run_layer(b: &mut Builder, layer: &MillLayer, tool: &Tool, outlines: &[Polyli
             b.note_end("Texture end".into());
         }
         Operation::ThreadMill => {
-            let rings = closed_only(outlines);
+            let rings = in_cut_order(closed_only(outlines), b);
             let t = &layer.thread;
             let circles: Vec<(Pt, f64, bool)> = rings.iter().filter_map(crate::thread::circle_of).collect();
             let n = circles.len();
@@ -1171,6 +1358,9 @@ fn run_layer(b: &mut Builder, layer: &MillLayer, tool: &Tool, outlines: &[Polyli
         Operation::Drill => {
             let rings = closed_only(outlines);
             let holes: Vec<Pt> = rings.iter().enumerate().filter(|(i, _)| !is_hole(&rings, *i)).filter_map(|(_, p)| centre(p)).collect();
+            // The nearest hole next.
+            let order = cut_order(&holes.iter().map(|c| Polyline::new(vec![*c], false)).collect::<Vec<_>>(), Pt::new(b.at[0], b.at[1]));
+            let holes: Vec<Pt> = order.into_iter().map(|i| holes[i]).collect();
             let n = holes.len();
             for (i, c) in holes.into_iter().enumerate() {
                 b.note(format!("Hole {} of {n} start: {} mm deep{}", i + 1, num(full), if depths.len() > 1 { format!(", {} pecks", depths.len()) } else { String::new() }));
@@ -2794,7 +2984,7 @@ mod tests {
     }
 
     #[test]
-    fn one_by_one_cuts_all_layers_of_an_element_before_the_next_and_the_nearest_element_first() {
+    fn one_by_one_keeps_the_order_of_the_layers_and_cuts_their_elements_one_at_a_time_the_nearest_first() {
         let (lib, dev, stock, mut layers) = setup();
         layers[0].depth = 2.0;
         layers[0].step_down = 1.0;
@@ -2813,13 +3003,143 @@ mod tests {
         // A layer after a layer, as before.
         let by_layer = cut_order(&generate(&scene, &layers, &lib, &dev, &stock));
         assert_eq!(by_layer.iter().map(|c| c.1).collect::<Vec<_>>(), vec![0, 0, 1, 1], "{by_layer:?}");
-        // One by one: the group at x = 0 (nearest to the machine's zero) completely, then the other.
+        // One by one: layer 0 first, the element at x = 0 (nearest to the machine's zero) then the one at 200; then layer 1 from
+        // where the bit is, at 200, back to 0. The bit is not changed back and forth.
         let one = generate_with(&scene, &layers, &lib, &dev, &stock, JobOptions { one_by_one: true, ..Default::default() });
-        assert_eq!(cut_order(&one), vec![(0, 0), (0, 1), (2, 0), (2, 1)]);
+        assert_eq!(cut_order(&one), vec![(0, 0), (2, 0), (2, 1), (0, 1)]);
         // The same work in another order, and the warnings of the layers are said once.
         let plain = generate(&scene, &layers, &lib, &dev, &stock);
         assert_eq!(one.moves.iter().filter(|m| m.kind == MoveKind::Cut).count(), plain.moves.iter().filter(|m| m.kind == MoveKind::Cut).count());
         assert_eq!(one.warnings.len(), plain.warnings.len());
+    }
+
+    /// The case of the person: a big circle cleared 0…3 mm and a smaller one 3…6 mm inside it, the deeper one first in the list.
+    /// It is cut after the one that opens its place, from 3 mm down, and the program says why.
+    #[test]
+    fn a_layer_that_starts_below_the_top_comes_after_the_layer_that_opens_its_place() {
+        let (lib, dev, stock, mut layers) = setup();
+        for l in [0, 1] {
+            layers[l].op = Operation::Pocket;
+            layers[l].tool = Some("std-flat-3".into());
+            layers[l].step_down = 1.0;
+        }
+        layers[0].start = 3.0;
+        layers[0].depth = 6.0;
+        layers[1].depth = 3.0;
+        for (i, l) in layers.iter_mut().enumerate() {
+            l.rank = i as u32;
+            l.enabled = i < 2;
+        }
+        let mut scene = Scene::default();
+        scene.add(1, Kind::Ellipse { w: 60.0, h: 60.0 }, Xf::translate(50.0, 50.0));
+        scene.add(0, Kind::Ellipse { w: 30.0, h: 30.0 }, Xf::translate(65.0, 65.0));
+        let prog = generate(&scene, &layers, &lib, &dev, &stock);
+        let mut seen: Vec<usize> = vec![];
+        for m in prog.moves.iter().filter(|m| m.kind == MoveKind::Cut) {
+            if seen.last() != Some(&m.layer) {
+                seen.push(m.layer);
+            }
+        }
+        assert_eq!(seen, vec![1, 0], "the opener first");
+        // The deeper layer works from 3 mm down: no cut above it, and its passes at 4, 5 and 6 mm.
+        let deep: Vec<f64> = prog.moves.iter().filter(|m| m.layer == 0 && m.kind == MoveKind::Cut).map(|m| m.to[2]).collect();
+        assert!(deep.iter().all(|z| *z <= -3.0 - 1e-9), "{deep:?}");
+        assert!(deep.iter().any(|z| (z + 6.0).abs() < 1e-9));
+        assert_eq!(layers[0].passes(), vec![4.0, 5.0, 6.0]);
+        assert!(prog.warnings.iter().any(|w| w.to_string().contains("which opens the place")), "{:?}", prog.warnings);
+        // In the order already: nothing to say.
+        layers[0].rank = 5;
+        let prog = generate(&scene, &layers, &lib, &dev, &stock);
+        assert!(!prog.warnings.iter().any(|w| w.to_string().contains("opens the place")));
+        // Nothing opens it: it is cut where the list puts it, and the program says the bit goes into the material.
+        layers[1].enabled = false;
+        let prog = generate(&scene, &layers, &lib, &dev, &stock);
+        assert!(prog.warnings.iter().any(|w| w.to_string().contains("no layer clears the material above it")), "{:?}", prog.warnings);
+        // A start at or under the depth is refused.
+        layers[0].start = 6.0;
+        assert!(layers[0].check().is_err());
+        layers[0].start = 3.0;
+        layers[1].enabled = true;
+        let warned = |layers: &[MillLayer], scene: &Scene| generate(scene, layers, &lib, &dev, &stock).warnings.iter().any(|w| w.to_string().contains("no layer clears the material above it"));
+        assert!(!warned(&layers, &scene), "the pocket holds the small circle");
+        // An inside profile 3 mm deep leaves the inside standing: it opens nothing (and orders nothing).
+        layers[1].op = Operation::ProfileInside;
+        assert!(warned(&layers, &scene));
+        // A small circle half outside the big pocket is not opened where it sticks out.
+        layers[1].op = Operation::Pocket;
+        let mut out = Scene::default();
+        out.add(1, Kind::Ellipse { w: 60.0, h: 60.0 }, Xf::translate(50.0, 50.0));
+        out.add(0, Kind::Ellipse { w: 30.0, h: 30.0 }, Xf::translate(95.0, 65.0));
+        assert!(warned(&layers, &out));
+    }
+
+    /// A rest pocket stays after the layer it takes over from when that layer is moved after its opener.
+    #[test]
+    fn a_rest_pocket_follows_its_layer_when_that_one_is_moved() {
+        let (_lib, _dev, stock, mut layers) = setup();
+        for (i, l) in layers.iter_mut().enumerate() {
+            l.op = Operation::Pocket;
+            l.rank = i as u32;
+            l.enabled = i < 3;
+            l.depth = 3.0;
+        }
+        // The list: 0 a pocket from 3 mm, 1 its rest pocket, 2 the pocket that opens it.
+        layers[0].start = 3.0;
+        layers[0].depth = 6.0;
+        layers[1].rest_of = Some(0);
+        layers[1].start = 3.0;
+        layers[1].depth = 6.0;
+        let mut scene = Scene::default();
+        scene.add(2, Kind::Ellipse { w: 60.0, h: 60.0 }, Xf::translate(50.0, 50.0));
+        scene.add(0, Kind::Ellipse { w: 30.0, h: 30.0 }, Xf::translate(65.0, 65.0));
+        scene.add(1, Kind::Ellipse { w: 30.0, h: 30.0 }, Xf::translate(65.0, 65.0));
+        let (order, moved, unopened) = job_order(&scene, &layers, stock.thickness);
+        let pos = |l: usize| order.iter().position(|&x| x == l).unwrap();
+        assert!(pos(2) < pos(0) && pos(0) < pos(1), "{order:?}");
+        assert!(moved.contains(&(0, 2)) && unopened.is_empty(), "{moved:?} {unopened:?}");
+    }
+
+    /// The holes of a part before the part, and of the rest the nearest next, not the order of drawing.
+    #[test]
+    fn the_holes_go_before_the_part_round_them_and_the_nearest_shape_comes_next() {
+        let ring = |x: f64, y: f64, s: f64| Polyline::new(vec![Pt::new(x, y), Pt::new(x + s, y), Pt::new(x + s, y + s), Pt::new(x, y + s)], true);
+        // A part at 0…100 with a hole, then a far square and a near one.
+        let paths = vec![ring(0.0, 0.0, 100.0), ring(40.0, 40.0, 20.0), ring(400.0, 0.0, 10.0), ring(200.0, 0.0, 10.0)];
+        assert_eq!(super::cut_order(&paths, Pt::new(0.0, 0.0)), vec![1, 0, 3, 2]);
+        // In a job: the profile of the part goes round its hole first.
+        let (lib, dev, stock, mut layers) = setup();
+        layers[0].depth = 2.0;
+        layers[0].step_down = 2.0;
+        let mut scene = Scene::default();
+        square(&mut scene, 0, 50.0, 50.0, 100.0);
+        square(&mut scene, 0, 90.0, 90.0, 20.0);
+        let prog = generate(&scene, &layers, &lib, &dev, &stock);
+        let first = prog.moves.iter().find(|m| m.kind == MoveKind::Cut).unwrap();
+        assert!(first.to[0] > 80.0 && first.to[0] < 120.0, "the hole is cut first: {:?}", first.to);
+    }
+
+    /// A bit that comes back after another one is told; the bits one after the other are not.
+    #[test]
+    fn a_bit_put_in_again_is_told() {
+        let (lib, dev, stock, mut layers) = setup();
+        for (i, l) in layers.iter_mut().enumerate() {
+            l.op = Operation::OnPath;
+            l.depth = 1.0;
+            l.step_down = 1.0;
+            l.rank = i as u32;
+            l.enabled = i < 3;
+        }
+        layers[0].tool = Some("std-flat-3".into());
+        layers[1].tool = Some("std-flat-6".into());
+        layers[2].tool = Some("std-flat-3".into());
+        let mut scene = Scene::default();
+        for l in 0..3 {
+            square(&mut scene, l, 20.0 + 40.0 * l as f64, 20.0, 20.0);
+        }
+        let told = |layers: &[MillLayer]| generate(&scene, layers, &lib, &dev, &stock).warnings.iter().any(|w| w.to_string().contains("is put in again"));
+        assert!(told(&layers));
+        layers[1].tool = Some("std-flat-3".into());
+        assert!(!told(&layers));
     }
 
     #[test]

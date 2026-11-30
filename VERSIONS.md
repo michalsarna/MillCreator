@@ -2,6 +2,14 @@
 
 Each release gets the next version number. Newest first.
 
+## v1.1.4 (not released yet)
+
+* **Start depth of a layer** (profiles, pocket, follow the line, bore, dogbone slot, drill): the passes go from there down to the depth, the bit comes down to it through the opened place.
+* **A layer that starts below the top is cut after the layers that open its place**: a pocket or a face (an inside profile, a bore or a dogbone slot only when it goes through without tabs) that clears the same part of the work area from higher up down to at least where it starts; a rest pocket stays after the layer it takes over from. A big circle pocketed 0–3 mm and a smaller one 3–6 mm inside it are cut in that order whatever the list says; a warning and a comment in the G-code say so. A layer that starts below the top with a shape that no such layer holds gets a warning.
+* **One element at a time keeps the order of the layers**: on each layer its elements one at a time, all the passes of one before the next, the nearest first. Before, each element was cut with all its layers, so the bit was changed at every switch between layers with different bits.
+* **The holes of a part before the part round them, then the nearest shape**: on a profile layer the inside contours are cut before the contours round them, so that a part is held until it is cut out; on every layer of contours, lines, flutes, mouldings, threads and holes the shape nearest to the bit comes next instead of the order of drawing.
+* **A warning when a bit is put in again after another one**: putting its layers one after the other would save a change.
+
 ## v1.1.3
 
 * **The animation of the preview stops when you click away from it**: a click on the drawing beside the preview, in another window of the program or in another program pauses the lasering, milling or drawing being played; the controls of the preview and the list of speeds do not.

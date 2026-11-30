@@ -280,7 +280,7 @@
 279|Suumi nii, et kogu masina tööala oleks näha
 280|Suumi nii, et kõik lõiked täidaksid akna
 281|Üks element korraga
-282|Iga element (rühm või rühmata kuju) lõigatakse tervikuna, kõigi kihtide ja läbimistega, enne järgmist; lähim on esimene. Väljas: kiht kihi haaval, läbimine läbimise haaval.
+282|Kihid säilitavad oma järjekorra; igal kihil freesitakse selle elemendid (rühm või rühmata kujund) ükshaaval, ühe kõik läbimised enne järgmist, lähim esimesena. Väljas: kiht kihi järel, läbimine läbimise järel.
 283|Ainult valik
 284|Lõigatakse ainult need kujud, mis on tööalal valitud G-koodi salvestamise või töö alustamise hetkel.
 285|Pole midagi lõigata: midagi pole valitud
@@ -572,3 +572,7 @@
 571|Jooned üle pildi, lõigatud V-freesiga: mida tumedam pilt, seda sügavam ja seega laiem soon; laiim soon on sama lai kui joonte vahe (mitte sügavam kui kiht). Valge jääb lõikamata.
 572|Nikerduse joonte vahe: väiksem on peenem ja võtab kauem aega. Sügavaim soon on nii lai.
 573|{}: foto-V-nikerdus vajab V-freesi või graveerimisfreesi: soonte laius järgib pilti ainult terava freesiga
+574|Kus kiht algab materjali pinna all: selle läbimised lähevad sealt sügavuseni. Seda freesitakse pärast kihte, mis selle koha avavad (0 = pinnast).
+575|{}: freesitakse pärast kihti {}, mis avab koha, kust see algab ({} mm sügavusel)
+576|{}: see algab {} mm sügavuselt, kuid ükski kiht ei eemalda seal materjali selle kohalt: frees läheb materjali
+577|Frees {} pannakse uuesti pärast teist: kui selle kihid oleksid järjest, vahetataks seda harvem

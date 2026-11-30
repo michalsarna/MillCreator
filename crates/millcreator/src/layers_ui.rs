@@ -162,6 +162,13 @@ impl App {
                     ui.label(tr("Depth"));
                     changed |= drag_len(ui, units, &mut l.depth, 0.1, Some((0.0, 1000.0))).changed();
                     ui.end_row();
+                    // Where the layer starts below the top: it is cut after the layers that open that place.
+                    if l.op.has_start() {
+                        ui.label(tr("Start depth")).on_hover_text(tr("Where the layer starts below the top of the material: its passes go from there down to the depth. It is cut after the layers that open that place (0 = from the top)."));
+                        let most = l.depth.max(0.0);
+                        changed |= drag_len(ui, units, &mut l.start, 0.1, Some((0.0, most))).on_hover_text(tr("Where the layer starts below the top of the material: its passes go from there down to the depth. It is cut after the layers that open that place (0 = from the top).")).changed();
+                        ui.end_row();
+                    }
                     // The side of a layer is from projects made before two-sided jobs had sides A and B (File → Project setup…):
                     // it is shown only on such a layer, to put it back on the top.
                     if l.side == crate::layers::Side::Bottom {

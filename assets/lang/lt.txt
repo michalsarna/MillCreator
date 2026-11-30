@@ -280,7 +280,7 @@
 279|Padidinti taip, kad matytųsi visa staklių darbo sritis
 280|Padidinti taip, kad visi pjūviai užpildytų langą
 281|Po vieną elementą
-282|Kiekvienas elementas (grupė arba forma be grupės) išfrezuojamas visas, su visais sluoksniais ir praėjimais, prieš kitą; artimiausias pirmas. Išjungta: sluoksnis po sluoksnio, praėjimas po praėjimo.
+282|Sluoksniai išlaiko savo tvarką; kiekviename sluoksnyje jo elementai (grupė arba figūra be grupės) frezuojami po vieną, visi vieno perėjimai prieš kitą, artimiausias pirmas. Išjungta: sluoksnis po sluoksnio, perėjimas po perėjimo.
 283|Tik pažymėta
 284|Frezuojamos tik tos formos, kurios darbo srityje pažymėtos G kodo išsaugojimo ar užduoties pradžios metu.
 285|Nėra ką frezuoti: nieko nepažymėta
@@ -572,3 +572,7 @@
 571|Linijos per paveikslą, pjaunamos V frezeriu: kuo tamsesnis paveikslas, tuo gilesnis, taigi platesnis griovelis; plačiausias griovelis yra toks platus kaip tarpas tarp linijų (ne giliau nei sluoksnis). Balta nepjaunama.
 572|Atstumas tarp raižinio linijų: mažesnis yra tikslesnis ir trunka ilgiau. Giliausias griovelis yra tokio pločio.
 573|{}: nuotraukos V raižymui reikia V frezerio arba graviravimo frezerio: griovelių plotis seka paveikslą tik su smailiu frezeriu
+574|Kur sluoksnis prasideda po medžiagos paviršiumi: jo perėjimai eina nuo ten žemyn iki gylio. Jis frezuojamas po sluoksnių, kurie atveria tą vietą (0 = nuo paviršiaus).
+575|{}: frezuojama po {}, kuris atveria vietą, kur ji prasideda ({} mm gylyje)
+576|{}: prasideda {} mm gylyje, bet joks sluoksnis ten nepašalina medžiagos virš jo: freza eina į medžiagą
+577|Freza {} vėl įstatoma po kitos: jei jos sluoksniai eitų vienas po kito, ji būtų keičiama rečiau

@@ -439,7 +439,7 @@ impl App {
         });
         // The options of the job, under the buttons that start things: this session only, they change the G-code.
         ui.add_enabled_ui(!running, |ui| {
-            ui.checkbox(&mut self.one_by_one, tr("One element at a time")).on_hover_text(tr("Each element (a group, or a shape that is in none) is cut completely, all its layers and all their passes, before the next one; the nearest element goes first. Off: layer after layer, pass after pass."));
+            ui.checkbox(&mut self.one_by_one, tr("One element at a time")).on_hover_text(tr("The layers keep their order; on each layer its elements (a group, or a shape that is in none) are cut one at a time, all the passes of one before the next, the nearest first. Off: layer after layer, pass after pass."));
             ui.checkbox(&mut self.frame_hull, tr("Frame round the outline")).on_hover_text(tr("The frame goes round the outline of the cuts (a rubber band) instead of the box"));
             ui.checkbox(&mut self.selection_only, tr("Selection only")).on_hover_text(tr("Only the shapes that are selected on the work area when the G-code is saved or the job is started are cut."));
         });

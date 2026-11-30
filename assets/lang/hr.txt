@@ -280,7 +280,7 @@
 279|Zumiraj tako da se vidi cijelo radno područje stroja
 280|Zumiraj tako da svi rezovi ispune prozor
 281|Element po element
-282|Svaki element (grupa ili oblik bez grupe) reže se u cijelosti, sa svim slojevima i prolazima, prije sljedećeg; najbliži ide prvi. Isključeno: sloj po sloj, prolaz po prolaz.
+282|Slojevi zadržavaju svoj redoslijed; na svakom sloju njegovi elementi (grupa ili oblik bez grupe) glodaju se jedan po jedan, svi prolazi jednoga prije sljedećeg, najbliži prvi. Isključeno: sloj po sloj, prolaz po prolaz.
 283|Samo odabir
 284|Režu se samo oblici koji su odabrani na radnoj površini pri spremanju G-koda ili pokretanju posla.
 285|Nema što rezati: ništa nije odabrano
@@ -572,3 +572,7 @@
 571|Linije preko slike rezane V-glodalom: što je slika tamnija, utor je dublji i stoga širi; najširi utor širok je kao razmak linija (ne dublje od sloja). Bijelo se ne reže.
 572|Razmak između linija rezbarenja: manji je finiji i traje dulje. Najdublji utor je ovoliko širok.
 573|{}: Foto V-rezbarenje treba V-glodalo ili glodalo za graviranje: širina utora prati sliku samo sa šiljatim glodalom
+574|Gdje sloj počinje ispod površine materijala: njegovi prolazi idu odande dolje do dubine. Gloda se nakon slojeva koji otvaraju to mjesto (0 = od površine).
+575|{}: gloda se nakon {}, koji otvara mjesto gdje počinje ({} mm dubine)
+576|{}: počinje na {} mm dubine, ali nijedan sloj ondje ne uklanja materijal iznad njega: glodalo ulazi u materijal
+577|Glodalo {} ponovno se stavlja nakon drugog: s njegovim slojevima jedan za drugim mijenjalo bi se rjeđe

@@ -280,7 +280,7 @@
 279|Amplia perquè es vegi tota l'àrea de treball de la màquina
 280|Amplia perquè tots els talls omplin la finestra
 281|Un element cada vegada
-282|Cada element (un grup o una forma sense grup) es talla sencer, amb totes les capes i passades, abans del següent; el més proper va primer. Desactivat: capa rere capa, passada rere passada.
+282|Les capes mantenen el seu ordre; a cada capa, els seus elements (un grup o una forma sense grup) es fresen d'un en un, totes les passades d'un abans del següent, el més proper primer. Desactivat: capa rere capa, passada rere passada.
 283|Només la selecció
 284|Només es tallen les formes seleccionades a l'àrea de treball en desar el G-code o en iniciar la tasca.
 285|No hi ha res a tallar: no hi ha res seleccionat
@@ -572,3 +572,7 @@
 571|Línies a través de la imatge, tallades amb una fresa en V: com més fosca és la imatge, més profund i per tant més ample és el solc; el solc més ample és tan ample com la separació de les línies (no més profund que la capa). El blanc no es talla.
 572|La distància entre les línies del tallat: més a prop és més fi i triga més. El solc més profund és així d'ample.
 573|{}: el Foto V-carve necessita una fresa en V o de gravar: l'amplada dels solcs segueix la imatge només amb una fresa punxeguda
+574|On comença la capa sota la superfície del material: les seves passades van d'allà fins a la profunditat. Es fresa després de les capes que obren aquell lloc (0 = des de la superfície).
+575|{}: es fresa després de {}, que obre el lloc on comença ({} mm de profunditat)
+576|{}: comença a {} mm de profunditat, però cap capa no treu allà el material de sobre: la fresa entra al material
+577|La fresa {} es torna a posar després d'una altra: amb les seves capes una rere l'altra es canviaria menys sovint

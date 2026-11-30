@@ -280,7 +280,7 @@
 279|Zooma så att maskinens hela arbetsyta syns
 280|Zooma så att alla skär fyller fönstret
 281|Ett element i taget
-282|Varje element (en grupp eller en form utan grupp) fräses helt, med alla lager och passeringar, innan nästa; det närmaste först. Av: lager för lager, passering för passering.
+282|Lagren behåller sin ordning; på varje lager fräses dess element (en grupp eller en form utan grupp) ett i taget, alla genomgångar av ett före nästa, det närmaste först. Av: lager efter lager, genomgång efter genomgång.
 283|Endast markering
 284|Endast de former som är markerade i arbetsytan när G-koden sparas eller jobbet startas fräses.
 285|Inget att fräsa: inget är markerat
@@ -572,3 +572,7 @@
 571|Linjer tvärs över bilden, skurna med ett V-skär: ju mörkare bild, desto djupare och därmed bredare spår; det bredaste spåret är lika brett som linjeavståndet (inte djupare än lagret). Vitt skärs inte.
 572|Avståndet mellan snidningens linjer: tätare är finare och tar längre tid. Det djupaste spåret är så brett.
 573|{}: Foto-V-carve behöver ett V-skär eller ett graveringsskär: spårens bredd följer bilden bara med ett spetsigt skär
+574|Var lagret börjar under materialets yta: dess genomgångar går därifrån ned till djupet. Det fräses efter de lager som öppnar platsen (0 = från ytan).
+575|{}: fräses efter {}, som öppnar platsen där det börjar ({} mm djupt)
+576|{}: det börjar {} mm djupt, men inget lager tar bort materialet ovanför där: fräsen går ned i materialet
+577|Fräsen {} sätts i igen efter en annan: med dess lager efter varandra skulle den bytas mer sällan

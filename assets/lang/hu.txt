@@ -280,7 +280,7 @@
 279|Nagyítás úgy, hogy a gép teljes munkaterülete látszódjon
 280|Nagyítás úgy, hogy az összes vágás kitöltse az ablakot
 281|Egy elem egyszerre
-282|Minden elem (csoport vagy csoport nélküli alakzat) teljes egészében kimarásra kerül, az összes rétegével és áthaladásával, mielőtt a következő jönne; a legközelebbi az első. Kikapcsolva: réteg rétegre, áthaladás áthaladásra.
+282|A rétegek megtartják a sorrendjüket; minden rétegen az elemei (egy csoport vagy csoport nélküli alakzat) egyenként maródnak, az egyik összes menete a következő előtt, a legközelebbi először. Ki: rétegről rétegre, menetről menetre.
 283|Csak a kijelölés
 284|Csak azok az alakzatok kerülnek kimarásra, amelyek a G-kód mentésekor vagy a munka indításakor ki vannak jelölve a munkaterületen.
 285|Nincs mit kimarni: semmi sincs kijelölve
@@ -572,3 +572,7 @@
 571|Vonalak a képen át, V-maróval vágva: minél sötétebb a kép, annál mélyebb és így szélesebb a horony; a legszélesebb horony olyan széles, mint a vonalak távolsága (nem mélyebb a rétegnél). A fehér vágatlan marad.
 572|A faragás vonalai közötti távolság: kisebb finomabb, és tovább tart. A legmélyebb horony ilyen széles.
 573|{}: A fotó V-faragáshoz V-maró vagy gravírozó maró kell: a hornyok szélessége csak hegyes maróval követi a képet
+574|Hol kezdődik a réteg az anyag felszíne alatt: menetei onnan haladnak lefelé a mélységig. Azok után a rétegek után marják, amelyek megnyitják azt a helyet (0 = a felszíntől).
+575|{}: a(z) {} után marva, amely megnyitja a helyet, ahol kezdődik ({} mm mélyen)
+576|{}: {} mm mélyen kezdődik, de ott egyik réteg sem távolítja el fölötte az anyagot: a maró az anyagba megy
+577|A(z) {} marót egy másik után újra befogják: ha a rétegei egymás után jönnének, ritkábban kellene cserélni

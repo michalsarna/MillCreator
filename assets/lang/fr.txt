@@ -280,7 +280,7 @@
 279|Zoomer pour voir toute la zone de travail de la machine
 280|Zoomer pour que toutes les coupes remplissent la fenêtre
 281|Un élément à la fois
-282|Chaque élément (un groupe, ou une forme sans groupe) est usiné en entier, avec tous ses calques et toutes leurs passes, avant le suivant ; le plus proche passe en premier. Désactivé : calque après calque, passe après passe.
+282|Les calques gardent leur ordre ; sur chaque calque, ses éléments (un groupe, ou une forme sans groupe) sont fraisés un par un, toutes les passes de l'un avant le suivant, le plus proche en premier. Désactivé : calque après calque, passe après passe.
 283|Sélection seulement
 284|Seules les formes sélectionnées dans la zone de travail au moment de l'enregistrement du G-code ou du démarrage du travail sont usinées.
 285|Rien à usiner : rien n'est sélectionné
@@ -572,3 +572,7 @@
 571|Des lignes à travers l'image, taillées à la fraise en V : plus l'image est sombre, plus la rainure est profonde, et donc large ; la rainure la plus large est aussi large que l'écart des lignes (pas plus profonde que le calque). Le blanc n'est pas taillé.
 572|L'écart entre les lignes de la gravure : plus serré, c'est plus fin et plus long. La rainure la plus profonde a cette largeur.
 573|{} : la Photo V-carve demande une fraise en V ou à graver : la largeur des rainures ne suit l'image qu'avec une fraise pointue
+574|Où le calque commence sous la surface du matériau : ses passes vont de là jusqu'à la profondeur. Il est fraisé après les calques qui ouvrent cet endroit (0 = depuis la surface).
+575|{} : fraisé après {}, qui ouvre l'endroit où il commence ({} mm de profondeur)
+576|{} : il commence à {} mm de profondeur, mais aucun calque n'enlève la matière au-dessus à cet endroit : la fraise descend dans la matière
+577|La fraise {} est remise après une autre : avec ses calques à la suite, elle serait changée moins souvent

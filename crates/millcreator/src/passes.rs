@@ -42,13 +42,15 @@ pub(crate) struct Plan {
     /// The depth of the layer and the diameter of the bit (a tab is as wide as the part and the bit).
     pub depth: f64,
     pub diameter: f64,
+    /// Where the layer starts below the top (mm, positive): the bit comes down there, the way above is open.
+    pub top: f64,
 }
 
 impl Plan {
     pub fn of(layer: &MillLayer, diameter: f64, ramp_default: f64) -> Plan {
         let tabs = (layer.tabs.enabled && matches!(layer.op, Operation::ProfileOutside | Operation::ProfileInside | Operation::OnPath)).then(|| layer.tabs.clone());
         let lead = (matches!(layer.op, Operation::ProfileOutside | Operation::ProfileInside) && !layer.lead.is_off()).then_some(layer.lead);
-        Plan { lead, entry: layer.entry, angle: layer.ramp_angle.clamp(0.1, 89.0), ramp_feed: if layer.ramp_feed > 0.0 { layer.ramp_feed } else if ramp_default > 0.0 { ramp_default } else { layer.plunge }, tabs, anchors: vec![], reach: 0.0, pocket: layer.op == Operation::Pocket, depth: layer.depth, diameter }
+        Plan { lead, entry: layer.entry, angle: layer.ramp_angle.clamp(0.1, 89.0), ramp_feed: if layer.ramp_feed > 0.0 { layer.ramp_feed } else if ramp_default > 0.0 { ramp_default } else { layer.plunge }, tabs, anchors: vec![], reach: 0.0, pocket: layer.op == Operation::Pocket, depth: layer.depth, diameter, top: layer.top() }
     }
 }
 
@@ -384,7 +386,7 @@ pub(crate) struct RingPass<'a> {
     first: Pt,
     /// Where on the ring (mm along it) the next pass starts.
     s: f64,
-    /// The depth of the last pass (negative; 0 before the first).
+    /// The depth of the last pass (negative; the start of the layer before the first).
     pub(crate) z_from: f64,
 }
 
@@ -402,7 +404,7 @@ impl<'a> RingPass<'a> {
             Some(t) => tab_places(t, &path, hole, plan.diameter, &plan.anchors, plan.reach, notes),
             None => vec![],
         };
-        Some(RingPass { ring, path, tabs, plan, hole, holes, quiet, first: ring.pts[0], s: 0.0, z_from: 0.0 })
+        Some(RingPass { ring, path, tabs, plan, hole, holes, quiet, first: ring.pts[0], s: 0.0, z_from: -plan.top })
     }
 
     /// Where the next pass starts.
@@ -431,8 +433,8 @@ impl<'a> RingPass<'a> {
                 b.dive(first_pt.x, first_pt.y, z_to);
                 z_from = z_to;
             } else {
-                // To the surface, then down into the material the way the entry says.
-                b.dive(first_pt.x, first_pt.y, 0.0);
+                // To the surface (or the start of the layer), then down into the material the way the entry says.
+                b.dive(first_pt.x, first_pt.y, -plan.top);
             }
         }
         if (z_from - z_to).abs() < 1e-9 {
@@ -535,7 +537,7 @@ pub(crate) fn open_passes(b: &mut Builder, line: &Polyline, depths: &[f64], plan
     let mut here = vec![];
     here.extend(line.pts.iter().copied());
     let tan = plan.angle.to_radians().tan();
-    let mut z_from = 0.0;
+    let mut z_from = -plan.top;
     for (i, d) in depths.iter().enumerate() {
         if depths.len() > 1 {
             b.note(format!("Depth {} of {}: {} mm", i + 1, depths.len(), crate::toolpath::num(*d)));
@@ -547,7 +549,7 @@ pub(crate) fn open_passes(b: &mut Builder, line: &Polyline, depths: &[f64], plan
                 b.dive(first.x, first.y, z_to);
                 z_from = z_to;
             } else {
-                b.dive(first.x, first.y, 0.0);
+                b.dive(first.x, first.y, -plan.top);
             }
         }
         if plan.entry != Entry::Plunge && (z_from - z_to).abs() > 1e-9 {

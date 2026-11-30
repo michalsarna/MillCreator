@@ -280,7 +280,7 @@
 279|Зумирај да се види цела радна област машине
 280|Зумирај да сви резови испуне прозор
 281|Један по један елемент
-282|Сваки елемент (група или облик који није ни у једној) сече се у потпуности, сви његови слојеви и сви пролази, пре следећег; најближи елемент иде први. Искључено: слој по слој, пролаз по пролаз.
+282|Slojevi zadržavaju svoj redosled; na svakom sloju njegovi elementi (grupa ili oblik bez grupe) glodaju se jedan po jedan, svi prolazi jednog pre sledećeg, najbliži prvi. Isključeno: sloj po sloj, prolaz po prolaz.
 283|Само избор
 284|Секу се само облици изабрани на радној области када се G-code сачува или посао покрене.
 285|Нема шта да се сече: ништа није изабрано
@@ -572,3 +572,7 @@
 571|Линије преко слике, сечене V-глодалом: што је слика тамнија, то је жлеб дубљи и зато шири; најшири жлеб је широк као размак линија (не дубљи од слоја). Бело се не сече.
 572|Размак између линија резбарења: гушће је финије и траје дуже. Најдубљи жлеб је оволико широк.
 573|{}: Фото V-резбарење захтева V-глодало или глодало за гравирање: ширина жлебова прати слику само са шиљатим глодалом
+574|Gde sloj počinje ispod površine materijala: njegovi prolazi idu odatle dole do dubine. Gloda se posle slojeva koji otvaraju to mesto (0 = od površine).
+575|{}: gloda se posle {}, koji otvara mesto gde počinje ({} mm dubine)
+576|{}: počinje na {} mm dubine, ali nijedan sloj tamo ne uklanja materijal iznad njega: glodalo ulazi u materijal
+577|Glodalo {} se ponovo stavlja posle drugog: sa njegovim slojevima jedan za drugim menjalo bi se ređe
