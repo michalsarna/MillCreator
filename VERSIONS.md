@@ -2,7 +2,7 @@
 
 Each release gets the next version number. Newest first.
 
-## v1.1.5 (not released yet)
+## v1.1.5
 
 * **A boundary for a carving**: a 3D shape, a V-carve and a relief (of a picture or of a 3D model) have the row **Boundary** in the panel of the layer: **Pick on the drawing**, then a click on a closed shape round the carving (a circle, a rectangle, an outline). A 3D shape or a relief is cut only inside it (round a raised shape the whole inside of the boundary is cut down, not only the box of the shape); a V-carve carves between the boundary and the shapes, which stay raised. The boundary goes onto the layer, is drawn dashed and is not cut by any layer; **Remove** makes it a shape of the layer again.
 * **The lines the machine answered with an error are red in the G-code tab** (baseCreator v3.0.8), after a job or a check run (`$C`): the code and its meaning beside the line, how many there are over the text, **Next error** and **Clear the marks**.
