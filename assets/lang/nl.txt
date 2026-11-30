@@ -280,7 +280,7 @@
 279|Zoom zo dat het hele werkgebied van de machine zichtbaar is
 280|Zoom zo dat alle sneden het venster vullen
 281|Element voor element
-282|Elk element (een groep of een vorm zonder groep) wordt helemaal gefreesd, met al zijn lagen en doorgangen, vóór het volgende; het dichtstbijzijnde eerst. Uit: laag na laag, doorgang na doorgang.
+282|De lagen houden hun volgorde; op elke laag worden de elementen (een groep, of een vorm zonder groep) één voor één gefreesd, alle doorgangen van het ene vóór het volgende, het dichtstbijzijnde eerst. Uit: laag na laag, doorgang na doorgang.
 283|Alleen selectie
 284|Alleen de vormen die op het werkvlak zijn geselecteerd op het moment dat de G-code wordt opgeslagen of de taak start, worden gefreesd.
 285|Niets te frezen: niets is geselecteerd
@@ -572,3 +572,7 @@
 571|Lijnen over de afbeelding, gesneden met een V-frees: hoe donkerder de afbeelding, hoe dieper en dus breder de groef; de breedste groef is zo breed als de lijnafstand (niet dieper dan de laag). Wit wordt niet gesneden.
 572|De afstand tussen de lijnen van het snijwerk: dichter is fijner en duurt langer. De diepste groef is zo breed.
 573|{}: Foto-V-carve heeft een V-frees of een graveerfrees nodig: alleen met een spitse frees volgt de breedte van de groeven de afbeelding
+574|Waar de laag onder het oppervlak van het materiaal begint: de doorgangen gaan van daar omlaag tot de diepte. Ze wordt gefreesd na de lagen die die plek openen (0 = vanaf het oppervlak).
+575|{}: gefreesd na {}, die de plek opent waar ze begint ({} mm diep)
+576|{}: ze begint {} mm diep, maar geen laag haalt daar het materiaal erboven weg: de frees gaat het materiaal in
+577|De frees {} wordt opnieuw geplaatst na een andere: met haar lagen achter elkaar zou minder vaak gewisseld worden

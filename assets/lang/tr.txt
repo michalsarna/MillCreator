@@ -280,7 +280,7 @@
 279|Makinenin tüm çalışma alanı görünecek şekilde yakınlaştır
 280|Tüm kesimler pencereyi dolduracak şekilde yakınlaştır
 281|Her seferinde bir öğe
-282|Her öğe (bir grup veya hiçbirinde olmayan bir şekil), tüm katmanları ve pasolarıyla tamamen kesilir, sonra bir sonrakine geçilir; en yakın öğe önce gelir. Kapalı: katman katman, paso paso.
+282|Katmanlar sıralarını korur; her katmanda öğeleri (bir grup ya da gruba ait olmayan bir şekil) tek tek frezelenir, birinin tüm geçişleri bir sonrakinden önce, en yakını önce. Kapalı: katman katman, geçiş geçiş.
 283|Yalnızca seçim
 284|Yalnızca G-code kaydedildiğinde veya iş başlatıldığında çalışma alanında seçili olan şekiller kesilir.
 285|Kesilecek bir şey yok: hiçbir şey seçili değil
@@ -572,3 +572,7 @@
 571|Resim boyunca çizgiler, V-uçla kesilir: resim ne kadar koyuysa oluk o kadar derin ve dolayısıyla geniş; en geniş oluk çizgi aralığı kadar geniştir (katmandan derin değil). Beyaz kesilmez.
 572|Oyma çizgileri arasındaki mesafe: daha sık daha ince ve daha uzun sürer. En derin oluk bu kadar geniştir.
 573|{}: Fotoğraf V oyma için V-uç veya gravür ucu gerekir: olukların genişliği resmi yalnızca sivri bir uçla izler
+574|Katmanın malzeme yüzeyinin altında nerede başladığı: geçişleri oradan derinliğe kadar iner. O yeri açan katmanlardan sonra frezelenir (0 = yüzeyden).
+575|{}: başladığı yeri açan {} katmanından sonra frezelenir ({} mm derinlikte)
+576|{}: {} mm derinlikte başlıyor, ama orada üstündeki malzemeyi hiçbir katman kaldırmıyor: freze malzemeye iner
+577|Freze {} başka bir frezeden sonra yeniden takılıyor: katmanları art arda olsa daha seyrek değiştirilirdi

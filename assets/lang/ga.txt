@@ -280,7 +280,7 @@
 279|Zúmáil ionas go bhfeicfear limistéar oibre iomlán an mheaisín
 280|Zúmáil ionas go líonfaidh gach gearradh an fhuinneog
 281|Eilimint amháin ag an am
-282|Gearrtar gach eilimint (grúpa, nó cruth gan ghrúpa) ina hiomláine, lena sraitheanna agus a gcuid pasanna uile, sula dtagann an chéad cheann eile; téann an ceann is gaire ar dtús. As: sraith i ndiaidh sraithe, pas i ndiaidh pas.
+282|Coinníonn na sraitheanna a n-ord; ar gach sraith, gearrtar a heilimintí (grúpa, nó cruth nach bhfuil i ngrúpa) ceann ar cheann, pasanna uile cinn amháin roimh an gcéad cheann eile, an ceann is gaire ar dtús. As: sraith i ndiaidh sraithe, pas i ndiaidh pas.
 283|Roghnúchán amháin
 284|Ní ghearrtar ach na cruthanna atá roghnaithe sa limistéar oibre nuair a shábháiltear an G-code nó nuair a thosaítear an jab.
 285|Faic le gearradh: níl aon rud roghnaithe
@@ -572,3 +572,7 @@
 571|Línte trasna an phictiúir, gearrtha le giotán V: dá dhorcha an pictiúr, is ea is doimhne agus mar sin is leithne an t-eitre; tá an t-eitre is leithne chomh leathan leis an spás idir na línte (gan a bheith níos doimhne ná an ciseal). Ní ghearrtar an bán.
 572|An fad idir línte na snoíodóireachta: níos gaire is ea is míne é agus tógann sé níos faide. Tá an t-eitre is doimhne chomh leathan seo.
 573|{}: Teastaíonn giotán V nó giotán greanta ó Fhótagrafadh V-carve: ní leanann leithead na n-eitrí an pictiúr ach le giotán biorach
+574|Cá dtosaíonn an tsraith faoi bharr an ábhair: téann a pasanna as sin síos go dtí an doimhneacht. Gearrtar í i ndiaidh na sraitheanna a osclaíonn an áit sin (0 = ón mbarr).
+575|{}: gearrtha i ndiaidh {}, a osclaíonn an áit a dtosaíonn sí ({} mm domhain)
+576|{}: tosaíonn sí {} mm domhain, ach ní ghlanann aon sraith an t-ábhar os a cionn ansin: téann an giotán síos san ábhar
+577|Cuirtear an giotán {} isteach arís i ndiaidh giotáin eile: lena shraitheanna i ndiaidh a chéile d'athrófaí é níos lú

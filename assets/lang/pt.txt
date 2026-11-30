@@ -280,7 +280,7 @@
 279|Ampliar para ver toda a área de trabalho da máquina
 280|Ampliar para que todos os cortes preencham a janela
 281|Um elemento de cada vez
-282|Cada elemento (um grupo ou uma forma sem grupo) é fresado por inteiro, com todas as camadas e passagens, antes do seguinte; o mais próximo vai primeiro. Desligado: camada após camada, passagem após passagem.
+282|As camadas mantêm a sua ordem; em cada camada, os seus elementos (um grupo ou uma forma sem grupo) são fresados um de cada vez, todas as passagens de um antes do seguinte, o mais próximo primeiro. Desligado: camada após camada, passagem após passagem.
 283|Apenas a seleção
 284|Só são fresadas as formas selecionadas na área de trabalho no momento em que o G-code é guardado ou o trabalho é iniciado.
 285|Nada para fresar: nada está selecionado
@@ -572,3 +572,7 @@
 571|Linhas através da imagem, cortadas com uma fresa em V: quanto mais escura a imagem, mais funda e portanto mais larga a ranhura; a ranhura mais larga é tão larga como o espaçamento das linhas (não mais funda que a camada). O branco não é cortado.
 572|A distância entre as linhas do entalhe: mais perto é mais fino e demora mais. A ranhura mais funda tem esta largura.
 573|{}: o Foto V-carve precisa de uma fresa em V ou de gravar: a largura das ranhuras só segue a imagem com uma fresa pontiaguda
+574|Onde a camada começa abaixo da superfície do material: as suas passagens vão daí até à profundidade. É fresada depois das camadas que abrem esse lugar (0 = desde a superfície).
+575|{}: fresada depois de {}, que abre o lugar onde começa ({} mm de profundidade)
+576|{}: começa a {} mm de profundidade, mas nenhuma camada retira ali o material por cima: a fresa entra no material
+577|A fresa {} volta a ser posta depois de outra: com as suas camadas seguidas seria trocada menos vezes

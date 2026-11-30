@@ -280,7 +280,7 @@
 279|Zoom biex jidher il-qasam kollu tax-xogħol tal-magna
 280|Zoom biex il-qtugħ kollu jimla t-tieqa
 281|Element wieħed kull darba
-282|Kull element (grupp jew forma mingħajr grupp) jinqata' kollu, bis-saffi u l-passi kollha tiegħu, qabel li jmiss; l-eqreb jmur l-ewwel. Mitfi: saff wara saff, pass wara pass.
+282|Is-saffi jżommu l-ordni tagħhom; fuq kull saff, l-elementi tiegħu (grupp, jew forma li mhix fi grupp) jinqatgħu wieħed wieħed, il-passaġġi kollha ta' wieħed qabel li jmiss, l-eqreb l-ewwel. Mitfi: saff wara saff, passaġġ wara passaġġ.
 283|Is-għażla biss
 284|Jinqatgħu biss il-forom magħżula fl-erja tax-xogħol meta jinħażen il-G-code jew jibda x-xogħol.
 285|Xejn x'taqta': xejn mhu magħżul
@@ -572,3 +572,7 @@
 571|Linji minn naħa għal oħra tal-istampa, maqtugħa b'biċċa V: iktar ma tkun skura l-istampa, iktar ikun fond u għalhekk wiesa' l-kanal; l-iktar kanal wiesa' huwa wiesa' daqs l-ispazju bejn il-linji (mhux iktar fond mis-saff). L-abjad ma jinqatax.
 572|Id-distanza bejn il-linji tal-intaljar: iktar qrib hija iktar fina u tieħu iktar ħin. L-iktar kanal fond huwa wiesa' daqshekk.
 573|{}: Ir-Ritratt V-carve jeħtieġ biċċa V jew biċċa tal-inċiżjoni: il-wisa' tal-kanali jsegwi l-istampa biss b'biċċa bil-ponta
+574|Fejn jibda s-saff taħt il-wiċċ tal-materjal: il-passaġġi tiegħu jmorru minn hemm 'l isfel sal-fond. Jinqata' wara s-saffi li jiftħu dak il-post (0 = mill-wiċċ).
+575|{}: maqtugħ wara {}, li jiftaħ il-post fejn jibda ({} mm fond)
+576|{}: jibda {} mm fond, iżda l-ebda saff ma jneħħi l-materjal fuqu hemmhekk: il-bit jinżel fil-materjal
+577|Il-bit {} jerġa' jitqiegħed wara ieħor: bis-saffi tiegħu wieħed wara l-ieħor jinbidel inqas spiss

@@ -280,7 +280,7 @@
 279|Zoom, så hele maskinens arbejdsområde ses
 280|Zoom, så alle skærene fylder vinduet
 281|Ét element ad gangen
-282|Hvert element (en gruppe eller en form uden gruppe) skæres helt, med alle lag og gennemløb, før det næste; det nærmeste kommer først. Fra: lag for lag, gennemløb for gennemløb.
+282|Lagene beholder deres rækkefølge; på hvert lag fræses dets elementer (en gruppe eller en form uden gruppe) ét ad gangen, alle gennemløb af ét før det næste, det nærmeste først. Fra: lag efter lag, gennemløb efter gennemløb.
 283|Kun markering
 284|Kun de former, der er markeret på arbejdsområdet, når G-koden gemmes eller jobbet startes, skæres.
 285|Intet at skære: intet er markeret
@@ -572,3 +572,7 @@
 571|Linjer på tværs af billedet, skåret med et V-bor: jo mørkere billedet er, jo dybere og dermed bredere rille; den bredeste rille er lige så bred som linjeafstanden (ikke dybere end laget). Hvidt skæres ikke.
 572|Afstanden mellem linjerne i udskæringen: tættere er finere og tager længere tid. Den dybeste rille er så bred.
 573|{}: Foto-V-carve kræver et V-bor eller et gravørbor: rillernes bredde følger kun billedet med et spidst bor
+574|Hvor laget begynder under materialets overflade: dets gennemløb går derfra ned til dybden. Det fræses efter de lag, der åbner stedet (0 = fra overfladen).
+575|{}: fræses efter {}, som åbner stedet, hvor det begynder ({} mm dybt)
+576|{}: det begynder {} mm dybt, men intet lag fjerner materialet over det dér: fræseren går ned i materialet
+577|Fræseren {} sættes i igen efter en anden: med dens lag efter hinanden ville den blive skiftet sjældnere

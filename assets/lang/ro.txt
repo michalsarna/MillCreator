@@ -280,7 +280,7 @@
 279|Mărește astfel încât să se vadă întreaga zonă de lucru a mașinii
 280|Mărește astfel încât toate tăieturile să umple fereastra
 281|Câte un element
-282|Fiecare element (un grup sau o formă fără grup) este frezat complet, cu toate straturile și trecerile, înainte de următorul; cel mai apropiat merge primul. Oprit: strat după strat, trecere după trecere.
+282|Straturile își păstrează ordinea; pe fiecare strat, elementele lui (un grup sau o formă fără grup) sunt frezate pe rând, toate trecerile unuia înaintea următorului, cel mai apropiat primul. Oprit: strat după strat, trecere după trecere.
 283|Doar selecția
 284|Se frezează doar formele selectate în zona de lucru în momentul salvării G-code sau al pornirii lucrării.
 285|Nimic de frezat: nimic nu este selectat
@@ -572,3 +572,7 @@
 571|Linii de-a lungul imaginii, tăiate cu o freză în V: cu cât imaginea e mai închisă, cu atât canalul e mai adânc și deci mai lat; cel mai lat canal e la fel de lat ca distanța dintre linii (nu mai adânc decât stratul). Albul nu se taie.
 572|Distanța dintre liniile sculpturii: mai mică e mai fină și durează mai mult. Cel mai adânc canal are această lățime.
 573|{}: Foto V-carve are nevoie de o freză în V sau de gravare: lățimea canalelor urmează imaginea doar cu o freză ascuțită
+574|Unde începe stratul sub suprafața materialului: trecerile lui merg de acolo în jos până la adâncime. Este frezat după straturile care deschid acel loc (0 = de la suprafață).
+575|{}: frezat după {}, care deschide locul unde începe ({} mm adâncime)
+576|{}: începe la {} mm adâncime, dar niciun strat nu îndepărtează acolo materialul de deasupra: freza intră în material
+577|Freza {} este pusă din nou după alta: cu straturile ei unul după altul ar fi schimbată mai rar

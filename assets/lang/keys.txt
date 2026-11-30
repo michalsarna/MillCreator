@@ -280,7 +280,7 @@
 279	Zoom so that the whole work area of the machine is seen
 280	Zoom so that all the cuts fill the window
 281	One element at a time
-282	Each element (a group, or a shape that is in none) is cut completely, all its layers and all their passes, before the next one; the nearest element goes first. Off: layer after layer, pass after pass.
+282	The layers keep their order; on each layer its elements (a group, or a shape that is in none) are cut one at a time, all the passes of one before the next, the nearest first. Off: layer after layer, pass after pass.
 283	Selection only
 284	Only the shapes that are selected on the work area when the G-code is saved or the job is started are cut.
 285	There is nothing to cut: nothing is selected
@@ -572,3 +572,7 @@
 571	Lines across the picture, cut with a V-bit: the darker the picture, the deeper and so the wider the groove; the widest groove is as wide as the spacing of the lines (no deeper than the layer). White is left uncut.
 572	The distance between the lines of the carving: closer is finer and takes longer. The deepest groove is as wide as this.
 573	{}: Photo V-carve needs a V-bit or an engraving bit: the width of the grooves follows the picture only with a pointed bit
+574	Where the layer starts below the top of the material: its passes go from there down to the depth. It is cut after the layers that open that place (0 = from the top).
+575	{}: cut after {}, which opens the place where it starts ({} mm deep)
+576	{}: it starts {} mm deep, but no layer clears the material above it there: the bit goes down into the material
+577	The bit {} is put in again after another one: with its layers one after the other it would be changed less often

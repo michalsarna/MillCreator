@@ -280,7 +280,7 @@
 279|Tuvināt tā, lai būtu redzama visa iekārtas darba zona
 280|Tuvināt tā, lai visi griezumi aizpilda logu
 281|Pa vienam elementam
-282|Katrs elements (grupa vai forma bez grupas) tiek izfrēzēts pilnībā, ar visiem slāņiem un gājieniem, pirms nākamā; tuvākais pirmais. Izslēgts: slānis pa slānim, gājiens pa gājienam.
+282|Slāņi saglabā savu secību; katrā slānī tā elementi (grupa vai forma bez grupas) tiek frēzēti pa vienam, visas viena gājienu reizes pirms nākamā, tuvākais pirmais. Izslēgts: slānis pēc slāņa, gājiens pēc gājiena.
 283|Tikai atlase
 284|Tiek frēzētas tikai tās formas, kas darba laukā ir atlasītas brīdī, kad tiek saglabāts G-kods vai sākts darbs.
 285|Nav ko frēzēt: nekas nav atlasīts
@@ -572,3 +572,7 @@
 571|Līnijas pāri attēlam, grieztas ar V frēzi: jo tumšāks attēls, jo dziļāka un tātad platāka rieva; platākā rieva ir tik plata kā attālums starp līnijām (ne dziļāk par slāni). Baltais netiek griezts.
 572|Attālums starp grebuma līnijām: mazāks ir smalkāks un aizņem ilgāku laiku. Dziļākā rieva ir tik plata.
 573|{}: Foto V grebšanai vajag V frēzi vai gravēšanas frēzi: rievu platums seko attēlam tikai ar smailu frēzi
+574|Kur slānis sākas zem materiāla virsmas: tā gājieni iet no turienes uz leju līdz dziļumam. To frēzē pēc slāņiem, kas atver šo vietu (0 = no virsmas).
+575|{}: frēzē pēc {}, kas atver vietu, kur tas sākas ({} mm dziļumā)
+576|{}: tas sākas {} mm dziļumā, bet neviens slānis tur nenoņem materiālu virs tā: frēze iet materiālā
+577|Frēze {} tiek ielikta atkal pēc citas: ja tās slāņi būtu viens pēc otra, to mainītu retāk

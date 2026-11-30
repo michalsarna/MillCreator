@@ -280,7 +280,7 @@
 279|Thu phóng để thấy toàn bộ vùng làm việc của máy
 280|Thu phóng để mọi đường cắt lấp đầy cửa sổ
 281|Từng phần tử một
-282|Mỗi phần tử (một nhóm, hoặc hình không thuộc nhóm nào) được cắt trọn vẹn, mọi lớp và mọi lượt, rồi mới sang cái tiếp; phần tử gần nhất đi trước. Tắt: từng lớp, từng lượt.
+282|Các lớp giữ nguyên thứ tự; trên mỗi lớp, các phần tử của nó (một nhóm, hoặc một hình không thuộc nhóm nào) được phay lần lượt từng cái, mọi lượt của một phần tử xong mới đến phần tử tiếp theo, gần nhất trước. Tắt: từng lớp, từng lượt.
 283|Chỉ vùng chọn
 284|Chỉ cắt các hình đang được chọn trên vùng làm việc khi lưu G-code hoặc bắt đầu công việc.
 285|Không có gì để cắt: chưa chọn gì
@@ -572,3 +572,7 @@
 571|Các đường ngang qua ảnh, cắt bằng mũi V: ảnh càng tối, rãnh càng sâu nên càng rộng; rãnh rộng nhất rộng bằng khoảng cách các đường (không sâu hơn lớp). Trắng không cắt.
 572|Khoảng cách giữa các đường khắc: gần hơn thì mịn hơn và lâu hơn. Rãnh sâu nhất rộng bằng chừng này.
 573|{}: Khắc V ảnh cần mũi V hoặc mũi khắc: độ rộng rãnh chỉ theo ảnh khi dùng mũi nhọn
+574|Nơi lớp bắt đầu bên dưới bề mặt vật liệu: các lượt của nó đi từ đó xuống đến độ sâu. Lớp được phay sau các lớp mở ra chỗ đó (0 = từ bề mặt).
+575|{}: phay sau {}, lớp mở ra chỗ nó bắt đầu (sâu {} mm)
+576|{}: bắt đầu ở độ sâu {} mm, nhưng không lớp nào lấy đi vật liệu phía trên ở đó: mũi phay đi xuống vào vật liệu
+577|Mũi phay {} được lắp lại sau một mũi khác: nếu các lớp của nó liền nhau thì sẽ ít phải thay hơn

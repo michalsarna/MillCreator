@@ -280,7 +280,7 @@
 279|Súmma svo allt vinnusvæði vélarinnar sjáist
 280|Súmma svo allir skurðir fylli gluggann
 281|Einn hlutur í einu
-282|Hver hlutur (hópur eða form án hóps) er skorinn í heild, með öllum lögum og ferðum, áður en sá næsti kemur; sá næsti í nágrenninu fyrst. Slökkt: lag fyrir lag, ferð fyrir ferð.
+282|Lögin halda röð sinni; á hverju lagi eru einingar þess (hópur eða form utan hóps) fræstar ein í einu, allar umferðir einnar á undan þeirri næstu, sú næsta fyrst. Af: lag eftir lag, umferð eftir umferð.
 283|Aðeins valið
 284|Aðeins formin sem eru valin á vinnusvæðinu þegar G-kóðinn er vistaður eða verkið ræst eru skorin.
 285|Ekkert að skera: ekkert er valið
@@ -572,3 +572,7 @@
 571|Línur þvert yfir myndina, skornar með V-fræsi: því dekkri sem myndin er, því dýpri og þar með breiðari er raufin; breiðasta raufin er jafnbreið og bilið milli línanna (ekki dýpri en lagið). Hvítt er ekki skorið.
 572|Bilið milli lína skurðarins: minna er fínna og tekur lengri tíma. Dýpsta raufin er svona breið.
 573|{}: Ljósmynda-V-skurður þarf V-fræsi eða leturgröftsfræsi: breidd raufanna fylgir myndinni aðeins með oddhvössum fræsi
+574|Hvar lagið byrjar undir yfirborði efnisins: umferðir þess fara þaðan niður að dýptinni. Það er fræst á eftir lögunum sem opna þann stað (0 = frá yfirborðinu).
+575|{}: fræst á eftir {}, sem opnar staðinn þar sem það byrjar ({} mm djúpt)
+576|{}: það byrjar {} mm djúpt, en ekkert lag fjarlægir efnið fyrir ofan það þar: fræsinn fer niður í efnið
+577|Fræsinn {} er settur aftur í eftir annan: með lögin hans hvert á eftir öðru yrði sjaldnar skipt

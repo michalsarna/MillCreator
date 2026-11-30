@@ -280,7 +280,7 @@
 279|Povečaj tako, da se vidi celotno delovno območje stroja
 280|Povečaj tako, da vsi rezi zapolnijo okno
 281|En element naenkrat
-282|Vsak element (skupina ali oblika brez skupine) se izreže v celoti, z vsemi plastmi in prehodi, preden pride naslednji; najbližji je prvi. Izklopljeno: plast za plastjo, prehod za prehodom.
+282|Plasti ohranijo svoj vrstni red; na vsaki plasti se njeni elementi (skupina ali oblika brez skupine) rezkajo enega za drugim, vsi prehodi enega pred naslednjim, najbližji prvi. Izklopljeno: plast za plastjo, prehod za prehodom.
 283|Samo izbira
 284|Izrežejo se samo oblike, ki so izbrane na delovnem območju ob shranjevanju G-kode ali zagonu opravila.
 285|Ni kaj rezati: nič ni izbrano
@@ -572,3 +572,7 @@
 571|Črte čez sliko, rezane z V-rezkarjem: temnejša kot je slika, globlji in zato širši je utor; najširši utor je širok kot razmik črt (ne globlje od plasti). Belo ostane nerezano.
 572|Razdalja med črtami rezbarjenja: manjša je finejša in traja dlje. Najgloblji utor je tako širok.
 573|{}: Foto V-rezbarjenje potrebuje V-rezkar ali gravirni rezkar: širina utorov sledi sliki le s koničastim rezkarjem
+574|Kje se plast začne pod površino materiala: njeni prehodi gredo od tam navzdol do globine. Rezka se po plasteh, ki odprejo to mesto (0 = od površine).
+575|{}: rezka se po {}, ki odpre mesto, kjer se začne ({} mm globoko)
+576|{}: začne se {} mm globoko, a tam nobena plast ne odstrani materiala nad njo: rezkar gre v material
+577|Rezkar {} je znova vpet za drugim: z njegovimi plastmi zaporedoma bi ga menjali redkeje

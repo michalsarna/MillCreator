@@ -280,7 +280,7 @@
 279|Zoom agar seluruh area kerja mesin terlihat
 280|Zoom agar semua potongan memenuhi jendela
 281|Satu elemen setiap kali
-282|Setiap elemen (grup, atau bentuk yang tidak masuk grup mana pun) dipotong lengkap, semua lapisan dan semua lintasannya, sebelum elemen berikutnya; elemen terdekat lebih dulu. Mati: lapisan demi lapisan, lintasan demi lintasan.
+282|Lapisan tetap pada urutannya; pada setiap lapisan, elemennya (grup, atau bentuk tanpa grup) difrais satu per satu, semua lintasan satu elemen sebelum berikutnya, yang terdekat lebih dulu. Mati: lapisan demi lapisan, lintasan demi lintasan.
 283|Hanya pilihan
 284|Hanya bentuk yang dipilih di area kerja saat G-code disimpan atau pekerjaan dimulai yang dipotong.
 285|Tidak ada yang dipotong: tidak ada yang dipilih
@@ -572,3 +572,7 @@
 571|Garis melintasi gambar, dipotong dengan mata V: makin gelap gambar, makin dalam dan karena itu makin lebar alurnya; alur terlebar selebar jarak garis (tidak lebih dalam dari lapisan). Putih tidak dipotong.
 572|Jarak antar garis ukiran: lebih rapat lebih halus dan lebih lama. Alur terdalam selebar ini.
 573|{}: Ukir V foto memerlukan mata V atau mata ukir: lebar alur mengikuti gambar hanya dengan mata runcing
+574|Di mana lapisan dimulai di bawah permukaan bahan: lintasannya berjalan dari sana turun ke kedalaman. Lapisan ini difrais setelah lapisan yang membuka tempat itu (0 = dari permukaan).
+575|{}: difrais setelah {}, yang membuka tempat ia dimulai ({} mm dalam)
+576|{}: dimulai pada kedalaman {} mm, tetapi tidak ada lapisan yang membuang bahan di atasnya di sana: mata frais masuk ke bahan
+577|Mata frais {} dipasang lagi setelah yang lain: dengan lapisannya berurutan, mata frais lebih jarang diganti

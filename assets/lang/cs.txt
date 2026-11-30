@@ -280,7 +280,7 @@
 279|Přiblížit tak, aby byla vidět celá pracovní plocha stroje
 280|Přiblížit tak, aby všechny řezy vyplnily okno
 281|Prvek po prvku
-282|Každý prvek (skupina nebo tvar bez skupiny) se vyřeže celý, se všemi vrstvami a průchody, než přijde další; nejbližší jde první. Vypnuto: vrstva po vrstvě, průchod po průchodu.
+282|Vrstvy si zachovávají své pořadí; na každé vrstvě se její prvky (skupina nebo tvar bez skupiny) frézují po jednom, všechny průchody jednoho před dalším, nejbližší první. Vypnuto: vrstva po vrstvě, průchod po průchodu.
 283|Jen výběr
 284|Vyřezávají se jen tvary vybrané na pracovní ploše v okamžiku uložení G-kódu nebo spuštění úlohy.
 285|Není co vyřezat: nic není vybráno
@@ -572,3 +572,7 @@
 571|Čáry přes obrázek řezané V-frézou: čím tmavší obrázek, tím hlubší, a tedy širší drážka; nejširší drážka je široká jako rozteč čar (ne hlouběji než vrstva). Bílá zůstane neřezaná.
 572|Vzdálenost mezi čarami řezby: menší je jemnější a trvá déle. Nejhlubší drážka je takto široká.
 573|{}: Foto V-carve potřebuje V-frézu nebo gravírovací frézu: šířka drážek sleduje obrázek jen se špičatou frézou
+574|Kde vrstva začíná pod povrchem materiálu: její průchody jdou odtud dolů do hloubky. Frézuje se po vrstvách, které to místo otevírají (0 = od povrchu).
+575|{}: frézuje se po {}, která otevírá místo, kde začíná ({} mm hluboko)
+576|{}: začíná v hloubce {} mm, ale žádná vrstva tam neodebírá materiál nad ní: fréza jde do materiálu
+577|Fréza {} se znovu nasazuje po jiné: s jejími vrstvami za sebou by se měnila méně často
