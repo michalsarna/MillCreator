@@ -4,6 +4,7 @@ Each release gets the next version number. Newest first.
 
 ## v1.1.6
 
+* **A project chosen again after Machine › Change device… opens on the new device**: on the start screen, a click on the project that is open already (in the list of recent files or with Open…) did nothing; now it is read again from its file on the device chosen, or, when it has unsaved changes, shown with them on that device.
 * **New bit works**: it adds an empty bit among **My bits**, with empty fields to fill in (it did nothing before). Until every field is filled in the window says so, the bit cannot be chosen for a layer and it is not kept when the program is closed.
 * **The units are after the fields, not inside them** (baseCreator v3.0.9): mm, mm/min, rpm, %, ° and the others stand beside the number in the bit library, the layers, the device settings and everywhere else.
 * In the device settings **Export…** is light blue and **Cancel** orange.
