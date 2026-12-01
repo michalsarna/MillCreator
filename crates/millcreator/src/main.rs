@@ -2978,6 +2978,29 @@ mod tests {
     }
 
     #[test]
+    fn folded_feeds_and_speeds_show_only_the_spindle_speed_and_the_cutting_speed() {
+        use egui_kittest::kittest::Queryable;
+        let app = App::build(&egui::Context::default(), None, false);
+        let mut h = egui_kittest::Harness::builder().with_accessibility_check(false).with_context_setup(|ctx| {
+            base_ui::fonts::install(ctx);
+            base_ui::icons::install(ctx);
+        }).with_size([460.0, 2400.0]).build_ui_state(
+            |ui, a: &mut App| {
+                a.screen = Screen::Editor;
+                a.side_tab = SideTab::Layers;
+                a.draw(ui);
+            },
+            app,
+        );
+        h.run_steps(3);
+        assert!(h.query_by_label("Plunge feed").is_some(), "open: every row");
+        h.get_by_label("Feeds and speeds").click();
+        h.run_steps(8);
+        assert!(h.query_by_label("Plunge feed").is_none() && h.query_by_label("Feed per tooth (fz)").is_none(), "folded: the feeds are not shown");
+        assert!(h.query_by_label("Spindle speed").is_some() && h.query_by_label("Cutting speed (Vc)").is_some(), "folded: the speeds are");
+    }
+
+    #[test]
     fn edits_can_be_undone_and_redone() {
         let mut a = app();
         a.scene = read_scene(SVG).unwrap();

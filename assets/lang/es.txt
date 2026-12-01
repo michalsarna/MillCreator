@@ -586,3 +586,4 @@
 585|{}: el límite no es una forma cerrada: se omite
 586|Rellene los campos vacíos de la fresa
 587|Una fresa vacía entre sus fresas: rellene sus campos
+588|Los avances lo siguen: el avance por diente no cambia

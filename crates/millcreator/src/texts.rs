@@ -646,6 +646,7 @@ const TABLE: &[[&str; 7]] = &[
     ["{}: the boundary is not a closed shape: it is left out", "{}: granica nie jest zamkniętym kształtem: jest pominięta", "{}: Die Begrenzung ist keine geschlossene Form: Sie wird weggelassen", "{}: il contorno non è una forma chiusa: viene tralasciato", "{}: raja ei ole suljettu muoto: se jätetään pois", "{}：边界不是封闭图形，已忽略", "{}: सीमा बंद आकृति नहीं है: इसे छोड़ दिया गया"],
     ["Fill in the empty fields of the bit", "Wypełnij puste pola freza", "Füllen Sie die leeren Felder des Fräsers aus", "Compila i campi vuoti della fresa", "Täytä terän tyhjät kentät", "请填写刀具的空白字段", "बिट के खाली फ़ील्ड भरें"],
     ["An empty bit among your own bits: fill in its fields", "Pusty frez w Moich frezach: wypełnij jego pola", "Ein leerer Fräser unter Ihren eigenen Fräsern: füllen Sie seine Felder aus", "Una fresa vuota tra le tue frese: compila i suoi campi", "Tyhjä terä omiin teriisi: täytä sen kentät", "在我的刀具中添加一个空白刀具：请填写其字段", "आपके अपने बिट्स में एक खाली बिट: इसके फ़ील्ड भरें"],
+    ["The feeds follow it: their feed per tooth stays the same", "Posuwy podążają za nimi: posuw na ząb się nie zmienia", "Die Vorschübe folgen: ihr Vorschub pro Zahn bleibt gleich", "Gli avanzamenti seguono: il loro avanzamento per dente resta uguale", "Syötöt seuraavat: niiden syöttö hammasta kohden pysyy samana", "进给随之变化：每齿进给保持不变", "फ़ीड इसके साथ बदलते हैं: प्रति दाँत फ़ीड वही रहता है"],
 ];
 
 #[cfg(test)]

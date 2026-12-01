@@ -586,3 +586,4 @@
 585|{}: a határ nem zárt alakzat: kimarad
 586|Töltse ki a maró üres mezőit
 587|Üres maró a saját marói között: töltse ki a mezőit
+588|Az előtolások követik: a fogankénti előtolás nem változik

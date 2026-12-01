@@ -586,3 +586,4 @@
 585|{} : la limite n’est pas une forme fermée : elle est ignorée
 586|Remplissez les champs vides de la fraise
 587|Une fraise vide parmi vos fraises : remplissez ses champs
+588|Les avances suivent : leur avance par dent reste la même

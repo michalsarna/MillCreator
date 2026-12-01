@@ -586,3 +586,4 @@
 585|{}: meja ni zaprta oblika: izpuščena je
 586|Izpolnite prazna polja rezkarja
 587|Prazen rezkar med vašimi rezkarji: izpolnite njegova polja
+588|Podajanja mu sledijo: podajanje na zob ostane enako

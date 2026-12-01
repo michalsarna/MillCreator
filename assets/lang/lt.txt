@@ -586,3 +586,4 @@
 585|{}: riba nėra uždara forma: ji praleidžiama
 586|Užpildykite tuščius frezos laukus
 587|Tuščia freza tarp jūsų frezų: užpildykite jos laukus
+588|Pastūmos seka: pastūma vienam dančiui nesikeičia

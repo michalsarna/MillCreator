@@ -586,3 +586,4 @@
 585|{}: afmörkunin er ekki lokað form: henni er sleppt
 586|Fylltu út tómu reitina fyrir fræsinn
 587|Tómur fræs meðal þinna eigin fræsa: fylltu út reitina hans
+588|Færslurnar fylgja: færsla á tönn helst sú sama

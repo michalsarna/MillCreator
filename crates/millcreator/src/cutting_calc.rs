@@ -68,6 +68,39 @@ pub fn rows(ui: &mut egui::Ui, editable: bool, d: f64, z: u32, rpm: &mut f64, fe
     changed
 }
 
+/// The feeds that keep their feed per tooth when the spindle speed goes from `old_rpm` to `new_rpm`: they change in the same
+/// proportion (and stay as they are when the spindle was stopped).
+pub fn keep_per_tooth(old_rpm: f64, new_rpm: f64, feed: &mut f64, plunge: &mut f64) {
+    if old_rpm > 0.0 && new_rpm > 0.0 && old_rpm != new_rpm {
+        let k = new_rpm / old_rpm;
+        *feed = (*feed * k).clamp(1.0, 100_000.0);
+        *plunge = (*plunge * k).clamp(1.0, 100_000.0);
+    }
+}
+
+/// The rows of a folded "Feeds and speeds": only the spindle speed and the cutting speed. The feed and the plunge feed follow
+/// them so that the feed per tooth stays the same. Returns whether anything changed.
+pub fn folded_rows(ui: &mut egui::Ui, d: f64, rpm: &mut f64, feed: &mut f64, plunge: &mut f64) -> bool {
+    use crate::i18n::tr;
+    let old = *rpm;
+    let mut changed = false;
+    ui.label(tr("Spindle speed"));
+    changed |= ui.add(egui::DragValue::new(rpm).range(0.0..=1000000.0).unit(" rpm")).on_hover_text(tr("The feeds follow it: their feed per tooth stays the same")).changed();
+    ui.end_row();
+    let known = d > 0.0;
+    let mut v = vc(d, *rpm);
+    ui.add_enabled(known, egui::Label::new(tr("Cutting speed (Vc)"))).on_disabled_hover_text(tr("From the bit: the diameter and the number of flutes"));
+    if ui.add_enabled(known, egui::DragValue::new(&mut v).range(0.0..=5000.0).speed(0.5).max_decimals(1).unit(" m/min")).changed() {
+        *rpm = rpm_for(d, v).clamp(0.0, 1_000_000.0);
+        changed = true;
+    }
+    ui.end_row();
+    if changed {
+        keep_per_tooth(old, *rpm, feed, plunge);
+    }
+    changed
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -100,5 +133,17 @@ mod tests {
         assert!((vc(6.0, rpm) - 200.0).abs() < 1e-9);
         feed = feed_for(0.05, rpm, 2);
         assert!((fz(feed, rpm, 2) - 0.05).abs() < 1e-12);
+    }
+
+    #[test]
+    fn the_feeds_keep_their_feed_per_tooth_when_the_spindle_speed_changes() {
+        let (mut feed, mut plunge) = (900.0, 300.0);
+        let before = (fz(feed, 18000.0, 2), fz(plunge, 18000.0, 2));
+        keep_per_tooth(18000.0, 12000.0, &mut feed, &mut plunge);
+        assert!((feed - 600.0).abs() < 1e-9 && (plunge - 200.0).abs() < 1e-9);
+        assert!((fz(feed, 12000.0, 2) - before.0).abs() < 1e-12 && (fz(plunge, 12000.0, 2) - before.1).abs() < 1e-12);
+        // A stopped spindle tells nothing: the feeds stay.
+        keep_per_tooth(0.0, 12000.0, &mut feed, &mut plunge);
+        assert_eq!((feed, plunge), (600.0, 200.0));
     }
 }

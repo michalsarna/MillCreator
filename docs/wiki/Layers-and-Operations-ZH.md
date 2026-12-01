@@ -99,7 +99,7 @@
 
 ## 切削速度和每齿进给
 
-图层（以及刀具库中刀具的 *初始速度*（*Starting speeds*））在主轴转速和进给旁边显示 **切削速度 (Vc)**（**Cutting speed (Vc)**，m/min，Vc = π · D · n / 1000）、**每齿进给 (fz)**（**Feed per tooth (fz)**，mm，fz = F / (n · z)）和 **每齿下刀量**（**Plunge per tooth**），根据刀具的直径 D 和刃数 z 计算。输入 Vc 会改变主轴转速，输入 fz 会改变进给（或下刀进给）；只保存主轴转速和以 mm/min 为单位的进给，因此文件不会改变。没有刀具时这些行显示为灰色（提示会说明原因：*来自刀具：直径和刃数*（*From the bit: the diameter and the number of flutes*））。
+图层（以及刀具库中刀具的 *初始速度*（*Starting speeds*））在主轴转速和进给旁边显示 **切削速度 (Vc)**（**Cutting speed (Vc)**，m/min，Vc = π · D · n / 1000）、**每齿进给 (fz)**（**Feed per tooth (fz)**，mm，fz = F / (n · z)）和 **每齿下刀量**（**Plunge per tooth**），根据刀具的直径 D 和刃数 z 计算。输入 Vc 会改变主轴转速，输入 fz 会改变进给（或下刀进给）；只保存主轴转速和以 mm/min 为单位的进给，因此文件不会改变。没有刀具时这些行显示为灰色（提示会说明原因：*来自刀具：直径和刃数*（*From the bit: the diameter and the number of flutes*））。折叠 **进给和转速**（**Feeds and speeds**）后只保留 **主轴转速** 和 **切削速度 (Vc)**：修改其中之一，进给和下刀进给随之变化，每齿进给保持不变。
 
 ## 图层预设
 

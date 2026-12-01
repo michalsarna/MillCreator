@@ -586,3 +586,4 @@
 585|{}: de grens is geen gesloten vorm: hij wordt weggelaten
 586|Vul de lege velden van de frees in
 587|Een lege frees bij uw eigen frezen: vul de velden in
+588|De voedingen volgen: de voeding per tand blijft gelijk

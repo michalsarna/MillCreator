@@ -586,3 +586,4 @@
 585|{}: hranice není uzavřený tvar: vynechává se
 586|Vyplňte prázdná pole frézy
 587|Prázdná fréza mezi vašimi frézami: vyplňte její pole
+588|Posuvy ho následují: posuv na zub zůstává stejný

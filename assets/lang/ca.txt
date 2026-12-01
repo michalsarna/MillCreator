@@ -586,3 +586,4 @@
 585|{}: el límit no és una forma tancada: s’omet
 586|Ompliu els camps buits de la fresa
 587|Una fresa buida entre les vostres freses: ompliu-ne els camps
+588|Els avanços el segueixen: l'avanç per dent no canvia
