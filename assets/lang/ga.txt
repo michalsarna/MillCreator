@@ -586,3 +586,4 @@
 585|{}: ní cruth dúnta í an teorainn: fágtar ar lár í
 586|Líon isteach réimsí folmha an ghiotáin
 587|Giotán folamh i measc do ghiotán féin: líon isteach a réimsí
+588|Leanann na fothaí é: fanann an fotha in aghaidh an fhiacail mar an gcéanna

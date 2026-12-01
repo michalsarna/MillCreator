@@ -586,3 +586,4 @@
 585|{}: granica nije zatvoreni oblik: izostavljena je
 586|Ispunite prazna polja glodala
 587|Prazno glodalo među vašim glodalima: ispunite njegova polja
+588|Posmaci ga prate: posmak po zubu ostaje isti

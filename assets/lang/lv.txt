@@ -586,3 +586,4 @@
 585|{}: robeža nav slēgta figūra: tā tiek izlaista
 586|Aizpildiet frēzes tukšos laukus
 587|Tukša frēze starp jūsu frēzēm: aizpildiet tās laukus
+588|Padeves seko: padeve uz zobu paliek tāda pati

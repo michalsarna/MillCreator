@@ -97,7 +97,7 @@ A layer without a bit, a depth over the thickness of the material, a depth over 
 
 ## Cutting speed and feed per tooth
 
-Next to the spindle speed and the feeds the layer (and the *Starting speeds* of a bit in the library) shows the **Cutting speed (Vc)** (m/min, Vc = π · D · n / 1000), the **Feed per tooth (fz)** (mm, fz = F / (n · z)) and the **Plunge per tooth**, worked out from the diameter D and the number of flutes z of the bit. Typing a Vc changes the spindle speed, typing an fz changes the feed (or the plunge feed); only the spindle speed and the feeds in mm/min are saved, so the files do not change. Without a bit the rows are dimmed (the tip says why: *From the bit: the diameter and the number of flutes*).
+Next to the spindle speed and the feeds the layer (and the *Starting speeds* of a bit in the library) shows the **Cutting speed (Vc)** (m/min, Vc = π · D · n / 1000), the **Feed per tooth (fz)** (mm, fz = F / (n · z)) and the **Plunge per tooth**, worked out from the diameter D and the number of flutes z of the bit. Typing a Vc changes the spindle speed, typing an fz changes the feed (or the plunge feed); only the spindle speed and the feeds in mm/min are saved, so the files do not change. Without a bit the rows are dimmed (the tip says why: *From the bit: the diameter and the number of flutes*). Fold **Feeds and speeds** and only the **Spindle speed** and the **Cutting speed (Vc)** stay: change one of them and the feed and the plunge feed follow, so that their feed per tooth stays the same.
 
 ## Layer presets
 

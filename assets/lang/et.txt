@@ -586,3 +586,4 @@
 585|{}: piir ei ole suletud kujund: see jäetakse välja
 586|Täitke freesi tühjad väljad
 587|Tühi frees teie oma freeside hulka: täitke selle väljad
+588|Etteanded järgivad seda: etteanne hamba kohta jääb samaks

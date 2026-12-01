@@ -586,3 +586,4 @@
 585|{}: gränsen är inte en sluten form: den utelämnas
 586|Fyll i fräsens tomma fält
 587|En tom fräs bland dina egna fräsar: fyll i dess fält
+588|Matningarna följer med: matningen per tand förblir densamma

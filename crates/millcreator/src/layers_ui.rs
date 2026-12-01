@@ -517,7 +517,9 @@ impl App {
                 });
                 }
                 ui.separator();
-                egui::CollapsingHeader::new(tr("Feeds and speeds")).id_salt("layer_sec_feeds").default_open(true).show(ui, |ui| {
+                // Vc and the feed per tooth come from the bit of the layer.
+                let (diameter, flutes) = l.tool.as_deref().and_then(|id| self.tools.get(id)).map_or((0.0, 0), |t| (t.dims.diameter, t.cutting.flutes));
+                let feeds = egui::CollapsingHeader::new(tr("Feeds and speeds")).id_salt("layer_sec_feeds").default_open(true).show(ui, |ui| {
                 egui::Grid::new("layer_grid_feeds").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
                     ui.label(tr("Feed"));
                     changed |= ui.add(egui::DragValue::new(&mut l.feed).range(1.0..=100000.0).unit(" mm/min")).changed();
@@ -528,8 +530,6 @@ impl App {
                     ui.label(tr("Spindle speed"));
                     changed |= ui.add(egui::DragValue::new(&mut l.rpm).range(0.0..=1000000.0).unit(" rpm")).changed();
                     ui.end_row();
-                    // Vc and the feed per tooth, from the bit of the layer.
-                    let (diameter, flutes) = l.tool.as_deref().and_then(|id| self.tools.get(id)).map_or((0.0, 0), |t| (t.dims.diameter, t.cutting.flutes));
                     changed |= crate::cutting_calc::rows(ui, true, diameter, flutes, &mut l.rpm, &mut l.feed, &mut l.plunge);
                     ui.label(tr("Coolant"));
                     ui.horizontal(|ui| {
@@ -543,6 +543,12 @@ impl App {
                     ui.end_row();
                 });
                 });
+                // Folded: only the spindle speed and the cutting speed; the feeds follow them.
+                if feeds.body_returned.is_none() {
+                    egui::Grid::new("layer_grid_feeds_folded").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
+                        changed |= crate::cutting_calc::folded_rows(ui, diameter, &mut l.rpm, &mut l.feed, &mut l.plunge);
+                    });
+                }
                 ui.separator();
                 ui.add_space(4.0);
                 ui.label(RichText::new(tr(l.op.hint())).color(theme::text_dim()));

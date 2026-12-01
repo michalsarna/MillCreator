@@ -586,3 +586,4 @@
 585|{}: sınır kapalı bir şekil değil: dışarıda bırakıldı
 586|Freze ucunun boş alanlarını doldurun
 587|Kendi uçlarınız arasında boş bir uç: alanlarını doldurun
+588|İlerlemeler onu izler: diş başına ilerleme aynı kalır

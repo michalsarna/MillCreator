@@ -586,3 +586,4 @@
 585|{}: limita nu este o formă închisă: este omisă
 586|Completați câmpurile goale ale frezei
 587|O freză goală printre frezele dvs.: completați-i câmpurile
+588|Avansurile urmează: avansul pe dinte rămâne același

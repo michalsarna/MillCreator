@@ -99,7 +99,7 @@
 
 ## 절삭 속도와 날당 이송
 
-스핀들 속도와 이송 속도 옆에 레이어(그리고 라이브러리에 있는 비트의 *시작 속도*(*Starting speeds*))는 비트의 지름 D와 날 수 z로 계산한 **절삭 속도 (Vc)**(Cutting speed)(m/min, Vc = π · D · n / 1000), **날당 이송 (fz)**(Feed per tooth)(mm, fz = F / (n · z)), **날당 플런지**(Plunge per tooth)를 보여 줍니다. Vc를 입력하면 스핀들 속도가 바뀌고, fz를 입력하면 이송 속도(또는 플런지 이송 속도)가 바뀝니다. 저장되는 것은 스핀들 속도와 mm/min 단위의 이송 속도뿐이므로 파일은 바뀌지 않습니다. 비트가 없으면 이 줄들은 흐리게 표시됩니다(툴팁에 이유가 나옵니다: *비트에서: 지름과 날 수*(*From the bit: the diameter and the number of flutes*)).
+스핀들 속도와 이송 속도 옆에 레이어(그리고 라이브러리에 있는 비트의 *시작 속도*(*Starting speeds*))는 비트의 지름 D와 날 수 z로 계산한 **절삭 속도 (Vc)**(Cutting speed)(m/min, Vc = π · D · n / 1000), **날당 이송 (fz)**(Feed per tooth)(mm, fz = F / (n · z)), **날당 플런지**(Plunge per tooth)를 보여 줍니다. Vc를 입력하면 스핀들 속도가 바뀌고, fz를 입력하면 이송 속도(또는 플런지 이송 속도)가 바뀝니다. 저장되는 것은 스핀들 속도와 mm/min 단위의 이송 속도뿐이므로 파일은 바뀌지 않습니다. 비트가 없으면 이 줄들은 흐리게 표시됩니다(툴팁에 이유가 나옵니다: *비트에서: 지름과 날 수*(*From the bit: the diameter and the number of flutes*)). **이송과 회전**(Feeds and speeds)을 접으면 **스핀들 속도**와 **절삭 속도 (Vc)**만 남습니다. 둘 중 하나를 바꾸면 이송 속도와 플런지 이송 속도가 따라 바뀌어 날당 이송이 그대로 유지됩니다.
 
 ## 레이어 프리셋
 

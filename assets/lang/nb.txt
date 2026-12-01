@@ -586,3 +586,4 @@
 585|{}: grensen er ikke en lukket form: den utelates
 586|Fyll ut de tomme feltene for fresen
 587|En tom fres blant dine egne freser: fyll ut feltene
+588|Matingene følger med: mating per tann forblir den samme

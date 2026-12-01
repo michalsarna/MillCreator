@@ -586,3 +586,4 @@
 585|{}: batas bukan bentuk tertutup: diabaikan
 586|Isi kolom mata bor yang masih kosong
 587|Mata bor kosong di antara mata bor Anda: isi kolomnya
+588|Laju pemakanan mengikutinya: pemakanan per gigi tetap sama

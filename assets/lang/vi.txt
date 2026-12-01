@@ -586,3 +586,4 @@
 585|{}: đường biên không phải hình kín: bị bỏ qua
 586|Hãy điền các ô còn trống của mũi phay
 587|Một mũi phay trống trong các mũi phay của bạn: hãy điền các ô
+588|Tốc độ tiến theo đó: lượng tiến mỗi răng giữ nguyên

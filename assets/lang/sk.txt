@@ -586,3 +586,4 @@
 585|{}: hranica nie je uzavretý tvar: vynecháva sa
 586|Vyplňte prázdne polia frézy
 587|Prázdna fréza medzi vašimi frézami: vyplňte jej polia
+588|Posuvy ho nasledujú: posuv na zub zostáva rovnaký

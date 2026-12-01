@@ -586,3 +586,4 @@
 585|{}: grænsen er ikke en lukket form: den udelades
 586|Udfyld fræserens tomme felter
 587|En tom fræser blandt dine egne fræsere: udfyld dens felter
+588|Tilspændingerne følger med: tilspænding pr. tand forbliver den samme

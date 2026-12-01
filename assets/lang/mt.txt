@@ -586,3 +586,4 @@
 585|{}: il-konfini mhuwiex forma magħluqa: jitħalla barra
 586|Imla l-oqsma vojta tal-bit
 587|Bit vojt fost il-bits tiegħek: imla l-oqsma tiegħu
+588|L-għalf isegwih: l-għalf għal kull sinna jibqa' l-istess

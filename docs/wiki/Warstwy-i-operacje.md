@@ -97,7 +97,7 @@ Warstwa bez freza, głębokość większa niż grubość materiału, głębokoś
 
 ## Prędkość skrawania i posuw na ząb
 
-Obok obrotów i posuwów warstwa (oraz *Prędkości początkowe dla warstwy* freza w bibliotece) pokazuje **Prędkość skrawania (Vc)** (m/min, Vc = π · D · n / 1000), **Posuw na ząb (fz)** (mm, fz = F / (n · z)) i **Posuw wgłębny na ząb**, liczone ze średnicy D i liczby ostrzy z freza. Wpisanie Vc zmienia obroty, wpisanie fz zmienia posuw (albo posuw wgłębny); zapisywane są tylko obroty i posuwy w mm/min, więc pliki się nie zmieniają. Bez freza wiersze są przyciemnione (podpowiedź mówi dlaczego: *Z freza: średnica i liczba ostrzy*).
+Obok obrotów i posuwów warstwa (oraz *Prędkości początkowe dla warstwy* freza w bibliotece) pokazuje **Prędkość skrawania (Vc)** (m/min, Vc = π · D · n / 1000), **Posuw na ząb (fz)** (mm, fz = F / (n · z)) i **Posuw wgłębny na ząb**, liczone ze średnicy D i liczby ostrzy z freza. Wpisanie Vc zmienia obroty, wpisanie fz zmienia posuw (albo posuw wgłębny); zapisywane są tylko obroty i posuwy w mm/min, więc pliki się nie zmieniają. Bez freza wiersze są przyciemnione (podpowiedź mówi dlaczego: *Z freza: średnica i liczba ostrzy*). Po zwinięciu sekcji **Posuwy i obroty** zostają tylko **Obroty wrzeciona** i **Prędkość skrawania (Vc)**: gdy zmienisz jedno z nich, posuw i posuw wgłębny zmieniają się razem z nimi, tak że posuw na ząb zostaje ten sam.
 
 ## Presety warstw
 
