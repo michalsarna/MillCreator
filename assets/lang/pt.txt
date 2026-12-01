@@ -584,3 +584,5 @@
 583|{}: o limite está definido; é desenhado tracejado e não é fresado
 584|Clique numa forma fechada (círculo, retângulo, contorno) que limite a talha
 585|{}: o limite não é uma forma fechada: é ignorado
+586|Preencha os campos vazios da fresa
+587|Uma fresa vazia entre as suas fresas: preencha os campos

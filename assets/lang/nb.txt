@@ -584,3 +584,5 @@
 583|{}: grensen er satt; den tegnes stiplet og freses ikke
 584|Klikk på en lukket form (sirkel, rektangel, omriss) som avgrenser utskjæringen
 585|{}: grensen er ikke en lukket form: den utelates
+586|Fyll ut de tomme feltene for fresen
+587|En tom fres blant dine egne freser: fyll ut feltene

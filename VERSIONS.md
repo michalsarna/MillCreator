@@ -2,6 +2,12 @@
 
 Each release gets the next version number. Newest first.
 
+## v1.1.6
+
+* **New bit works**: it adds an empty bit among **My bits**, with empty fields to fill in (it did nothing before). Until every field is filled in the window says so, the bit cannot be chosen for a layer and it is not kept when the program is closed.
+* **The units are after the fields, not inside them** (baseCreator v3.0.9): mm, mm/min, rpm, %, ° and the others stand beside the number in the bit library, the layers, the device settings and everywhere else.
+* In the device settings **Export…** is light blue and **Cancel** orange.
+
 ## v1.1.5
 
 * **A boundary for a carving**: a 3D shape, a V-carve and a relief (of a picture or of a 3D model) have the row **Boundary** in the panel of the layer: **Pick on the drawing**, then a click on a closed shape round the carving (a circle, a rectangle, an outline). A 3D shape or a relief is cut only inside it (round a raised shape the whole inside of the boundary is cut down, not only the box of the shape); a V-carve carves between the boundary and the shapes, which stay raised. The boundary goes onto the layer, is drawn dashed and is not cut by any layer; **Remove** makes it a shape of the layer again.

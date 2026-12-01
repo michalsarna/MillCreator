@@ -584,3 +584,5 @@
 583|{}: riba nustatyta; ji piešiama punktyru ir nefrezuojama
 584|Spustelėkite uždarą formą (apskritimą, stačiakampį, kontūrą), kuri apribos drožinį
 585|{}: riba nėra uždara forma: ji praleidžiama
+586|Užpildykite tuščius frezos laukus
+587|Tuščia freza tarp jūsų frezų: užpildykite jos laukus

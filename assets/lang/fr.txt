@@ -584,3 +584,5 @@
 583|{} : la limite est définie ; elle est dessinée en pointillés et n’est pas fraisée
 584|Cliquez sur une forme fermée (cercle, rectangle, contour) qui limite la sculpture
 585|{} : la limite n’est pas une forme fermée : elle est ignorée
+586|Remplissez les champs vides de la fraise
+587|Une fraise vide parmi vos fraises : remplissez ses champs

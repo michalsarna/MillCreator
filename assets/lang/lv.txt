@@ -584,3 +584,5 @@
 583|{}: robeža iestatīta; to zīmē ar pārtrauktu līniju, un to nefrēzē
 584|Noklikšķiniet uz slēgtas figūras (apļa, taisnstūra, kontūras), kas ierobežo kokgriezumu
 585|{}: robeža nav slēgta figūra: tā tiek izlaista
+586|Aizpildiet frēzes tukšos laukus
+587|Tukša frēze starp jūsu frēzēm: aizpildiet tās laukus

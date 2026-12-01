@@ -3,6 +3,7 @@
 //! files: the others are worked out from them and from the bit.
 //!
 //! Vc = π · D · n / 1000, fz = F / (n · z).
+use base_ui::units_ui::UnitAfter;
 use eframe::egui;
 
 /// The cutting speed in m/min of a bit of diameter `d` mm at `rpm`.
@@ -45,21 +46,21 @@ pub fn rows(ui: &mut egui::Ui, editable: bool, d: f64, z: u32, rpm: &mut f64, fe
     // No `add_enabled_ui` here: it opens a child that swallows `end_row`, and the three rows of the grid became one very wide row.
     let mut v = vc(d, *rpm);
     ui.add_enabled(known, egui::Label::new(tr("Cutting speed (Vc)"))).on_disabled_hover_text(hint);
-    if ui.add_enabled(known, egui::DragValue::new(&mut v).range(0.0..=5000.0).speed(0.5).max_decimals(1).suffix(" m/min")).changed() {
+    if ui.add_enabled(known, egui::DragValue::new(&mut v).range(0.0..=5000.0).speed(0.5).max_decimals(1).unit(" m/min")).changed() {
         *rpm = rpm_for(d, v).clamp(0.0, 1_000_000.0);
         changed = true;
     }
     ui.end_row();
     let mut f = fz(*feed, *rpm, z);
     ui.add_enabled(known, egui::Label::new(tr("Feed per tooth (fz)")));
-    if ui.add_enabled(known, egui::DragValue::new(&mut f).range(0.0..=10.0).speed(0.001).max_decimals(4).suffix(" mm")).changed() && *rpm > 0.0 {
+    if ui.add_enabled(known, egui::DragValue::new(&mut f).range(0.0..=10.0).speed(0.001).max_decimals(4).unit(" mm")).changed() && *rpm > 0.0 {
         *feed = feed_for(f, *rpm, z).clamp(1.0, 100_000.0);
         changed = true;
     }
     ui.end_row();
     let mut p = fz(*plunge, *rpm, z);
     ui.add_enabled(known, egui::Label::new(tr("Plunge per tooth")));
-    if ui.add_enabled(known, egui::DragValue::new(&mut p).range(0.0..=10.0).speed(0.001).max_decimals(4).suffix(" mm")).changed() && *rpm > 0.0 {
+    if ui.add_enabled(known, egui::DragValue::new(&mut p).range(0.0..=10.0).speed(0.001).max_decimals(4).unit(" mm")).changed() && *rpm > 0.0 {
         *plunge = feed_for(p, *rpm, z).clamp(1.0, 100_000.0);
         changed = true;
     }

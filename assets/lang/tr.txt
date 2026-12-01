@@ -584,3 +584,5 @@
 583|{}: sınır ayarlandı; kesikli çizgiyle çizilir ve kesilmez
 584|Oymayı sınırlamak için kapalı bir şekle (daire, dikdörtgen, dış hat) tıklayın
 585|{}: sınır kapalı bir şekil değil: dışarıda bırakıldı
+586|Freze ucunun boş alanlarını doldurun
+587|Kendi uçlarınız arasında boş bir uç: alanlarını doldurun

@@ -370,6 +370,33 @@ impl Library {
         Ok(id)
     }
 
+    /// Add an empty bit of the user's own, to be filled in: no name and no numbers, only what may be 0 or has a usual value
+    /// (the pass depth, the flutes). It is not usable until it is filled in ([`Tool::check`]); the lists of bits for a layer
+    /// leave it out and it is not read back from the file of the library. Returns its id.
+    pub fn add_blank(&mut self) -> Result<String, String> {
+        if self.user.len() >= MAX_TOOLS {
+            return Err("the library is full".into());
+        }
+        let dims = Dims { diameter: 0.0, cut_length: 0.0, overall: 0.0, shank: 0.0, corner: 0.0, angle: 0.0, tip: 0.0 };
+        let mut t = Tool::new(&self.new_id(), "", ToolKind::FlatEnd, dims);
+        t.cutting = Cutting { feed: 0.0, plunge: 0.0, rpm: 0.0, step_over_pct: 0.0, ..Cutting::default() };
+        let id = t.id.clone();
+        self.user.push(t);
+        Ok(id)
+    }
+
+    /// Keep what was filled in of a bit that is not finished yet (one that does not pass [`Tool::check`]), so that the list shows
+    /// its name. A finished bit is changed only through [`Library::update`].
+    pub fn keep_unfinished(&mut self, t: Tool) -> bool {
+        match self.user.iter_mut().find(|u| u.id == t.id) {
+            Some(u) if u.check().is_err() && t.name.len() <= 120 && t.notes.len() <= 4000 => {
+                *u = Tool { builtin: false, ..t };
+                true
+            }
+            _ => false,
+        }
+    }
+
     /// Replace a bit of the user's own (not a ready-made one).
     pub fn update(&mut self, t: Tool) -> Result<(), String> {
         t.check()?;

@@ -584,3 +584,5 @@
 583|{}: piir on määratud; see joonistatakse katkendjoonega ja seda ei freesita
 584|Klõpsake suletud kujundil (ring, ristkülik, kontuur), mis piirab nikerdust
 585|{}: piir ei ole suletud kujund: see jäetakse välja
+586|Täitke freesi tühjad väljad
+587|Tühi frees teie oma freeside hulka: täitke selle väljad

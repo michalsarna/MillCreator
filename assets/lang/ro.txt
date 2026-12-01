@@ -584,3 +584,5 @@
 583|{}: limita este setată; este desenată punctat și nu se frezează
 584|Faceți clic pe o formă închisă (cerc, dreptunghi, contur) care să limiteze sculptura
 585|{}: limita nu este o formă închisă: este omisă
+586|Completați câmpurile goale ale frezei
+587|O freză goală printre frezele dvs.: completați-i câmpurile

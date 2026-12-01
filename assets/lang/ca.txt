@@ -584,3 +584,5 @@
 583|{}: el límit és establert; es dibuixa discontinu i no es fresa
 584|Feu clic a una forma tancada (cercle, rectangle, contorn) que limiti la talla
 585|{}: el límit no és una forma tancada: s’omet
+586|Ompliu els camps buits de la fresa
+587|Una fresa buida entre les vostres freses: ompliu-ne els camps

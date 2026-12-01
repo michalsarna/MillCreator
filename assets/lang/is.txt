@@ -584,3 +584,5 @@
 583|{}: afmörkunin er stillt; hún er teiknuð með strikalínu og er ekki fræst
 584|Smelltu á lokað form (hring, rétthyrning, útlínu) sem afmarkar útskurðinn
 585|{}: afmörkunin er ekki lokað form: henni er sleppt
+586|Fylltu út tómu reitina fyrir fræsinn
+587|Tómur fræs meðal þinna eigin fræsa: fylltu út reitina hans

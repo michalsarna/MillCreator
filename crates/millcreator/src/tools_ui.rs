@@ -1,4 +1,5 @@
 //! The window of the bit library and the picture of a bit with its dimensions marked where they are measured.
+use base_ui::units_ui::UnitAfter;
 use crate::tools::{Cutting, Dim, Dims, Library, Tool, ToolKind};
 use base_ui::i18n::tr;
 use base_ui::theme;
@@ -258,6 +259,20 @@ impl ToolsWindow {
     }
 }
 
+/// A field that stays empty while it holds 0 where 0 is not allowed (`lo` above 0): a value of a new bit, still to be filled in.
+fn blank_when_zero(dv: egui::DragValue<'_>, lo: f64) -> egui::DragValue<'_> {
+    if lo <= 0.0 {
+        return dv;
+    }
+    dv.clamp_existing_to_range(false).custom_formatter(|n, decimals| if n == 0.0 { String::new() } else { egui::emath::format_with_decimals_in_range(n, decimals) })
+}
+
+/// Does the bit still have empty fields (a new bit that is not filled in)?
+fn has_empty_fields(t: &Tool) -> bool {
+    let c = &t.cutting;
+    t.name.trim().is_empty() || t.kind.dims().iter().any(|d| t.dims.get(*d) == 0.0 && ToolKind::range(*d).0 > 0.0) || [c.feed, c.plunge, c.rpm, c.step_over_pct].contains(&0.0)
+}
+
 fn dim_row(ui: &mut egui::Ui, d: &mut Dims, dim: Dim, enabled: bool) -> bool {
     let (lo, hi) = ToolKind::range(dim);
     let mut v = d.get(dim);
@@ -269,7 +284,7 @@ fn dim_row(ui: &mut egui::Ui, d: &mut Dims, dim: Dim, enabled: bool) -> bool {
         ui.label(tr(dim.label()));
     }
     ui.add_enabled_ui(enabled, |ui| {
-        if ui.add(egui::DragValue::new(&mut v).range(lo..=hi).speed(0.05).max_decimals(3).suffix(format!(" {}", dim.unit()))).changed() {
+        if ui.add(blank_when_zero(egui::DragValue::new(&mut v).range(lo..=hi).speed(0.05).max_decimals(3), lo).unit(format!(" {}", dim.unit()))).changed() {
             d.set(dim, v);
             changed = true;
         }
@@ -311,7 +326,9 @@ pub fn tools_window(ctx: &egui::Context, win: &mut ToolsWindow, lib: &mut Librar
                         }
                         for t in list {
                             let on = win.selected.as_deref() == Some(t.id.as_str());
-                            if ui.add_sized([ui.available_width(), 22.0], egui::Button::selectable(on, &t.name)).clicked() {
+                            // A new bit without a name yet.
+                            let name = if t.name.trim().is_empty() { egui::RichText::new(tr("New bit")).italics().color(theme::text_dim()) } else { egui::RichText::new(&t.name) };
+                            if ui.add_sized([ui.available_width(), 22.0], egui::Button::selectable(on, name)).clicked() {
                                 pick = Some(t.id.clone());
                             }
                         }
@@ -324,11 +341,10 @@ pub fn tools_window(ctx: &egui::Context, win: &mut ToolsWindow, lib: &mut Librar
                 base_ui::window::bottom(ui, "tool_left", |ui| {
                     ui.add_space(4.0);
                     ui.horizontal_wrapped(|ui| {
-                        if ui.button(tr("New bit")).clicked() {
-                            let t = Tool::new("", &lib.free_name(&tr("New bit")), ToolKind::FlatEnd, Dims::default());
-                            if let Ok(id) = lib.add(t) {
-                                win.changed = true;
-                                win.select(lib, &id);
+                        if ui.button(tr("New bit")).on_hover_text(tr("An empty bit among your own bits: fill in its fields")).clicked() {
+                            match lib.add_blank() {
+                                Ok(id) => win.select(lib, &id),
+                                Err(e) => win.message = e,
                             }
                         }
                         let can_copy = win.selected.is_some();
@@ -413,7 +429,7 @@ pub fn tools_window(ctx: &egui::Context, win: &mut ToolsWindow, lib: &mut Librar
                         ui.label("");
                         base_ui::widgets::var_label(ui, tr("Name"), "tool_name");
                         ui.add_enabled_ui(editable, |ui| {
-                            changed |= ui.text_edit_singleline(&mut draft.name).changed();
+                            changed |= ui.add(egui::TextEdit::singleline(&mut draft.name).hint_text(tr("New bit"))).changed();
                         });
                         ui.end_row();
                         ui.label("");
@@ -443,7 +459,7 @@ pub fn tools_window(ctx: &egui::Context, win: &mut ToolsWindow, lib: &mut Librar
                                 _ => ui.label(tr(label)),
                             };
                             ui.add_enabled_ui(editable, |ui| {
-                                changed |= ui.add(egui::DragValue::new(v).range(lo..=hi).suffix(suffix)).changed();
+                                changed |= ui.add(blank_when_zero(egui::DragValue::new(v).range(lo..=hi), lo).unit(suffix)).changed();
                             });
                             ui.end_row();
                         }
@@ -471,13 +487,20 @@ pub fn tools_window(ctx: &egui::Context, win: &mut ToolsWindow, lib: &mut Librar
         // Save the edited bit when it is valid; say what is wrong when it is not.
         if let Some(d) = win.draft.clone() {
             if !d.builtin {
+                let differs = lib.user.iter().find(|t| t.id == d.id).is_some_and(|t| *t != d);
                 match d.check() {
                     Ok(()) => {
-                        if lib.user.iter().find(|t| t.id == d.id).is_some_and(|t| *t != d) {
-                            if lib.update(d).is_ok() {
-                                win.changed = true;
-                            }
+                        if differs && lib.update(d).is_ok() {
+                            win.changed = true;
+                            win.message.clear();
                         }
+                    }
+                    // A new bit: what is filled in stays (and its name shows in the list) until the bit is complete.
+                    Err(_) if has_empty_fields(&d) => {
+                        if differs {
+                            lib.keep_unfinished(d);
+                        }
+                        win.message = tr("Fill in the empty fields of the bit").to_string();
                     }
                     Err(e) => win.message = e,
                 }
@@ -553,4 +576,43 @@ mod tests {
         assert_eq!(lib.get(&id).unwrap().dims.cut_length, Dims::default().cut_length);
         assert!(!win.message.is_empty());
     }
+
+    #[test]
+    fn a_new_bit_is_an_empty_entry_among_the_own_bits_that_becomes_usable_when_it_is_filled_in() {
+        let ctx = egui::Context::default();
+        let mut lib = Library::new();
+        let mut win = ToolsWindow { open: true, ..ToolsWindow::default() };
+        let frame = |win: &mut ToolsWindow, lib: &mut Library| {
+            let mut out = ctx.run_ui(egui::RawInput::default(), |ui| tools_window(ui.ctx(), win, lib));
+            out.textures_delta.clear();
+        };
+        let id = lib.add_blank().unwrap();
+        win.select(&lib, &id);
+        frame(&mut win, &mut lib);
+        let t = lib.get(&id).unwrap();
+        assert!(t.name.is_empty() && t.dims.diameter == 0.0 && t.cutting.feed == 0.0, "the fields are empty: {t:?}");
+        assert!(t.check().is_err(), "not usable yet");
+        assert!(win.message.contains("Fill in the empty fields"), "{}", win.message);
+        // A part filled in stays, so the list shows the name.
+        win.draft.as_mut().unwrap().name = "Mine 4 mm".into();
+        frame(&mut win, &mut lib);
+        assert_eq!(lib.get(&id).unwrap().name, "Mine 4 mm");
+        assert!(!win.changed, "an unfinished bit is not written to the library file");
+        // Everything filled in: a bit like any other.
+        let d = win.draft.as_mut().unwrap();
+        d.dims = Dims { diameter: 4.0, cut_length: 12.0, overall: 40.0, shank: 4.0, ..Dims::default() };
+        d.cutting.feed = 800.0;
+        d.cutting.plunge = 300.0;
+        d.cutting.rpm = 16000.0;
+        d.cutting.step_over_pct = 40.0;
+        frame(&mut win, &mut lib);
+        let t = lib.get(&id).unwrap();
+        assert!(t.check().is_ok() && t.dims.diameter == 4.0, "{t:?}");
+        assert!(win.changed && win.message.is_empty(), "{}", win.message);
+        // Changing a finished bit keeps the old rule: a wrong number is not kept.
+        win.draft.as_mut().unwrap().dims.diameter = 0.0;
+        frame(&mut win, &mut lib);
+        assert_eq!(lib.get(&id).unwrap().dims.diameter, 4.0);
+    }
+
 }

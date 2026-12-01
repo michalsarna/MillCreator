@@ -584,3 +584,5 @@
 583|{}: de grens is ingesteld; hij wordt gestippeld getekend en niet gefreesd
 584|Klik op een gesloten vorm (cirkel, rechthoek, omtrek) die het snijwerk begrenst
 585|{}: de grens is geen gesloten vorm: hij wordt weggelaten
+586|Vul de lege velden van de frees in
+587|Een lege frees bij uw eigen frezen: vul de velden in

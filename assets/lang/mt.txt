@@ -584,3 +584,5 @@
 583|{}: il-konfini huwa ssettjat; jinġibed bi strixxi u ma jinqatax
 584|Ikklikkja fuq forma magħluqa (ċirku, rettangolu, kontorn) biex tillimita l-intaljar
 585|{}: il-konfini mhuwiex forma magħluqa: jitħalla barra
+586|Imla l-oqsma vojta tal-bit
+587|Bit vojt fost il-bits tiegħek: imla l-oqsma tiegħu
