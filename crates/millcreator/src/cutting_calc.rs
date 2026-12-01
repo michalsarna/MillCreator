@@ -39,18 +39,31 @@ pub fn feed_for(fz: f64, rpm: f64, z: u32) -> f64 {
 /// them changes the spindle speed or the feed, the other follows. The rows are dimmed when the layer has no bit (there is no
 /// diameter and no number of flutes then). Returns whether anything changed.
 pub fn rows(ui: &mut egui::Ui, editable: bool, d: f64, z: u32, rpm: &mut f64, feed: &mut f64, plunge: &mut f64) -> bool {
+    let mut changed = vc_row(ui, editable && d > 0.0 && z >= 1, d, rpm);
+    changed |= tooth_rows(ui, editable, d, z, rpm, feed, plunge);
+    changed
+}
+
+/// The row of the cutting speed: typing a Vc changes the spindle speed.
+fn vc_row(ui: &mut egui::Ui, known: bool, d: f64, rpm: &mut f64) -> bool {
     use crate::i18n::tr;
-    let mut changed = false;
-    let known = editable && d > 0.0 && z >= 1;
-    let hint = tr("From the bit: the diameter and the number of flutes");
-    // No `add_enabled_ui` here: it opens a child that swallows `end_row`, and the three rows of the grid became one very wide row.
+    // No `add_enabled_ui` here: it opens a child that swallows `end_row`, and the rows of the grid became one very wide row.
     let mut v = vc(d, *rpm);
-    ui.add_enabled(known, egui::Label::new(tr("Cutting speed (Vc)"))).on_disabled_hover_text(hint);
+    let mut changed = false;
+    ui.add_enabled(known, egui::Label::new(tr("Cutting speed (Vc)"))).on_disabled_hover_text(tr("From the bit: the diameter and the number of flutes"));
     if ui.add_enabled(known, egui::DragValue::new(&mut v).range(0.0..=5000.0).speed(0.5).max_decimals(1).unit(" m/min")).changed() {
         *rpm = rpm_for(d, v).clamp(0.0, 1_000_000.0);
         changed = true;
     }
     ui.end_row();
+    changed
+}
+
+/// The rows of the feed per tooth and the plunge per tooth: typing one changes the feed or the plunge feed.
+pub fn tooth_rows(ui: &mut egui::Ui, editable: bool, d: f64, z: u32, rpm: &mut f64, feed: &mut f64, plunge: &mut f64) -> bool {
+    use crate::i18n::tr;
+    let known = editable && d > 0.0 && z >= 1;
+    let mut changed = false;
     let mut f = fz(*feed, *rpm, z);
     ui.add_enabled(known, egui::Label::new(tr("Feed per tooth (fz)")));
     if ui.add_enabled(known, egui::DragValue::new(&mut f).range(0.0..=10.0).speed(0.001).max_decimals(4).unit(" mm")).changed() && *rpm > 0.0 {
@@ -78,24 +91,21 @@ pub fn keep_per_tooth(old_rpm: f64, new_rpm: f64, feed: &mut f64, plunge: &mut f
     }
 }
 
-/// The rows of a folded "Feeds and speeds": only the spindle speed and the cutting speed. The feed and the plunge feed follow
-/// them so that the feed per tooth stays the same. Returns whether anything changed.
-pub fn folded_rows(ui: &mut egui::Ui, d: f64, rpm: &mut f64, feed: &mut f64, plunge: &mut f64) -> bool {
+/// The spindle speed and the cutting speed, the first rows of the feeds of a layer. With `follow` (the section is folded, the
+/// feeds are not shown) the feed and the plunge feed follow them so that the feed per tooth stays the same. Returns whether
+/// anything changed.
+pub fn speed_rows(ui: &mut egui::Ui, d: f64, follow: bool, rpm: &mut f64, feed: &mut f64, plunge: &mut f64) -> bool {
     use crate::i18n::tr;
     let old = *rpm;
-    let mut changed = false;
     ui.label(tr("Spindle speed"));
-    changed |= ui.add(egui::DragValue::new(rpm).range(0.0..=1000000.0).unit(" rpm")).on_hover_text(tr("The feeds follow it: their feed per tooth stays the same")).changed();
-    ui.end_row();
-    let known = d > 0.0;
-    let mut v = vc(d, *rpm);
-    ui.add_enabled(known, egui::Label::new(tr("Cutting speed (Vc)"))).on_disabled_hover_text(tr("From the bit: the diameter and the number of flutes"));
-    if ui.add_enabled(known, egui::DragValue::new(&mut v).range(0.0..=5000.0).speed(0.5).max_decimals(1).unit(" m/min")).changed() {
-        *rpm = rpm_for(d, v).clamp(0.0, 1_000_000.0);
-        changed = true;
+    let mut r = ui.add(egui::DragValue::new(rpm).range(0.0..=1000000.0).unit(" rpm"));
+    if follow {
+        r = r.on_hover_text(tr("The feeds follow it: their feed per tooth stays the same"));
     }
+    let mut changed = r.changed();
     ui.end_row();
-    if changed {
+    changed |= vc_row(ui, d > 0.0, d, rpm);
+    if changed && follow {
         keep_per_tooth(old, *rpm, feed, plunge);
     }
     changed
