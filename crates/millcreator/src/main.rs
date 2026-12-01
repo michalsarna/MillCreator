@@ -2994,6 +2994,8 @@ mod tests {
         );
         h.run_steps(3);
         assert!(h.query_by_label("Plunge feed").is_some(), "open: every row");
+        let y = |h: &egui_kittest::Harness<'_, App>, l: &str| h.get_by_label(l).rect().top();
+        assert!(y(&h, "Spindle speed") < y(&h, "Cutting speed (Vc)") && y(&h, "Cutting speed (Vc)") < y(&h, "Feed"), "the speeds come first, above the feeds");
         h.get_by_label("Feeds and speeds").click();
         h.run_steps(8);
         assert!(h.query_by_label("Plunge feed").is_none() && h.query_by_label("Feed per tooth (fz)").is_none(), "folded: the feeds are not shown");

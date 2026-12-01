@@ -4,7 +4,7 @@ Each release gets the next version number. Newest first.
 
 ## v1.1.6
 
-* **Folded Feeds and speeds of a layer shows the Spindle speed and the Cutting speed (Vc) only**: change one of them and the feed and the plunge feed follow, keeping their feed per tooth.
+* **The Spindle speed and the Cutting speed (Vc) are the first rows of Feeds and speeds of a layer and stay when it is folded**: folded, a change of one of them makes the feed and the plunge feed follow, keeping their feed per tooth.
 * **A project chosen again after Machine › Change device… opens on the new device**: on the start screen, a click on the project that is open already (in the list of recent files or with Open…) did nothing; now it is read again from its file on the device chosen, or, when it has unsaved changes, shown with them on that device.
 * **New bit works**: it adds an empty bit among **My bits**, with empty fields to fill in (it did nothing before). Until every field is filled in the window says so, the bit cannot be chosen for a layer and it is not kept when the program is closed.
 * **The units are after the fields, not inside them** (baseCreator v3.0.9): mm, mm/min, rpm, %, ° and the others stand beside the number in the bit library, the layers, the device settings and everywhere else.

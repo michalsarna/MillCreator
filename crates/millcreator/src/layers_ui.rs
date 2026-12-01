@@ -9,6 +9,9 @@ use base_ui::theme;
 use base_ui::units_ui::drag_len;
 use eframe::egui::{self, Color32, RichText};
 
+
+/// The width of the column of the names in the two grids of the feeds, so that their fields stand one under the other.
+const FEEDS_LABEL_W: f32 = 150.0;
 impl App {
     /// How many shapes lie on each layer (its boundary left out).
     pub(crate) fn shapes_per_layer(&self) -> Vec<usize> {
@@ -519,18 +522,30 @@ impl App {
                 ui.separator();
                 // Vc and the feed per tooth come from the bit of the layer.
                 let (diameter, flutes) = l.tool.as_deref().and_then(|id| self.tools.get(id)).map_or((0.0, 0), |t| (t.dims.diameter, t.cutting.flutes));
-                let feeds = egui::CollapsingHeader::new(tr("Feeds and speeds")).id_salt("layer_sec_feeds").default_open(true).show(ui, |ui| {
-                egui::Grid::new("layer_grid_feeds").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
+                // The spindle speed and the cutting speed stay under the header also when it is folded; then the feeds follow them.
+                let id = ui.make_persistent_id("layer_sec_feeds");
+                let mut feeds = egui::collapsing_header::CollapsingState::load_with_default_open(ui.ctx(), id, true);
+                let head = ui.horizontal(|ui| {
+                    feeds.show_toggle_button(ui, egui::collapsing_header::paint_default_icon);
+                    if ui.add(egui::Label::new(tr("Feeds and speeds")).sense(egui::Sense::click())).clicked() {
+                        feeds.toggle(ui);
+                    }
+                });
+                let folded = !feeds.is_open();
+                ui.indent(id.with("speeds"), |ui| {
+                    egui::Grid::new("layer_grid_speeds").num_columns(2).spacing([10.0, 6.0]).min_col_width(FEEDS_LABEL_W).show(ui, |ui| {
+                        changed |= crate::cutting_calc::speed_rows(ui, diameter, folded, &mut l.rpm, &mut l.feed, &mut l.plunge);
+                    });
+                });
+                feeds.show_body_indented(&head.response, ui, |ui| {
+                egui::Grid::new("layer_grid_feeds").num_columns(2).spacing([10.0, 6.0]).min_col_width(FEEDS_LABEL_W).show(ui, |ui| {
                     ui.label(tr("Feed"));
                     changed |= ui.add(egui::DragValue::new(&mut l.feed).range(1.0..=100000.0).unit(" mm/min")).changed();
                     ui.end_row();
                     ui.label(tr("Plunge feed"));
                     changed |= ui.add(egui::DragValue::new(&mut l.plunge).range(1.0..=100000.0).unit(" mm/min")).changed();
                     ui.end_row();
-                    ui.label(tr("Spindle speed"));
-                    changed |= ui.add(egui::DragValue::new(&mut l.rpm).range(0.0..=1000000.0).unit(" rpm")).changed();
-                    ui.end_row();
-                    changed |= crate::cutting_calc::rows(ui, true, diameter, flutes, &mut l.rpm, &mut l.feed, &mut l.plunge);
+                    changed |= crate::cutting_calc::tooth_rows(ui, true, diameter, flutes, &mut l.rpm, &mut l.feed, &mut l.plunge);
                     ui.label(tr("Coolant"));
                     ui.horizontal(|ui| {
                         egui::ComboBox::from_id_salt("layer_coolant").selected_text(tr(l.coolant.label())).width(100.0).show_ui(ui, |ui| {
@@ -543,12 +558,6 @@ impl App {
                     ui.end_row();
                 });
                 });
-                // Folded: only the spindle speed and the cutting speed; the feeds follow them.
-                if feeds.body_returned.is_none() {
-                    egui::Grid::new("layer_grid_feeds_folded").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
-                        changed |= crate::cutting_calc::folded_rows(ui, diameter, &mut l.rpm, &mut l.feed, &mut l.plunge);
-                    });
-                }
                 ui.separator();
                 ui.add_space(4.0);
                 ui.label(RichText::new(tr(l.op.hint())).color(theme::text_dim()));
