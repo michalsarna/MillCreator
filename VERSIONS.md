@@ -2,6 +2,11 @@
 
 Each release gets the next version number. Newest first.
 
+## v1.1.7 (not released yet)
+
+* **A text no longer vanishes when another font is chosen** (baseCreator v3.1.0): the letters a font does not have (fonts of one script without Latin letters) come from the fonts of the program, and a font of signs (Wingdings, Webdings, Symbol) gives its signs for the letters typed, as in other programs.
+* **The list of fonts shows each font**: beside its name, ABCabc written in that font.
+
 ## v1.1.6
 
 * **The Spindle speed and the Cutting speed (Vc) are the first rows of Feeds and speeds of a layer and stay when it is folded**: folded, a change of one of them makes the feed and the plunge feed follow, keeping their feed per tooth.
