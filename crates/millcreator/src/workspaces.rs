@@ -187,6 +187,19 @@ impl App {
         self.path.is_none() && self.scene.shapes.is_empty() && !self.is_dirty()
     }
 
+    /// A project chosen again that is open already (in the shown tab, or in the one just shown), also after another device was
+    /// chosen on the start screen: true when it is read again from its file into this tab, on the device chosen now; false when
+    /// it has unsaved changes, which stay: it is shown as it is, on the device chosen now.
+    fn open_again(&mut self) -> bool {
+        if !self.is_dirty() {
+            return true;
+        }
+        self.screen = Screen::Editor;
+        self.touch_rev();
+        self.ed.view.need_fit = true;
+        false
+    }
+
     /// Before a file is put into the shown tab: a blank tab is used, otherwise a new one is made. False when the project is
     /// open in another tab already (that tab is shown) or there is no room. `project` is false for a picture-like drawing
     /// (SVG, PDF), which has no file of its own to compare.
@@ -195,12 +208,12 @@ impl App {
         if project {
             let same = |p: &PathBuf| std::fs::canonicalize(p).ok() == std::fs::canonicalize(file).ok();
             if self.path.as_ref().is_some_and(same) {
-                return false;
+                return self.open_again();
             }
             let other = self.tabs_state.parked.iter().position(|w| w.as_ref().is_some_and(|w| w.path.as_ref().is_some_and(same)));
             if let Some(i) = other {
                 self.switch_to(i);
-                return false;
+                return self.open_again();
             }
         }
         if self.shown_tab_is_blank() {

@@ -3309,6 +3309,49 @@ mod tests {
     }
 
     #[test]
+    fn a_project_chosen_again_after_another_device_is_read_again_on_it_or_shown_with_its_changes() {
+        let _data = DATA.lock().unwrap_or_else(|e| e.into_inner());
+        let mut a = app();
+        let dir = std::env::temp_dir().join(format!("millcreator-open-again-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let f = dir.join("heart.cre");
+        let write = |d: &str| {
+            let mut p = Project::new(read_scene(SVG).unwrap());
+            p.description = d.into();
+            std::fs::write(&f, p.to_json()).unwrap();
+        };
+        write("first");
+        let mut other = a.device.clone();
+        other.name = "Other machine".into();
+        a.devices = vec![a.device.clone(), other];
+        a.start_sel = 0;
+        a.screen = Screen::Start;
+        a.open(f.clone());
+        assert_eq!(a.screen, Screen::Editor);
+        a.autosave_in_sync();
+        // Machine › Change device…, another device, the same project from the list: it is read again, on that device.
+        write("second");
+        a.screen = Screen::Start;
+        a.start_sel = 1;
+        a.open(f.clone());
+        assert_eq!(a.screen, Screen::Editor, "the start screen does not stay");
+        assert_eq!(a.device.name, "Other machine");
+        assert_eq!(a.description, "second", "read again from its file");
+        assert_eq!(a.tab_count(), 1);
+        // With unsaved changes: they stay, and the project is shown on the device chosen now.
+        drawn(&mut a, 1);
+        let shapes = a.scene.shapes.len();
+        write("third");
+        a.screen = Screen::Start;
+        a.start_sel = 0;
+        a.open(f.clone());
+        assert_eq!(a.screen, Screen::Editor);
+        assert_ne!(a.device.name, "Other machine");
+        assert_eq!((a.description.as_str(), a.scene.shapes.len()), ("second", shapes), "the changes stay");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
     fn ctrl_digits_show_the_tabs_and_ctrl_w_closes_the_shown_one() {
         let _data = DATA.lock().unwrap_or_else(|e| e.into_inner());
         let mut a = app();
