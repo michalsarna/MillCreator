@@ -584,3 +584,5 @@
 583|{}: đã đặt đường biên; nó được vẽ nét đứt và không bị cắt
 584|Nhấp vào một hình kín (hình tròn, hình chữ nhật, đường viền) để giới hạn phần chạm
 585|{}: đường biên không phải hình kín: bị bỏ qua
+586|Hãy điền các ô còn trống của mũi phay
+587|Một mũi phay trống trong các mũi phay của bạn: hãy điền các ô

@@ -1,6 +1,7 @@
 //! Adding a device: the one window of every program (`base_ui::add_device_ui`) with the basic settings of a milling machine: the
 //! controller, the connection with a read from the controller, the work area, the machine zero, the safe height and the spindle,
 //! an optional camera, the things worth checking. "More settings…" opens the whole device window with what is entered here.
+use base_ui::units_ui::UnitAfter;
 use crate::device::{Device, Origin};
 use crate::device_ui::{DeviceEdit, Page};
 use crate::App;
@@ -163,7 +164,7 @@ impl App {
                 drag_len(ui, u, &mut d.safe_z, 0.5, Some((0.1, d.area.z)));
                 ui.end_row();
                 ui.label(tr("Spindle"));
-                ui.add(egui::DragValue::new(&mut d.spindle.max_rpm).range(1.0..=1000000.0).suffix(" rpm")).on_hover_text(tr("Highest speed"));
+                ui.add(egui::DragValue::new(&mut d.spindle.max_rpm).range(1.0..=1000000.0).unit(" rpm")).on_hover_text(tr("Highest speed"));
                 ui.end_row();
             });
             ui.add_space(4.0);

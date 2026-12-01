@@ -584,3 +584,5 @@
 583|{}: grænsen er sat; den tegnes stiplet og fræses ikke
 584|Klik på en lukket form (cirkel, rektangel, omrids), der afgrænser udskæringen
 585|{}: grænsen er ikke en lukket form: den udelades
+586|Udfyld fræserens tomme felter
+587|En tom fræser blandt dine egne fræsere: udfyld dens felter

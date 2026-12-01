@@ -27,7 +27,7 @@ Every kind of bit is drawn in section with the **letter of each dimension where 
 | Drill | D, A point angle, L, S, O |
 
 ## Your own bits
-* **New bit** makes one with plain defaults; **Copy** makes a copy of the selected bit (also of a ready-made one) among yours; **Delete** removes one of yours. Ready-made bits cannot be changed or deleted; copy one to change it.
+* **New bit** adds an empty bit among **My bits**: fill in its name and its fields (the window says so until they are all filled in; until then the bit cannot be chosen for a layer and is not kept when the program is closed); **Copy** makes a copy of the selected bit (also of a ready-made one) among yours; **Delete** removes one of yours. Ready-made bits cannot be changed or deleted; copy one to change it.
 * Changes are saved as soon as the numbers are valid (the cutting length cannot be longer than the bit, the corner radius not more than half the diameter, the tip not wider than the bit). A wrong number is explained under the bit and is not saved.
 * **My bits are kept once, for every device**, with the settings of the program.
 * **Export…** writes all your bits to a JSON file; **Export this bit…** writes the selected one (also a ready-made one). **Import…** reads such a file: every bit is checked, gets an id and a name of its own, and a bit with a wrong number is left out and named. A newer format or a file over 4 MB is refused.

@@ -584,3 +584,5 @@
 583|{}: meja je nastavljena; riše se črtkano in se ne rezka
 584|Kliknite zaprto obliko (krog, pravokotnik, obris), ki omeji rezbarijo
 585|{}: meja ni zaprta oblika: izpuščena je
+586|Izpolnite prazna polja rezkarja
+587|Prazen rezkar med vašimi rezkarji: izpolnite njegova polja

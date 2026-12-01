@@ -1,4 +1,5 @@
 //! The Layers tab (what is done with the shapes of each layer) and the Material tab.
+use base_ui::units_ui::UnitAfter;
 use crate::layers::{Coolant, CutDir, Entry, Inlay, MillLayer, OutlinePass, Operation, PictureMethod, PocketPattern, ReliefPart, TabKind};
 use crate::materials::{MaterialKind, MAX_THICKNESS};
 use crate::App;
@@ -166,7 +167,8 @@ impl App {
                         let current = l.tool.as_deref().and_then(|id| lib.get(id)).map(|t| t.name.clone()).unwrap_or_else(|| tr("No bit").to_string());
                         let mut chosen = None;
                         egui::ComboBox::from_id_salt("layer_tool").selected_text(current).width(200.0).show_ui(ui, |ui| {
-                            for t in lib.all() {
+                            // A new bit that is not filled in yet cannot be used.
+                            for t in lib.all().filter(|t| t.check().is_ok()) {
                                 if ui.selectable_label(l.tool.as_deref() == Some(t.id.as_str()), &t.name).clicked() {
                                     chosen = Some(t.clone());
                                 }
@@ -217,7 +219,7 @@ impl App {
                 egui::Grid::new("layer_grid_path").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
                     if matches!(l.op, Operation::Pocket | Operation::Picture | Operation::Face) && !(l.op == Operation::Picture && l.picture == PictureMethod::PhotoVCarve) {
                         ui.label(tr("Step over"));
-                        changed |= ui.add(egui::DragValue::new(&mut l.step_over_pct).range(1.0..=100.0).suffix(" %")).changed();
+                        changed |= ui.add(egui::DragValue::new(&mut l.step_over_pct).range(1.0..=100.0).unit(" %")).changed();
                         ui.end_row();
                     }
                     if l.op == Operation::Picture {
@@ -238,7 +240,7 @@ impl App {
                             ui.end_row();
                         }
                         ui.label(tr("Scan angle"));
-                        changed |= ui.add(egui::DragValue::new(&mut l.scan_angle).range(-360.0..=360.0).suffix(" °")).on_hover_text(tr("The angle of the rows of the engraving")).changed();
+                        changed |= ui.add(egui::DragValue::new(&mut l.scan_angle).range(-360.0..=360.0).unit(" °")).on_hover_text(tr("The angle of the rows of the engraving")).changed();
                         ui.end_row();
                     }
                     if l.op == Operation::Shape3d {
@@ -280,7 +282,7 @@ impl App {
                         changed |= drag_len(ui, units, &mut l.knife.offset, 0.01, Some((0.0, 3.0))).on_hover_text(tr("How far the tip of the blade is behind its axis: the maker of the blade gives it")).changed();
                         ui.end_row();
                         ui.label(tr("Turn round corners sharper than"));
-                        changed |= ui.add(egui::DragValue::new(&mut l.knife.swivel_deg).range(1.0..=90.0).speed(0.5).suffix("°")).changed();
+                        changed |= ui.add(egui::DragValue::new(&mut l.knife.swivel_deg).range(1.0..=90.0).speed(0.5).unit("°")).changed();
                         ui.end_row();
                         ui.label(tr("Cut on past the start"));
                         changed |= drag_len(ui, units, &mut l.knife.overcut, 0.05, Some((0.0, 5.0))).on_hover_text(tr("A closed outline is cut on this far past its start, so it closes")).changed();
@@ -291,7 +293,7 @@ impl App {
                         changed |= drag_len(ui, units, &mut l.vc_start, 0.05, Some((0.0, 1000.0))).on_hover_text(tr("Nothing is cut shallower than this")).changed();
                         ui.end_row();
                         ui.label(tr("Step over"));
-                        changed |= ui.add(egui::DragValue::new(&mut l.step_over_pct).range(1.0..=100.0).suffix(" %")).changed();
+                        changed |= ui.add(egui::DragValue::new(&mut l.step_over_pct).range(1.0..=100.0).unit(" %")).changed();
                         ui.end_row();
                         ui.label(tr("Inlay"));
                         egui::ComboBox::from_id_salt("layer_inlay").selected_text(tr(l.inlay.label())).width(200.0).show_ui(ui, |ui| {
@@ -359,7 +361,7 @@ impl App {
                         ui.end_row();
                         if l.pattern == PocketPattern::Raster {
                             ui.label(tr("Raster angle"));
-                            changed |= ui.add(egui::DragValue::new(&mut l.raster_angle).range(-360.0..=360.0).suffix(" °")).changed();
+                            changed |= ui.add(egui::DragValue::new(&mut l.raster_angle).range(-360.0..=360.0).unit(" °")).changed();
                             ui.end_row();
                         } else if l.op == Operation::Pocket {
                             ui.label("");
@@ -445,10 +447,10 @@ impl App {
                         ui.end_row();
                         if l.entry != Entry::Plunge {
                             ui.label(tr("Ramp angle"));
-                            changed |= ui.add(egui::DragValue::new(&mut l.ramp_angle).range(0.1..=89.0).speed(0.1).suffix(" °")).changed();
+                            changed |= ui.add(egui::DragValue::new(&mut l.ramp_angle).range(0.1..=89.0).speed(0.1).unit(" °")).changed();
                             ui.end_row();
                             ui.label(tr("Ramp feed"));
-                            changed |= ui.add(egui::DragValue::new(&mut l.ramp_feed).range(0.0..=100000.0).suffix(" mm/min")).on_hover_text(tr("0 = the plunge feed")).changed();
+                            changed |= ui.add(egui::DragValue::new(&mut l.ramp_feed).range(0.0..=100000.0).unit(" mm/min")).on_hover_text(tr("0 = the plunge feed")).changed();
                             ui.end_row();
                         }
                     }
@@ -484,7 +486,7 @@ impl App {
                             }
                             if l.tabs.kind == TabKind::Ramp {
                                 ui.label(tr("Tab slope"));
-                                changed |= ui.add(egui::DragValue::new(&mut l.tabs.slope).range(5.0..=89.0).suffix(" °")).changed();
+                                changed |= ui.add(egui::DragValue::new(&mut l.tabs.slope).range(5.0..=89.0).unit(" °")).changed();
                                 ui.end_row();
                             }
                             ui.label(tr("Tab spacing"));
@@ -518,13 +520,13 @@ impl App {
                 egui::CollapsingHeader::new(tr("Feeds and speeds")).id_salt("layer_sec_feeds").default_open(true).show(ui, |ui| {
                 egui::Grid::new("layer_grid_feeds").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
                     ui.label(tr("Feed"));
-                    changed |= ui.add(egui::DragValue::new(&mut l.feed).range(1.0..=100000.0).suffix(" mm/min")).changed();
+                    changed |= ui.add(egui::DragValue::new(&mut l.feed).range(1.0..=100000.0).unit(" mm/min")).changed();
                     ui.end_row();
                     ui.label(tr("Plunge feed"));
-                    changed |= ui.add(egui::DragValue::new(&mut l.plunge).range(1.0..=100000.0).suffix(" mm/min")).changed();
+                    changed |= ui.add(egui::DragValue::new(&mut l.plunge).range(1.0..=100000.0).unit(" mm/min")).changed();
                     ui.end_row();
                     ui.label(tr("Spindle speed"));
-                    changed |= ui.add(egui::DragValue::new(&mut l.rpm).range(0.0..=1000000.0).suffix(" rpm")).changed();
+                    changed |= ui.add(egui::DragValue::new(&mut l.rpm).range(0.0..=1000000.0).unit(" rpm")).changed();
                     ui.end_row();
                     // Vc and the feed per tooth, from the bit of the layer.
                     let (diameter, flutes) = l.tool.as_deref().and_then(|id| self.tools.get(id)).map_or((0.0, 0), |t| (t.dims.diameter, t.cutting.flutes));
@@ -716,7 +718,7 @@ fn decor_rows(ui: &mut egui::Ui, units: base_core::units::Units, op: Operation, 
             });
             ui.end_row();
             ui.label(tr("Ramp length"));
-            changed |= ui.add(egui::DragValue::new(&mut d.ramp_pct).range(1.0..=50.0).suffix(" %")).on_hover_text(tr("Of the length of the line")).changed();
+            changed |= ui.add(egui::DragValue::new(&mut d.ramp_pct).range(1.0..=50.0).unit(" %")).on_hover_text(tr("Of the length of the line")).changed();
             ui.end_row();
         }
         Operation::Moulding => {
@@ -745,7 +747,7 @@ fn decor_rows(ui: &mut egui::Ui, units: base_core::units::Units, op: Operation, 
             changed |= ui.add(egui::DragValue::new(&mut d.seed)).on_hover_text(tr("Another number gives other strokes; the same number, the same strokes")).changed();
             ui.end_row();
             ui.label(tr("Angle of the rows"));
-            changed |= ui.add(egui::DragValue::new(angle).range(-360.0..=360.0).suffix(" °")).changed();
+            changed |= ui.add(egui::DragValue::new(angle).range(-360.0..=360.0).unit(" °")).changed();
             ui.end_row();
         }
     }

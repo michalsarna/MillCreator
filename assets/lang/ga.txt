@@ -584,3 +584,5 @@
 583|{}: tá an teorainn socraithe; tarraingítear le líne bhriste í agus ní ghearrtar í
 584|Cliceáil ar chruth dúnta (ciorcal, dronuilleog, imlíne) chun teorainn a chur leis an snoíodóireacht
 585|{}: ní cruth dúnta í an teorainn: fágtar ar lár í
+586|Líon isteach réimsí folmha an ghiotáin
+587|Giotán folamh i measc do ghiotán féin: líon isteach a réimsí

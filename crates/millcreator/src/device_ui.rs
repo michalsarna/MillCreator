@@ -1,5 +1,6 @@
 //! Devices in the program: the list on the start screen, the window that adds or changes a device, the Device tab of the
 //! editor and the camera view of the device.
+use base_ui::units_ui::UnitAfter;
 use crate::device::{self, Device, Origin, DUMMY_NAME, MAX_DEVICES};
 use crate::App;
 use base_core::machine::{GrblVersion, LinkKind, Streaming};
@@ -9,7 +10,7 @@ use base_ui::i18n::{tr, trf};
 use base_ui::theme;
 use base_ui::units_ui::{drag_len, fmt_len};
 use base_ui::widgets::centered_row;
-use base_ui::window::{delete_button, import_button, popup, save_button_enabled};
+use base_ui::window::{delete_button, import_button, popup};
 use eframe::egui::{self, Color32, RichText};
 
 /// What the heights of a no-go zone count from in MillCreator.
@@ -339,7 +340,7 @@ impl App {
                             drag_len(ui, units, &mut d.safe_z, 0.5, Some((0.1, d.area.z)));
                             ui.end_row();
                             ui.label(tr("Speed of moves above the material"));
-                            ui.add(egui::DragValue::new(&mut d.rapid).range(1.0..=100000.0).suffix(" mm/min"));
+                            ui.add(egui::DragValue::new(&mut d.rapid).range(1.0..=100000.0).unit(" mm/min"));
                             ui.end_row();
                             base_ui::device_pages::motion_rows(ui, &mut d.motion);
                         });
@@ -361,13 +362,13 @@ impl App {
                     Page::Spindle => {
                         egui::Grid::new("dev_spindle").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
                             ui.label(tr("Lowest speed"));
-                            ui.add(egui::DragValue::new(&mut d.spindle.min_rpm).range(0.0..=1000000.0).suffix(" rpm"));
+                            ui.add(egui::DragValue::new(&mut d.spindle.min_rpm).range(0.0..=1000000.0).unit(" rpm"));
                             ui.end_row();
                             ui.label(tr("Highest speed"));
-                            ui.add(egui::DragValue::new(&mut d.spindle.max_rpm).range(1.0..=1000000.0).suffix(" rpm"));
+                            ui.add(egui::DragValue::new(&mut d.spindle.max_rpm).range(1.0..=1000000.0).unit(" rpm"));
                             ui.end_row();
                             ui.label(tr("Wait after switching on"));
-                            ui.add(egui::DragValue::new(&mut d.spindle.spin_up).range(0.0..=600.0).suffix(" s"));
+                            ui.add(egui::DragValue::new(&mut d.spindle.spin_up).range(0.0..=600.0).unit(" s"));
                             ui.end_row();
                             ui.label(tr("Tool changer"));
                             ui.checkbox(&mut d.changer, tr("Changes the bit by itself (T… M6)")).on_hover_text(tr("The program asks for a bit with T<number> M6 and goes on without a pause. Every bit needs its number in the library. The controller has to know M6 (grblHAL, FluidNC); plain GRBL does not."));
@@ -534,12 +535,12 @@ impl App {
                     if ui.add_enabled(!edit.draft.name.trim().is_empty() && !base_ui::camera_feed::lacks_address(&edit.draft.cameras), go).clicked() {
                         save = true;
                     }
-                    if ui.button(tr("Cancel")).clicked() {
+                    if base_ui::window::cancel_button(ui, &tr("Cancel")).clicked() {
                         cancel = true;
                     }
                     if !new {
                         ui.separator();
-                        if save_button_enabled(ui, true, &tr("Export…")).on_hover_text(tr("Save this device to a file")).clicked() {
+                        if base_ui::window::export_button(ui, &tr("Export…")).on_hover_text(tr("Save this device to a file")).clicked() {
                             export = true;
                         }
                         if confirm {

@@ -584,3 +584,5 @@
 583|{}: batas sudah diatur; digambar putus-putus dan tidak dipotong
 584|Klik bentuk tertutup (lingkaran, persegi panjang, garis luar) untuk membatasi ukiran
 585|{}: batas bukan bentuk tertutup: diabaikan
+586|Isi kolom mata bor yang masih kosong
+587|Mata bor kosong di antara mata bor Anda: isi kolomnya

@@ -584,3 +584,5 @@
 583|{}: gränsen är satt; den ritas streckad och fräses inte
 584|Klicka på en sluten form (cirkel, rektangel, kontur) som avgränsar snidningen
 585|{}: gränsen är inte en sluten form: den utelämnas
+586|Fyll i fräsens tomma fält
+587|En tom fräs bland dina egna fräsar: fyll i dess fält

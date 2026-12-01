@@ -584,3 +584,5 @@
 583|{}: granica je postavljena; crta se isprekidano i ne glođe se
 584|Kliknite zatvoreni oblik (krug, pravokutnik, obris) koji ograničava rezbariju
 585|{}: granica nije zatvoreni oblik: izostavljena je
+586|Ispunite prazna polja glodala
+587|Prazno glodalo među vašim glodalima: ispunite njegova polja

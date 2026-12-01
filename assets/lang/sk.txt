@@ -584,3 +584,5 @@
 583|{}: hranica je nastavená; kreslí sa prerušovane a nefrézuje sa
 584|Kliknite na uzavretý tvar (kruh, obdĺžnik, obrys), ktorý ohraničí rezbu
 585|{}: hranica nie je uzavretý tvar: vynecháva sa
+586|Vyplňte prázdne polia frézy
+587|Prázdna fréza medzi vašimi frézami: vyplňte jej polia

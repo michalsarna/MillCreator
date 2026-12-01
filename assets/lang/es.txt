@@ -584,3 +584,5 @@
 583|{}: el límite está fijado; se dibuja discontinuo y no se fresa
 584|Haz clic en una forma cerrada (círculo, rectángulo, contorno) que limite la talla
 585|{}: el límite no es una forma cerrada: se omite
+586|Rellene los campos vacíos de la fresa
+587|Una fresa vacía entre sus fresas: rellene sus campos

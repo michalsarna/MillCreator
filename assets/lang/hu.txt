@@ -584,3 +584,5 @@
 583|{}: a határ be van állítva; szaggatott vonallal rajzolódik, és nem marja
 584|Kattintson egy zárt alakzatra (kör, téglalap, körvonal), amely határolja a faragást
 585|{}: a határ nem zárt alakzat: kimarad
+586|Töltse ki a maró üres mezőit
+587|Üres maró a saját marói között: töltse ki a mezőit

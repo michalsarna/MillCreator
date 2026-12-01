@@ -584,3 +584,5 @@
 583	{}: the boundary is set; it is drawn dashed and is not cut
 584	Click a closed shape (a circle, a rectangle, an outline) to bound the carving
 585	{}: the boundary is not a closed shape: it is left out
+586	Fill in the empty fields of the bit
+587	An empty bit among your own bits: fill in its fields
