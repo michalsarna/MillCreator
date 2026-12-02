@@ -45,6 +45,17 @@ Wyżłobiony blok to obraz na siatce (gęstszej dla małego zadania), a czas to 
 
 **Przy przystawce obrotowej** (ustawienia urządzenia → Obrotowy, włączona) podgląd pokazuje przedmiot jako **walec** wzdłuż X: Y programu to droga dookoła jego powierzchni, więc rysunek jest nawinięty na walec, środkiem zadania do góry, a cięcia i ruchy na bezpiecznej wysokości idą po powierzchni. Cięcia schodzą w stronę osi. Obraz obejmuje cały obwód, więc zadanie wyższe niż obwód pokazuje to samo miejsce dwa razy (i program ostrzega). Sfrezowany element nie jest eksportowany jako STL przy przystawce obrotowej (byłaby to płaska płyta).
 
+## Jak rysowany jest widok 3D
+
+* **Blok lub słupek** (**Ustawienia projektu** z kilkoma ścianami) rysuje **karta graficzna**, gdy może, przez OpenGL: ten sam, którym rysowane jest okno programu, więc nie trzeba niczego doinstalowywać, a program startuje jak dotąd. Karta trzyma pełny obraz także podczas obracania widoku.
+* **Program sam sprawdza kartę.** Stara karta, sterownik bez potrzebnego OpenGL, zdalny pulpit albo maszyna wirtualna: gdy cokolwiek zawiedzie (program karty, jej tekstury, obraz w jej pamięci), **od tej chwili widok rysuje procesor**, ten sam obraz, a **Opcje programu** mówią *Karta graficzna nie mogła narysować widoku 3D: rysuje go procesor.* Nic nie trzeba robić.
+* **Ustawienia → Opcje programu → Rysuj widok 3D kartą graficzną** (na początku włączone) wyłącza kartę ręcznie; **Anuluj** przywraca opcję. Na komputerze, na którym karta sprawia kłopot, zanim jeszcze otworzy się okno, uruchom program ze zmienną środowiska `CREATOR_3D=cpu` (np. `CREATOR_3D=cpu millcreator`).
+* **Procesor** rysuje ściany jako trójkąty z buforem głębokości, na wszystkich rdzeniach: mniej więcej dwa razy szybciej niż dawniej (promień przez każdy punkt obrazu) i bez fałszywych szczelin przy krawędziach cięć. Podczas obracania robi obraz grubszy, żeby nadążał za myszą, a ostry, gdy puścisz przycisk.
+* **Jakość renderowania** w **Opcjach programu** (1 szybko … 5 ostro) ustala, jak dokładny jest obraz i siatka wyfrezowanego materiału.
+* **Ściany są pamiętane**: zadania wszystkich ścian liczą się raz i zostają, gdy przełączasz ściany; liczą się od nowa tylko po zmianie projektu. Na projekcie testowym z sześcioma ścianami podgląd 3D trwa około 1 s zamiast około 4 s.
+* Płaski arkusz i walec zadania z osią obrotową rysują się jak dotąd.
+* **Mysz 3D** (3Dconnexion SpaceMouse i podobne) obraca, przesuwa i przybliża widok: zobacz [Urządzenia sterujące](Urzadzenia-sterujace#mysz-3d).
+
 ## G-code jako tekst: Podgląd G-code
 
 **Podgląd G-code** (Preview G-code, obok **Zapisz G-code** nad obszarem roboczym) robi program projektu, przez włączone postprocesory, i pokazuje go **jako tekst w karcie** (*Podgląd G-code: nazwa.nc*), bez zapisywania pliku. To ten sam program, który zapisuje **Eksportuj G-code…**, zaczynający się od `(MillCreator: nazwa projektu)`. Projekt ma jedną taką kartę; ponowne naciśnięcie przycisku ją pokazuje.

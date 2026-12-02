@@ -2,7 +2,7 @@
 
 Each release gets the next version number. Newest first.
 
-## v1.2.0 (not released yet)
+## v1.2.0
 
 * **The preview of a block or a post in 3D is much quicker**: the jobs of all its faces are kept when another face is shown (they were made again at every switch of the face) and made again only when the project changes. The programs of the faces are also made at once on all the cores. On the test project of six faces the preview of all of them went from 3.9 s to 0.97 s.
 * **The 3D view of a block or a post is drawn by the graphics card** (baseCreator v3.2.0) and turns smoothly at full quality; where the card cannot draw it, the processor does, now as triangles (about twice as quick as before and without the thin false slits by the edges of cuts). *Program options → Draw the 3D view with the graphics card* turns it off; so does `CREATOR_3D=cpu`.
