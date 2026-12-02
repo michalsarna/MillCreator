@@ -112,6 +112,9 @@ impl App {
         let stamp = self.job_stamp();
         if self.two.as_ref().is_some_and(|t| t.is_solid()) {
             self.sides3d = None;
+            // The programs of all the faces hang on the project, not on which face is shown: a switch of the face keeps them (and the
+            // surfaces made of them), a change makes them again.
+            let stamp = (self.rev - self.switch_revs) * 2 + u64::from(self.one_by_one);
             if self.solid3d.as_ref().is_none_or(|(k, _)| *k != stamp) {
                 self.solid3d = Some((stamp, self.face_programs().into_iter().map(|(p, _, _)| p).collect()));
             }
