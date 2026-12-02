@@ -51,3 +51,5 @@ Claude Code: `claude mcp add millcreator -- millcreator --mcp` (z pełną ście�
 ```json
 { "mcpServers": { "millcreator": { "command": "/ścieżka/do/millcreator", "args": ["--mcp"] } } }
 ```
+
+**Wyłączanie**: *Opcje programu*, *Serwer MCP*, pod serwerem WWW (na początku włączony). Wyłączony: `millcreator --mcp` się nie uruchamia (mówi dlaczego), a serwer, który już działa, odmawia każdego narzędzia.
