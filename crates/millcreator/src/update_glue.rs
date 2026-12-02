@@ -29,6 +29,8 @@ impl App {
                 base_ui::view3d::gpu_row(ui, &mut self.ed.grid_prefs.gpu_3d);
                 self.web.options_ui(ui, true);
                 ui.end_row();
+                self.web.mcp_options_ui(ui);
+                ui.end_row();
             });
             base_ui::authorship_ui::options_section(ui);
             // The typeface and size of the G-code tab, the same in every program.
