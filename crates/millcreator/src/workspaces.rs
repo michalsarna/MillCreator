@@ -311,7 +311,10 @@ impl App {
             }
             let text = w.lock.seal(w.to_project(&device, tools).to_json());
             let ok = match &w.path {
-                Some(p) => base_core::autosave::write_atomic(p, &text).is_ok(),
+                Some(p) => base_core::autosave::write_atomic(p, &text).is_ok_and(|_| {
+                    base_ui::start::set_file_icon(p);
+                    true
+                }),
                 None => base_core::autosave::save_slot(&base, APP, w.slot, &text).is_ok(),
             };
             if ok {

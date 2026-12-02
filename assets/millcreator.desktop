@@ -6,5 +6,5 @@ Exec=millcreator %f
 Icon=millcreator
 Terminal=false
 Categories=Graphics;2DGraphics;VectorGraphics;
-MimeType=image/svg+xml;
+MimeType=image/svg+xml;application/x-creator-project;
 StartupWMClass=millcreator

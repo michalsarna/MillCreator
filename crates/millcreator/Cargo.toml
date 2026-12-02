@@ -45,6 +45,8 @@ extended-description = "Design shapes, set layers, bits and material, see the jo
 assets = [
   ["target/release/millcreator", "usr/bin/", "755"],
   ["../../assets/millcreator.desktop", "usr/share/applications/", "644"],
+  ["../../assets/millcreator-mime.xml", "usr/share/mime/packages/millcreator.xml", "644"],
+  ["../../assets/millcreator.thumbnailer", "usr/share/thumbnailers/millcreator.thumbnailer", "644"],
   ["../../assets/icons/icon-48.png", "usr/share/icons/hicolor/48x48/apps/millcreator.png", "644"],
   ["../../assets/icons/icon-128.png", "usr/share/icons/hicolor/128x128/apps/millcreator.png", "644"],
   ["../../assets/icons/icon-256.png", "usr/share/icons/hicolor/256x256/apps/millcreator.png", "644"],
@@ -62,6 +64,8 @@ assets = [
 assets = [
   { source = "target/release/millcreator", dest = "/usr/bin/millcreator", mode = "755" },
   { source = "assets/millcreator.desktop", dest = "/usr/share/applications/millcreator.desktop", mode = "644" },
+  { source = "assets/millcreator-mime.xml", dest = "/usr/share/mime/packages/millcreator.xml", mode = "644" },
+  { source = "assets/millcreator.thumbnailer", dest = "/usr/share/thumbnailers/millcreator.thumbnailer", mode = "644" },
   { source = "assets/icons/icon-48.png", dest = "/usr/share/icons/hicolor/48x48/apps/millcreator.png", mode = "644" },
   { source = "assets/icons/icon-128.png", dest = "/usr/share/icons/hicolor/128x128/apps/millcreator.png", mode = "644" },
   { source = "assets/icons/icon-256.png", dest = "/usr/share/icons/hicolor/256x256/apps/millcreator.png", mode = "644" },

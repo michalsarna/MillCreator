@@ -1,0 +1,4 @@
+[Thumbnailer Entry]
+TryExec=millcreator
+Exec=millcreator --thumbnail %i %o %s
+MimeType=application/x-creator-project;

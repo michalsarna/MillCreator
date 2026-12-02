@@ -952,6 +952,7 @@ impl App {
             Ok(()) => {
                 self.status = format!("Saved {name}");
                 self.add_recent(&path);
+                base_ui::start::set_file_icon(&path);
                 self.path = Some(path);
                 // The project has a name now: what was kept for it while it had none is not needed.
                 self.autosave_saved_by_hand();
@@ -1383,8 +1384,7 @@ impl App {
                         ui.label(RichText::new(tr("Open recent")).color(theme::text_dim()));
                         let mut chosen = None;
                         for (i, p) in self.recent.iter().enumerate().take(5) {
-                            let name = p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-                            if ui.add_sized([ui.available_width(), 24.0], egui::Button::new(name)).on_hover_text(p.display().to_string()).clicked() {
+                            if base_ui::start::recent_button(ui, p).clicked() {
                                 chosen = Some(i as u8);
                             }
                         }
@@ -2006,6 +2006,14 @@ pub fn data_paths() -> &'static base_core::paths::DataPaths {
 }
 
 fn main() -> eframe::Result {
+    // `--thumbnail <project> <picture> [size]`: the thumbnailer of the file browsers of Linux, without opening a window.
+    if let Some(code) = base_core::thumbnail::cli(&std::env::args().collect::<Vec<_>>()) {
+        std::process::exit(code);
+    }
+    // `--mcp`: the drawing tools for an AI assistant (Model Context Protocol on the standard input and output), no window and no machine.
+    if let Some(code) = base_core::mcp::cli(&std::env::args().collect::<Vec<_>>(), "MillCreator", VERSION) {
+        std::process::exit(code);
+    }
     let mut viewport = egui::ViewportBuilder::default()
         .with_title(format!("MillCreator {VERSION}"))
         .with_app_id("millcreator")
