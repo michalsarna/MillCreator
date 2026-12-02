@@ -2031,7 +2031,10 @@ fn main() -> eframe::Result {
         Box::new(|cc| {
             #[cfg(target_os = "macos")]
             native_menu::set_dock_icon(app_icon().1);
+            // The object of the 3D view may be drawn by the graphics card when the window is drawn with OpenGL (else the processor).
+            base_ui::gl3d::offer(cc.gl.is_some());
             let mut app = App::new(cc);
+            base_ui::gl3d::set_wanted(app.ed.grid_prefs.gpu_3d);
             if let Some(p) = std::env::args().nth(1) {
                 app.open(p.into());
             }
