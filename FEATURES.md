@@ -48,6 +48,11 @@
 * **Two-sided jobs:** File → Project setup… → **Two-sided job** makes side A and side B two work areas (a switch over the work area, ghosts of the other side turned over H or V, alignment holes); side B is cut as drawn. Also: every layer is on the top or the bottom side; the Control tab chooses the side to cut, the bottom is turned over side to side or end to end round the middle of the material, and **Add alignment holes** drills two pin holes on that line.
 * **No-go zones** (device settings, page *No-go zones*): rectangles and circles for clamps and vices, with the heights they stand between; moves at the safe height go round them (or over a lower one), a cut that touches one is a warning. The same as in LightCreator and PenCreator. **Add as no-go zone** in the right-click menu makes zones of shapes (and removes them), and a **No-go zones** tab of the side panel lists the zones while there are any.
 * **Right-click menu:** on a shape (copy, paste, duplicate, delete, group, lock, flip, turn, arrange, shape operations: union, intersection, subtract, exclusive or, offset, round corners, convert to curves; adjust and trace a picture), the same in all programs.
+* **3D view on the graphics card:** a block or a post is drawn through OpenGL when the card can, with an automatic check and the processor as the fallback (also by hand: Program options, or `CREATOR_3D=cpu`); the processor draws triangles on all cores. The jobs of the faces are kept across face switches (the 3D preview of six faces: about 1 s instead of 4 s).
+* **Pictures of projects:** a `.cre` keeps a small picture of its drawing (inside the encryption when protected): on the start screen, as the Finder icon on macOS, and in the Linux file browsers (thumbnailer, `millcreator --thumbnail`).
+* **Drawing tools for AI assistants (MCP):** `millcreator --mcp` lets Claude and other MCP clients make, change and save drawings; no tool reaches the machine; can be switched off in Program options.
+* **3D mouse:** a 3Dconnexion SpaceMouse turns, moves and zooms the 3D view, read without the maker's driver (not on FreeBSD).
+* **Web server and API** (Settings → Program options…, off by default): a page in the browser (also on a phone) with the state of the machine, the job, the camera, the project and STOP / Home / jog buttons, and an API for other programs, at `http://localhost:8766` behind an access phrase (no encryption). The same server as in LightCreator; each program has its own port (8765 LightCreator, 8766 MillCreator, 8767 PenCreator, 8768 BaseCreator).
 
 ## Not there (yet)
 
@@ -55,5 +60,3 @@ The list is a plan, not a promise.
 
 * Tool length offsets.
 * Other controllers than GRBL, post-processor settings.
-
-* **Web server and API** (Settings → Program options…, off by default): a page in the browser (also on a phone) with the state of the machine, the job, the camera, the project and STOP / Home / jog buttons, and an API for other programs, at `http://localhost:8766` behind an access phrase (no encryption). The same server as in LightCreator; each program has its own port (8765 LightCreator, 8766 MillCreator, 8767 PenCreator, 8768 BaseCreator).

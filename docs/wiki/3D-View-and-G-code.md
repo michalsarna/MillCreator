@@ -45,6 +45,17 @@ The carved block is a picture on a grid (finer for a small job), and the time is
 
 **With a rotary attachment** (device settings → Rotary, switched on) the preview shows the workpiece as a **cylinder** along X: the program's Y is the way round its surface, so a drawing is wound round it, the middle of the job facing up, and cuts and the moves at the safe height follow the surface. The cuts go down towards the axis. The picture is the whole way round, so a job higher than the circumference shows twice over the same place (and the program warns). The milled piece is not exported as STL for a rotary (it would be a flat plate).
 
+## How the 3D view is drawn
+
+* **A block or a post** (a **Project setup** with several faces) is drawn **by the graphics card** when it can, through OpenGL: the same OpenGL the window of the program is drawn with, so nothing more has to be installed and the program starts as before. The card keeps the full picture also while the view turns.
+* **The program checks the card itself.** An old card, a driver without the OpenGL that is needed, a remote desktop or a virtual machine: when anything fails (the program of the card, its textures, the picture in its memory), **the processor draws the view from then on**, the same picture, and **Program options** says *The graphics card could not draw the 3D view: the processor draws it.* Nothing has to be done.
+* **Settings → Program options → Draw the 3D view with the graphics card** (on at first) switches the card off by hand; **Cancel** puts the option back. On a computer where the card makes trouble before the window even opens, start the program with `CREATOR_3D=cpu` in the environment (for example `CREATOR_3D=cpu millcreator`).
+* **The processor** draws the faces as triangles with a depth buffer, on all its cores: about twice as quick as the earlier way (a ray through every point of the picture), and without false gaps at the edges of the cuts. While the view turns it makes a coarser picture, so that it follows the mouse, and the sharp one when you let go.
+* **Rendering quality** in **Program options** (1 quick … 5 sharp) sets how fine the picture and the grid of the carved material are.
+* **The faces are kept**: the jobs of all the faces are made once and kept while you switch faces, and made again only when the project changes. On a test project of six faces the 3D preview takes about 1 s instead of about 4 s.
+* A flat sheet, and the cylinder of a rotary job, are drawn as before.
+* A **3D mouse** (3Dconnexion SpaceMouse and the like) turns, moves and zooms the view: see [Control Devices](Control-Devices#3d-mouse).
+
 ## The G-code as text: Preview G-code
 
 **Preview G-code** (next to **Save G-code** above the work area) makes the program of the project, through the postprocessors that are on, and shows it **as text in a tab** (*Preview G-code: name.nc*), without writing a file. It is the same program **Export G-code…** writes, starting with `(MillCreator: name of the project)`. A project has one such tab; pressing the button again shows it.

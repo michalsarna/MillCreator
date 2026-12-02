@@ -16,6 +16,15 @@ Samo urządzenie nie jest w projekcie, tylko jego migawka: używane jest to, kt�
 
 Opis projektu (karta **Opis**) jest częścią wspólnego kontenera, więc LightCreator pokazuje ten sam tekst. MillCreator wpisuje go też na początek G-code jako komentarze `(Note: …)` (zob. [Widok 3D i G-code](Widok-3D-i-G-code#eksport-g-code)).
 
+## Obrazek projektu
+
+Każdy zapis umieszcza w pliku mały obrazek rysunku (PNG, na początku pliku, robiony od nowa przy każdym zapisie). W projekcie chronionym hasłem jest wewnątrz szyfrowania, więc bez hasła nic z rysunku nie widać.
+
+* **Ekran startowy** pokazuje go przy każdym ostatnim projekcie; wskazanie projektu pokazuje większy, z miejscem pliku.
+* **macOS**: Finder pokazuje obrazek jako ikonę projektu zapisanego przez program.
+* **Linux**: pakiety (.deb, .rpm) przynoszą typ pliku `application/x-creator-project` i program miniatur, więc menedżery plików (Pliki, Dolphin, Thunar…) pokazują rysunek pliku `.cre`. Ręcznie: `millcreator --thumbnail projekt.cre obrazek.png [rozmiar]`.
+* **Windows**: Eksplorator pokazuje ikonę rodzaju pliku.
+
 ## Ochrona hasłem
 
 Projekt można chronić hasłami: w **Ustawieniach projektu…** LightCreatora, MillCreatora i PenCreatora oraz w **Plik → Ustawienia strony…** BaseCreatora, w części **Ochrona**.

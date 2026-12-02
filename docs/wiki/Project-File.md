@@ -16,6 +16,15 @@ The device itself is not in the project, only its snapshot: the device in use is
 
 The description of the project (**Description** tab) is part of the shared container, so LightCreator shows the same text. MillCreator also writes it at the top of the G-code as `(Note: …)` comments (see [3D View and G-code](3D-View-and-G-code#export-g-code)).
 
+## The picture of the project
+
+Every save puts a small picture of the drawing into the file (a PNG, first in the file, made again at each save). In a protected project it is inside the encryption, so nothing of the drawing is seen without a password.
+
+* **The start screen** shows it beside every recent project; pointing at a project shows a bigger one, with the place of the file.
+* **macOS**: the Finder shows the picture as the icon of a project the program saved.
+* **Linux**: the packages (.deb, .rpm) bring the type of file `application/x-creator-project` and a thumbnailer, so the file browsers (Files, Dolphin, Thunar…) show the drawing of a `.cre`. By hand: `millcreator --thumbnail project.cre picture.png [size]`.
+* **Windows**: the Explorer shows the icon of the kind of file.
+
 ## Password protection
 
 A project can be protected with passwords: in **Project setup…** of LightCreator, MillCreator and PenCreator, and in **File → Page setup…** of BaseCreator, part **Protection**.
