@@ -5,6 +5,10 @@ Each release gets the next version number. Newest first.
 ## v1.1.8 (not released yet)
 
 * **The preview of a block or a post in 3D is much quicker**: the jobs of all its faces are kept when another face is shown (they were made again at every switch of the face) and made again only when the project changes. The programs of the faces are also made at once on all the cores. On the test project of six faces the preview of all of them went from 3.9 s to 0.97 s.
+* **The 3D view of a block or a post is drawn by the graphics card** (baseCreator v3.2.0) and turns smoothly at full quality; where the card cannot draw it, the processor does, now as triangles (about twice as quick as before and without the thin false slits by the edges of cuts). *Program options → Draw the 3D view with the graphics card* turns it off; so does `CREATOR_3D=cpu`.
+* **The project files keep a small picture of their drawing** (baseCreator v3.3.0): the start screen shows it beside the recent projects (and a bigger one over them), the Finder of a Mac shows it as the icon of a saved project, and on Linux the file browsers show it (the packages bring the type of the `.cre` files and a thumbnailer). A protected project keeps its picture inside the encryption.
+* **Drawing tools for an AI assistant** (baseCreator v3.3.0): `millcreator --mcp` is a server of the Model Context Protocol that Claude Desktop, Claude Code and other MCP clients start, to make and change drawings and save them as projects. Only the drawing: no tool reaches the machine, no window opens, protected projects are not opened.
+* **A 3D mouse (SpaceMouse) turns, moves and zooms the 3D view** (baseCreator v3.4.0), read without the driver of the maker; nothing happens without one. Not on FreeBSD.
 
 ## v1.1.7
 
