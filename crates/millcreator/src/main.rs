@@ -357,6 +357,9 @@ struct App {
     sides3d: Option<(u64, toolpath::Program, toolpath::Program)>,
     /// A post or a block: the programs of all its faces for the 3D view, made for the project as it was then.
     solid3d: Option<(u64, Vec<toolpath::Program>)>,
+    /// How many of the steps of `rev` were switches of the shown face (or side): `rev` less these counts the changes of the project
+    /// itself, which the programs of all the faces of a block hang on.
+    switch_revs: u64,
     /// The faces of a post or a block carved by their programs (the shown face is `surface`), by face.
     face_surfaces: Vec<Option<(u64, Option<view3d::Surface>)>>,
     /// The picture of a post or a block in the 3D view that was made last (made again when the object or the view changes).
@@ -589,6 +592,7 @@ impl App {
             surface_b: None,
             sides3d: None,
             solid3d: None,
+            switch_revs: 0,
             face_surfaces: vec![],
             solid_pic: Default::default(),
             project_lines: None,

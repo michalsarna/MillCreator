@@ -137,6 +137,7 @@ impl App {
             return;
         }
         let was = two.shown;
+        let before = self.rev;
         std::mem::swap(&mut self.scene, &mut two.others[was]);
         std::mem::swap(&mut self.history, &mut two.histories[was]);
         std::mem::swap(&mut self.scene, &mut two.others[i]);
@@ -154,6 +155,7 @@ impl App {
         }
         self.reset_picture_layers();
         self.touch_rev();
+        self.switch_revs += self.rev - before;
     }
 
     /// Show side B (`true`) or side A of a sheet.
@@ -343,17 +345,22 @@ impl App {
     /// the face at its head.
     pub(crate) fn face_programs(&self) -> Vec<(Program, crate::materials::Stock, crate::device::Device)> {
         let Some(solid) = self.solid() else { return vec![] };
-        (0..solid.count())
+        // Only what lies on the work area of each face: in a file of its own and in one file for all.
+        let faces: Vec<_> = (0..solid.count())
             .map(|i| {
                 let (stock, dev) = self.face_stock(i);
-                let opts = crate::toolpath::JobOptions { one_by_one: self.one_by_one, side: Side::Top };
-                // Only what lies on the work area of the face: in a file of its own and in one file for all.
                 let scene = self.face_scene(i).on_area(dev.area.x, dev.area.y);
-                let mut p = crate::toolpath::generate_sides(&scene, None, &self.layers, &self.tools, &dev, &stock, opts);
-                p.notes.insert(0, crate::toolpath::Note { at: 0, text: solid.head_comment(i), before_layer: true });
-                (p, stock, dev)
+                (i, scene, stock, dev)
             })
-            .collect()
+            .collect();
+        // The faces at once, on all the cores.
+        let opts = crate::toolpath::JobOptions { one_by_one: self.one_by_one, side: Side::Top };
+        let (layers, tools) = (&self.layers, &self.tools);
+        base_core::ops::par_map(&faces, |(i, scene, stock, dev)| {
+            let mut p = crate::toolpath::generate_sides(scene, None, layers, tools, dev, stock, opts);
+            p.notes.insert(0, crate::toolpath::Note { at: 0, text: solid.head_comment(*i), before_layer: true });
+            (p, stock.clone(), dev.clone())
+        })
     }
 
     /// Side B after side A in one program, with a stop to turn the material over between them when `hold`.
@@ -821,6 +828,38 @@ mod tests {
         a.apply_setup();
         assert_eq!(a.two.as_ref().unwrap().others.len(), 4);
         assert_eq!(a.two.as_ref().unwrap().shown, 0, "back on face A");
+    }
+
+    /// The 3D view of a block: the programs of all the faces (and the surfaces made of them) stay when the face is switched (they were
+    /// made again at each switch, which made the preview of a block slow), and a change of the project makes them again.
+    #[test]
+    fn the_programs_of_the_faces_stay_when_the_face_is_switched_and_follow_a_change() {
+        let mut a = crate::tests::app();
+        a.open_setup();
+        a.setup.sides = base_ui::project_setup::Sides::Block;
+        a.setup.block = [120.0, 80.0, 50.0];
+        a.apply_setup();
+        a.scene.add(1, Kind::Rect { w: 30.0, h: 30.0 }, Xf::translate(45.0, 25.0));
+        a.touch_rev();
+        a.open_preview();
+        a.refresh_sides3d();
+        let moves = |a: &crate::App| a.solid3d.as_ref().map(|(k, p)| (*k, p.iter().map(|p| p.moves.len()).collect::<Vec<_>>())).unwrap();
+        let (k0, m0) = moves(&a);
+        assert!(m0[0] > 0 && m0[1..].iter().all(|n| *n == 0), "the square is on face A: {m0:?}");
+        a.solid_faces();
+        let key_a = a.face_surfaces[1].as_ref().map(|(k, _)| *k);
+        a.show_face(2);
+        a.refresh_sides3d();
+        assert_eq!(moves(&a), (k0, m0.clone()), "the same programs after the switch");
+        a.solid_faces();
+        assert!(a.face_surfaces[0].as_ref().is_some_and(|(_, s)| s.is_some()), "face A, no longer shown, is carved");
+        assert_eq!(a.face_surfaces[1].as_ref().map(|(k, _)| *k), key_a, "the surface of face B is kept");
+        a.scene.add(1, Kind::Rect { w: 20.0, h: 20.0 }, Xf::translate(10.0, 10.0));
+        a.touch_rev();
+        a.refresh_sides3d();
+        let (k2, m2) = moves(&a);
+        assert_ne!(k2, k0, "made again after a change");
+        assert!(m2[2] > 0, "the new square is on face C, shown now: {m2:?}");
     }
 
     /// The 3D view of a block: a window cut through it from face A is a hole (seen from above the table shows through it), the
