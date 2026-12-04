@@ -2,7 +2,7 @@
 
 Each release gets the next version number. Newest first.
 
-## v1.2.2 (not released yet)
+## v1.2.2
 
 * **Newer libraries** (baseCreator v3.5.4): i_overlay 9.2.1 (a fix for holes when shapes are joined) and zip 9.9.0.
 
