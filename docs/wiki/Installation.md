@@ -41,6 +41,12 @@ xattr -dr com.apple.quarantine /Applications/MillCreator.app
 ## Linux
 Install the `.deb` (`sudo apt install ./millcreator-vX.Y.Z-linux-amd64.deb`), on Fedora or openSUSE the `.rpm` (`sudo dnf install ./millcreator-vX.Y.Z-linux-x86_64.rpm`, openSUSE: `sudo zypper install ./...`; it needs a recent glibc, so not RHEL / Alma / Rocky 9), or unpack the `.tar.gz` and run `millcreator`. The program needs the usual X11 / Wayland and OpenGL libraries (`libxkbcommon-x11-0`, `libgl1`); the `.deb` and the `.rpm` list them.
 
+## Project files (.cre)
+
+The installed program opens project files (`.cre`) with a double click. All the programs (LightCreator, MillCreator, PenCreator, BaseCreator) share the type of file, and the one installed or updated last has it: on Windows the installer gives it to its program (uninstalling leaves the files with another program that has them); on macOS and Linux the program takes them the first time a new version starts. A choice made in the system (*Open with → Always*) stays first.
+
+A project created in another of the programs opens after a window: **Open in …** when that program is installed, **Download …** (its part of the page of the programs) when it is not, **Open here** or **Cancel**. **Don't show again** switches the window off; **Settings → Program options → Projects of other programs** switches it on again.
+
 ## FreeBSD
 Unpack `millcreator-vX.Y.Z-freebsd-x86_64.tar.gz` and run `millcreator`. It needs a few packages and an X11 or Wayland desktop (as root):
 
