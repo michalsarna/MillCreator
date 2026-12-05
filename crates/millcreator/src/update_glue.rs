@@ -29,6 +29,9 @@ impl App {
                 base_ui::view3d::gpu_row(ui, &mut self.ed.grid_prefs.gpu_3d);
                 base_ui::project_setup::options_row(ui, &mut self.ed.grid_prefs.setup_on_new);
                 base_ui::other_program::options_row(ui, &mut self.ed.grid_prefs.other_program_note);
+            });
+            options_line(ui);
+            options_grid(ui, "program_options_web", |ui| {
                 self.web.options_ui(ui, true);
                 ui.end_row();
                 self.web.mcp_options_ui(ui);
