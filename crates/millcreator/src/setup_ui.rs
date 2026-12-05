@@ -178,7 +178,12 @@ impl App {
 
     pub(crate) fn setup_window(&mut self, ctx: &egui::Context) {
         let units = base_ui::editor::EditorHost::units(self);
-        match base_ui::project_setup::window(ctx, &mut self.setup, units, kind(self.stock.color)) {
+        let answer = base_ui::project_setup::window(ctx, &mut self.setup, units, kind(self.stock.color));
+        if answer.is_some() {
+            // Don't show again: new projects start without the window from now on.
+            base_ui::project_setup::keep_choice(&self.setup, &mut self.ed.grid_prefs.setup_on_new);
+        }
+        match answer {
             Some(Answer::Apply) => {
                 // The passwords first (the window checked them); a change makes the project need saving.
                 let change = self.setup.protect.take_change();
@@ -195,8 +200,13 @@ impl App {
         }
     }
 
-    /// The window of a new project: Skip (or closing it) leaves the project as the program starts one.
+    /// The window of a new project: Skip (or closing it) leaves the project as the program starts one. Switched off (Don't show
+    /// again, or Program options) the project is left so at once.
     pub(crate) fn open_start_setup(&mut self) {
+        if !self.ed.grid_prefs.setup_on_new {
+            self.skip_start_setup();
+            return;
+        }
         self.open_setup();
         self.setup.start = true;
     }
@@ -346,6 +356,18 @@ mod tests {
         // The window opened from the menu (not a new project) is only closed by Skip.
         a.open_setup();
         assert!(!a.setup.start);
+        // Switched off (Don't show again, Program options): a new project starts at once as Skip leaves it, without the window.
+        a.setup.sides = base_ui::project_setup::Sides::Block;
+        a.apply_setup();
+        a.setup.open = false;
+        a.new_design();
+        a.ed.grid_prefs.setup_on_new = false;
+        a.open_start_setup();
+        assert!(!a.setup.open, "no window");
+        assert!(a.two.is_none());
+        assert_eq!((a.device.area.x, a.device.area.y), machine);
+        a.open_setup();
+        assert!(a.setup.open, "the menu still opens it");
     }
 
     /// Saving the device settings while face B of a block is shown keeps the work area of the device its own, and the one of the

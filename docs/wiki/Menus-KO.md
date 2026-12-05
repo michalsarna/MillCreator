@@ -167,7 +167,7 @@
 | 항목 | 기능 |
 |---|---|
 | **보기 옵션…**(View options…) | 주 격자와 보조 격자, 작업 영역의 색, 선 두께, **레이어 이름 표시**(Show layer names), **저장 후 G-code 미리 보기**(Preview G-code after saving), **변수 이름 표시**(Show variable names). [설정과 파일](Settings-and-Files-KO)을 참고하십시오. **G-code 콘솔**(G-code console)의 글꼴 크기와 색. |
-| **프로그램 옵션…**(Program options…) | **프로그램 시작 시 새 버전 확인**(Look for a newer version when the program starts); 3D 보기의 **렌더링 품질**(Rendering quality)(1 빠름 … 5 선명); **자동 저장**(Auto-save): 작업을 자동으로 저장하고(이름이 있는 파일은 그 자리에, 이름이 없는 파일은 복구 파일로) 저장 간격(10초~1시간, 처음에는 2분)을 정합니다. |
+| **프로그램 옵션…**(Program options…) | **프로그램 시작 시 새 버전 확인**(Look for a newer version when the program starts); 3D 보기의 **렌더링 품질**(Rendering quality)(1 빠름 … 5 선명); **자동 저장**(Auto-save): 작업을 자동으로 저장하고(이름이 있는 파일은 그 자리에, 이름이 없는 파일은 복구 파일로) 저장 간격(10초~1시간, 처음에는 2분)을 정합니다. **프로젝트 설정**(Project setup): 새 프로젝트에 프로젝트 설정 창 표시(기본값 켜짐. 끄면 새 프로젝트가 **건너뛰기**처럼 기계의 작업 영역에서 시작). |
 | **플러그인…**(Plugins…) | 플러그인 설치, 켜기와 끄기, 제거, 공식 목록. [플러그인](Plugins-KO)을 참고하십시오. |
 | **언어 ▸**(Language ▸) | 프로그램의 38개 언어. |
 | **색 구성표 ▸**(Colour scheme ▸) | 창의 18가지 색 구성표, 그리고 크리스마스, 새해, 핼러윈, 부활절, 설날(음력 새해) 무렵의 축제용 구성표. |
