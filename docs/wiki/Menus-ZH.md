@@ -167,7 +167,7 @@ LightCreator、MillCreator 和 PenCreator 的菜单布局相同（来自 baseCre
 | 条目 | 作用 |
 |---|---|
 | **视图选项…**（**View options…**） | 主网格和次网格、工作区颜色、线条粗细、**显示图层名称**（**Show layer names**）、**保存后预览 G-code**（**Preview G-code after saving**）、**显示变量名**（**Show variable names**）。参见[设置与文件](Settings-and-Files-ZH)。**G-code 控制台**（**G-code console**）的字体大小和颜色。 |
-| **程序选项…**（**Program options…**） | **程序启动时检查新版本**（**Look for a newer version when the program starts**）；3D 视图的 **渲染质量**（**Rendering quality**，1 快速 … 5 清晰）；**自动保存**（**Auto-save**）：自动保存工作（有名称的文件保存在原位，无名称的保存到恢复文件）以及保存频率（10 秒到一小时，初始为 2 分钟）。 **项目设置**（Project setup）：新建项目时显示项目设置窗口（默认开启；关闭时新项目从机器的工作区域开始，与 **跳过** 相同）。 |
+| **程序选项…**（**Program options…**） | **程序启动时检查新版本**（**Look for a newer version when the program starts**）；3D 视图的 **渲染质量**（**Rendering quality**，1 快速 … 5 清晰）；**自动保存**（**Auto-save**）：自动保存工作（有名称的文件保存在原位，无名称的保存到恢复文件）以及保存频率（10 秒到一小时，初始为 2 分钟）。 **项目设置**（Project setup）：新建项目时显示项目设置窗口（默认开启；关闭时新项目从机器的工作区域开始，与 **跳过** 相同）。 **其他程序的项目**（**Projects of other programs**）：项目在其他程序中创建时，在打开前提示（见 [安装](Installation-ZH)）。 |
 | **插件…**（**Plugins…**） | 安装、启用和停用以及移除插件，官方列表。参见[插件](Plugins-ZH)。 |
 | **语言 ▸**（**Language ▸**） | 程序的 38 种语言。 |
 | **配色方案 ▸**（**Colour scheme ▸**） | 窗口的 18 种配色方案，以及圣诞节、新年、万圣节、复活节和中国农历新年前后的节日配色。 |

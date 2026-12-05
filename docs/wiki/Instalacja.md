@@ -41,6 +41,12 @@ xattr -dr com.apple.quarantine /Applications/MillCreator.app
 ## Linux
 Zainstaluj `.deb` (`sudo apt install ./millcreator-vX.Y.Z-linux-amd64.deb`), na Fedorze lub openSUSE `.rpm` (`sudo dnf install ./millcreator-vX.Y.Z-linux-x86_64.rpm`, openSUSE: `sudo zypper install ./...`; wymaga nowego glibc, więc nie RHEL / Alma / Rocky 9), albo rozpakuj `.tar.gz` i uruchom `millcreator`. Program potrzebuje zwykłych bibliotek X11 / Wayland i OpenGL (`libxkbcommon-x11-0`, `libgl1`); pakiety `.deb` i `.rpm` je wymieniają.
 
+## Pliki projektów (.cre)
+
+Zainstalowany program otwiera pliki projektów (`.cre`) dwuklikiem. Wszystkie programy (LightCreator, MillCreator, PenCreator, BaseCreator) mają ten sam typ pliku i należy on do programu zainstalowanego lub zaktualizowanego jako ostatni: w Windows instalator przypisuje go swojemu programowi (odinstalowanie zostawia pliki innemu programowi, który je ma); w macOS i Linuksie program przejmuje je przy pierwszym uruchomieniu nowej wersji. Wybór zrobiony w systemie (*Otwórz za pomocą → Zawsze*) ma pierwszeństwo.
+
+Projekt utworzony w innym z programów otwiera się po oknie: **Otwórz w …**, gdy ten program jest zainstalowany, **Pobierz …** (jego część strony programów), gdy go nie ma, **Otwórz tutaj** albo **Anuluj**. **Nie pokazuj więcej** wyłącza okno; **Ustawienia → Opcje programu → Projekty innych programów** włącza je z powrotem.
+
 ## FreeBSD
 Rozpakuj `millcreator-vX.Y.Z-freebsd-x86_64.tar.gz` i uruchom `millcreator`. Program potrzebuje kilku pakietów i pulpitu X11 albo Wayland (jako root):
 
