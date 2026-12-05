@@ -2,6 +2,10 @@
 
 Each release gets the next version number. Newest first.
 
+## v1.2.3
+
+* **The project setup of a new project can be switched off** (baseCreator v3.5.5): **Don't show again** at the bottom of the window, or **Settings → Program options → Project setup**. Off, a new project starts on the work area of the selected machine, as **Skip** leaves it; **File → Project setup…** still opens the window.
+
 ## v1.2.2
 
 * **Newer libraries** (baseCreator v3.5.4): i_overlay 9.2.1 (a fix for holes when shapes are joined) and zip 9.9.0.
