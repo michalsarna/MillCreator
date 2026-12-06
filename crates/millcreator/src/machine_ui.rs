@@ -224,6 +224,11 @@ impl App {
 
     /// Frame: the tool goes round the box where the work will be done, at the safe height, with the spindle off.
     pub(crate) fn frame_job(&mut self) {
+        self.frame_with(false);
+    }
+
+    /// Frame round the box of the work, or, with `outline`, round the outline of the cuts (a rubber band round them).
+    pub(crate) fn frame_with(&mut self, outline: bool) {
         if !self.machine.connected {
             self.status = tr("Connect to the machine first (Device tab)").to_string();
             return;
@@ -237,7 +242,7 @@ impl App {
             self.status = tr("There is nothing to frame: put shapes on layers that have a bit.").to_string();
             return;
         };
-        let g = if self.frame_hull {
+        let g = if outline {
             // A rubber band round the cuts: the hull of everything the bit cuts.
             let pts: Vec<(f64, f64)> = prog.moves.iter().filter(|m| m.kind != toolpath::MoveKind::Rapid).flat_map(|m| [(m.from[0], m.from[1]), (m.to[0], m.to[1])]).collect();
             let hull = toolpath::frame_hull_gcode(&pts, &self.device.with_stock(&self.stock));
@@ -411,13 +416,19 @@ impl App {
     pub(crate) fn start_button(&mut self, ui: &mut egui::Ui) {
         let can = self.can_start();
         let go = egui::Button::new(RichText::new(tr("Start").to_uppercase()).color(Color32::WHITE).strong()).fill(theme::accent());
-        let tip = if can { tr("Stream the job to the connected machine") } else { tr("Connect to the machine first (Device tab)") };
+        let tip = if can {
+            tr("Stream the job to the connected machine")
+        } else if self.machine.job_active() || self.machine.job_running() {
+            tr("A job is running.")
+        } else {
+            tr("Connect to the machine first (Device tab)")
+        };
         if ui.add_enabled_ui(can, |ui| ui.add_sized([ui.available_width(), 40.0], go)).inner.on_hover_text(tip).on_disabled_hover_text(tip).clicked() {
             self.start_job();
         }
     }
 
-    /// Frame (always the left one) and From line…, in a row of two with icons.
+    /// Trace outline (always the left one) and Outline frame in a row of two, yellow, with From line… under them.
     pub(crate) fn job_buttons(&mut self, ui: &mut egui::Ui) {
         let half = ((ui.available_width() - ui.spacing().item_spacing.x) / 2.0).max(60.0);
         let running = self.machine.job_running();
@@ -425,22 +436,26 @@ impl App {
         let frame_on = self.machine.connected && !running;
         let from_on = self.can_start();
         let ink = |on: bool| if on { theme::text() } else { theme::text_dim() };
+        let tip_outline = if self.machine.connected { tr("Trace the outline that wraps all the shapes, like a rubber band.") } else { tr("Connect to the machine first (Device tab)") };
+        // Yellow: the head moves round the work. The outline (a rubber band) is always the left one, as in LightCreator.
+        let yellow = |icon: &str, text: &str| egui::Button::image_and_text(base_ui::icons::slot(Some(icon), theme::frame_ink()), RichText::new(text).size(15.0).color(theme::frame_ink())).fill(theme::frame_fill()).min_size(egui::vec2(half, 32.0));
         egui::Grid::new("job_buttons").num_columns(2).show(ui, |ui| {
-            let frame = egui::Button::image_and_text(base_ui::icons::slot(Some("square-dashed"), ink(frame_on)), RichText::new(tr("Frame")).size(15.0)).min_size(egui::vec2(half, 32.0));
-            if ui.add_enabled(frame_on, frame).on_hover_text(tip).on_disabled_hover_text(tip).clicked() {
-                self.frame_job();
+            if ui.add_enabled(frame_on, yellow("lasso-select", tr("Trace outline"))).on_hover_text(tip_outline).on_disabled_hover_text(tip_outline).clicked() {
+                self.frame_with(true);
             }
-            let from = egui::Button::image_and_text(base_ui::icons::slot(Some("play"), ink(from_on)), RichText::new(tr("From line…")).size(15.0)).min_size(egui::vec2(half, 32.0));
-            if ui.add_enabled(from_on, from).on_hover_text(tr("Start the job at a line of the program")).clicked() {
-                let ctx = ui.ctx().clone();
-                base_ui::menu::MenuHost::run_act(self, &ctx, crate::menu::Act::StartFrom);
+            if ui.add_enabled(frame_on, yellow("square-dashed", tr("Outline frame"))).on_hover_text(tip).on_disabled_hover_text(tip).clicked() {
+                self.frame_with(false);
             }
             ui.end_row();
         });
+        let from = egui::Button::image_and_text(base_ui::icons::slot(Some("play"), ink(from_on)), RichText::new(tr("From line…")).size(15.0));
+        if ui.add_enabled_ui(from_on, |ui| ui.add_sized([ui.available_width(), 32.0], from)).inner.on_hover_text(tr("Start the job at a line of the program")).clicked() {
+            let ctx = ui.ctx().clone();
+            base_ui::menu::MenuHost::run_act(self, &ctx, crate::menu::Act::StartFrom);
+        }
         // The options of the job, under the buttons that start things: this session only, they change the G-code.
         ui.add_enabled_ui(!running, |ui| {
             ui.checkbox(&mut self.one_by_one, tr("One element at a time")).on_hover_text(tr("The layers keep their order; on each layer its elements (a group, or a shape that is in none) are cut one at a time, all the passes of one before the next, the nearest first. Off: layer after layer, pass after pass."));
-            ui.checkbox(&mut self.frame_hull, tr("Frame round the outline")).on_hover_text(tr("The frame goes round the outline of the cuts (a rubber band) instead of the box"));
             ui.checkbox(&mut self.selection_only, tr("Selection only")).on_hover_text(tr("Only the shapes that are selected on the work area when the G-code is saved or the job is started are cut."));
         });
         ui.add_space(4.0);

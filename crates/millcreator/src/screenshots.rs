@@ -676,11 +676,12 @@ mod control_layout_tests {
         app(&mut h).machine.state = "Run".into();
         h.run_steps(3);
         assert!(!h.get_by_label("STOP").accesskit_node().is_disabled());
-        // START, then Frame (always the left one) and From line… in a row of two, under STOP.
+        // START, then Trace outline (always the left one) and Outline frame in a row of two under STOP, as in LightCreator, and
+        // From line… under them.
         assert!(h.query_by_label("START").is_some());
-        assert_eq!(y(&h, "From line…"), y(&h, "Frame"));
-        assert!(h.get_by_label("Frame").rect().left() < h.get_by_label("From line…").rect().left(), "Frame is on the left");
-        assert!(y(&h, "STOP") < y(&h, "Frame") && y(&h, "Frame") < y(&h, "Position"));
+        assert_eq!(y(&h, "Trace outline"), y(&h, "Outline frame"));
+        assert!(h.get_by_label("Trace outline").rect().left() < h.get_by_label("Outline frame").rect().left(), "the outline is on the left");
+        assert!(y(&h, "STOP") < y(&h, "Trace outline") && y(&h, "Outline frame") < y(&h, "From line…") && y(&h, "From line…") < y(&h, "Position"));
         // The views are in the bar over the work area, whatever tab is shown: and only there.
         for view in ["Toolpaths", "Preview…"] {
             assert_eq!(h.query_all_by_label(view).count(), 1, "{view} is in the bar");
@@ -691,7 +692,7 @@ mod control_layout_tests {
         for view in ["Toolpaths", "Preview…"] {
             assert!(h.query_by_label(view).is_some(), "{view} stays in the bar");
         }
-        for gone in ["START", "Frame", "From line…"] {
+        for gone in ["START", "Trace outline", "Outline frame", "From line…"] {
             assert!(h.query_by_label(gone).is_none(), "{gone} is only in the Control tab");
         }
     }

@@ -36,7 +36,7 @@ W ustawieniach urządzenia, na stronie **Sonda**, określ, czy masz **płytkę d
 * **Zapisane pozycje** (GRBL 1.1 i nowszy): *Zapisz tutaj* zapamiętuje, gdzie jest narzędzie (pozycja maszynowa, z nazwą). Przycisk z nazwą wraca tam: najpierw w górę, jeśli miejsce jest wyżej niż narzędzie, potem w bok, potem w dół. Lista leży w `saved_positions.json` we wspólnym folderze danych, więc każdy program ma te same miejsca.
 * **Znajdź środek** (Find the centre) (w sekcji Probe): sonda wisi w otworze, mniej więcej pośrodku i na głębokości, jaką chcesz. Dotyka lewej i prawej strony, jedzie na środek między nimi, dotyka przodu i tyłu, jedzie na środek i ustawia go jako zero X i Y używanego układu współrzędnych; w pasku stanu jest rozmiar otworu. Nie robi Z: najpierw sondą ustaw Z. Działa dla otworów; dla występu obejdź go sondą ręcznie i sondując krawędzie. Nieudany dotyk albo alarm przerywa działanie.
 * **Zmieniacz narzędzi:** maszynę, która sama zmienia frez (grblHAL, FluidNC: znają M6; zwykły GRBL nie), włączasz w ustawieniach urządzenia (*Wrzeciono*: *Zmieniacz narzędzi*). Każdy frez potrzebuje wtedy **numeru w zmieniaczu** w bibliotece, a program prosi o niego przez `T<numer> M6` zamiast zatrzymywać się pauzą `M0`; na czas zmiany chłodziwo i odkurzacz są wyłączane.
-* **Frame round the outline:** obok przycisku Frame: ramka obiega obrys cięć (gumka, otoczka wypukła) zamiast ich prostokąta.
+* **Obrys** i **Obrys ramka** (żółte, pod START i STOP, jak w LightCreatorze): **Obrys** obchodzi raz linię otaczającą cięcia (jak gumka, otoczka wypukła), **Obrys ramka** ich prostokąt, na bezpiecznej wysokości z wyłączonym wrzecionem. **Od wiersza…** jest pod nimi.
 
 ## Uruchamianie zadania
 

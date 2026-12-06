@@ -419,8 +419,6 @@ struct App {
     /// Options of a job, in the Control tab (this session only): cut the elements one after the other, and cut only what is
     /// selected when the G-code is saved or the job started.
     one_by_one: bool,
-    /// The frame goes round the outline of the cuts instead of their box (this session only).
-    frame_hull: bool,
     /// The project setup window (material, zero, Z from the bottom).
     setup: setup_ui::Setup,
     /// The question how the G-code of a two-sided project is saved.
@@ -625,7 +623,6 @@ impl App {
             recovery: base_core::autosave::find_all(&data_paths().base, "millcreator"),
             prog_rev: 0,
             one_by_one: false,
-            frame_hull: false,
             setup: setup_ui::Setup::default(),
             sides_save: Default::default(),
             drawing_open: false,
@@ -1724,6 +1721,11 @@ impl EditorHost for App {
     }
     fn work_size(&self) -> (f64, f64) {
         self.work_size_mm()
+    }
+    /// The rulers, the grid and X and Y count as the G-code does: from the zero of the machine, or of the project setup.
+    fn work_axes(&self) -> base_ui::editor::WorkAxes {
+        let d = self.device.with_stock(&self.stock);
+        base_ui::editor::WorkAxes::from_machine(|p| crate::toolpath::machine_xy(&d, p.x, d.area.y - p.y))
     }
     /// The units of the program (Settings → Program options), or those of the device.
     fn units(&self) -> Units {
