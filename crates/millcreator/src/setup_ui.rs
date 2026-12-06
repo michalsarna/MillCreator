@@ -247,6 +247,14 @@ mod tests {
         assert!(x.abs() < 1e-9 && y.abs() < 1e-9, "{x} {y}");
         assert_eq!(dev.wcs.word().as_deref(), Some("G54"));
         assert_eq!(dev.z_offset, 12.0, "Z counts from the bottom");
+        // The rulers, the grid and X and Y of the work area count from there too: the piece lies at the top left, its middle is
+        // 0, 0, its left edge -50 and its front edge -30 (Y up).
+        use base_ui::editor::EditorHost;
+        use base_core::geom::Pt;
+        let axes = a.work_axes();
+        let z = axes.zero();
+        assert!((z.x - 50.0).abs() < 1e-9 && (z.y - 30.0).abs() < 1e-9, "{z:?}");
+        assert_eq!(axes.shown(Pt::new(0.0, 60.0)), Pt::new(-50.0, -30.0));
         // The device itself is untouched, and a project without a setup keeps the zero of the device.
         assert_eq!(a.device.wcs.code, 0);
         let plain = a.device.with_stock(&crate::materials::Stock::default());

@@ -2,6 +2,11 @@
 
 Each release gets the next version number. Newest first.
 
+## v1.2.5
+
+* **The work area counts from the zero of the machine** (baseCreator v3.5.8, v3.5.9): the rulers, the grid (and snapping to it), the pointer position in the status bar and X and Y in Properties count as the G-code does, from the zero of the machine or the one chosen in the project setup. With the zero at the front left, 0 is at the bottom left of the work area and Y grows up; with the zero in the middle of the material the numbers to the left of it and below it are negative. X and Y in Properties are the corner of the selection nearest to the zero.
+* **Trace outline and Outline frame**, yellow, in the Control tab, as in LightCreator: *Trace outline* moves the tool once round the outline of the cuts (a rubber band round it), *Outline frame* round its box; *From line…* is under them. The option *Frame round the outline* is gone: it is the left button now. START, which is greyed out while a job runs, now says why in its tip.
+
 ## v1.2.4
 
 * **Program options open at the size that shows all their content** (baseCreator v3.5.7), within the screen, and no longer grow after they opened; a line now stands between the options of projects and the web server.
