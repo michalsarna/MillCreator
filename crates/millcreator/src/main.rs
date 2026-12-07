@@ -481,6 +481,8 @@ struct App {
     start_lines: Vec<String>,
     /// A job that waits for the check run to find nothing wrong.
     after_check: Option<machine_ui::AfterCheck>,
+    /// Test: the preview follows the check run.
+    test_follow: Option<base_ui::test_run::TestFollow>,
     playback: base_ui::playback::Playback,
     /// The toolpaths are drawn over the work area.
     toolpaths_on: bool,
@@ -668,6 +670,7 @@ impl App {
             start_from: StartFrom::default(),
             start_lines: vec![],
             after_check: None,
+            test_follow: None,
             playback: base_ui::playback::Playback::default(),
             toolpaths_on: false,
             show_camera: false,

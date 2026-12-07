@@ -83,6 +83,9 @@ impl App {
                 Notice::PhotoReady => self.trips.ready(std::time::Instant::now()),
                 Notice::JobFinished { seconds, issues, checked } => {
                     if checked {
+                        if let Some(mut f) = self.test_follow.take() {
+                            f.finish(self.machine.progress.0, &mut self.view.progress);
+                        }
                         self.finish_check(issues);
                     } else {
                         self.trips.stop();
@@ -161,6 +164,12 @@ impl App {
         // The photos aside: a picture that is due stops the job at its next lift.
         let m = &mut self.machine;
         self.trips.frame_all(self.rigs.recorders(), std::time::Instant::now(), &mut |c| m.photo_cmd(c));
+        // Test: the preview goes on as the controller answers the lines of the check run.
+        if let Some(f) = &mut self.test_follow {
+            if !self.machine.checking() || !f.follow(self.machine.progress.0, &mut self.view.progress, self.playback.playing) {
+                self.test_follow = None;
+            }
+        }
     }
 
     /// How this machine goes aside for a photo: it stops before a rapid move after a lift.
@@ -395,6 +404,7 @@ impl App {
 
     pub(crate) fn abort_job(&mut self) {
         self.after_check = None;
+        self.test_follow = None;
         self.layer_watch.stop();
         self.trips.stop();
         self.machine.stop_job();
@@ -412,10 +422,9 @@ impl App {
         self.machine.line(line);
     }
 
-    /// START, wide: streams the job to the machine (it was in the bar over the work area).
+    /// START, wide, and TEST beside it (blue): streams the job to the machine, or sends it in the check mode of the controller.
     pub(crate) fn start_button(&mut self, ui: &mut egui::Ui) {
         let can = self.can_start();
-        let go = egui::Button::new(RichText::new(tr("Start").to_uppercase()).color(Color32::WHITE).strong()).fill(theme::accent());
         let tip = if can {
             tr("Stream the job to the connected machine")
         } else if self.machine.job_active() || self.machine.job_running() {
@@ -423,9 +432,40 @@ impl App {
         } else {
             tr("Connect to the machine first (Device tab)")
         };
-        if ui.add_enabled_ui(can, |ui| ui.add_sized([ui.available_width(), 40.0], go)).inner.on_hover_text(tip).on_disabled_hover_text(tip).clicked() {
+        let test_tip = base_ui::test_run::test_tip(self.machine.connected, self.machine.job_active() || self.machine.job_running(), self.has_check_mode());
+        let (start, test) = base_ui::test_run::start_and_test(ui, (can, tip), (self.can_test(), test_tip));
+        if start {
             self.start_job();
         }
+        if test {
+            self.test_job();
+        }
+    }
+
+    /// Does the controller have a check mode? Not a plotter that does not speak G-code, and not LinuxCNC (no link).
+    pub(crate) fn has_check_mode(&self) -> bool {
+        !self.device.linuxcnc && !self.machine.is_plotter()
+    }
+
+    pub(crate) fn can_test(&self) -> bool {
+        self.has_check_mode() && self.machine.connected && !self.machine.job_active() && !self.machine.job_running()
+    }
+
+    /// Test: the job in the check mode of the controller (nothing moves) and the preview going on as the controller answers.
+    pub(crate) fn test_job(&mut self) {
+        if !self.can_test() {
+            return;
+        }
+        let Some((lines, _)) = self.job_lines() else { return };
+        self.after_check = None;
+        self.trips.stop();
+        // The preview of the mill goes by the length of the path.
+        self.test_follow = Some(base_ui::test_run::TestFollow::new(&lines, false, 0.0));
+        self.machine.start_job(lines, vec![], vec![], true);
+        self.open_preview();
+        self.playback.playing = false;
+        self.view.progress = 0.0;
+        self.status = tr("Checking the program…").to_string();
     }
 
     /// Trace outline (always the left one) and Outline frame in a row of two, yellow, with From line… under them.
@@ -689,6 +729,31 @@ mod tests {
         }), "check, then the real job");
         let sent: Vec<&str> = a.machine.console.iter().filter(|l| l.dir == Dir::Tx && !l.poll).map(|l| l.text.as_str()).collect();
         assert_eq!(sent.iter().filter(|l| **l == "$C").count(), 2, "check mode is entered and left: {sent:?}");
+    }
+
+    #[test]
+    fn test_checks_the_job_without_moving_and_the_preview_follows_the_answers() {
+        let mut a = connected_app();
+        assert!(a.can_test());
+        a.test_job();
+        assert!(a.show_3d, "the preview opens");
+        assert!(a.test_follow.is_some() && a.after_check.is_none(), "nothing waits for the check");
+        let mut seen = vec![];
+        assert!(until(&mut a, 10.0, |a| {
+            seen.push(a.view.progress);
+            if a.machine.barrier.is_some() {
+                a.machine.continue_job();
+            }
+            !a.machine.job_active()
+        }), "the check ends");
+        assert!(a.test_follow.is_none());
+        assert_eq!(a.view.progress, 1.0, "the whole job was answered");
+        assert!(seen.windows(2).all(|w| w[0] <= w[1]), "the preview only goes on: {seen:?}");
+        assert!(seen.iter().any(|p| *p > 0.0 && *p < 1.0), "it went on step by step: {seen:?}");
+        assert_eq!(a.device.control.stats.jobs, 0, "no job was run");
+        let checks = |a: &App| a.machine.console.iter().filter(|l| l.dir == Dir::Tx && !l.poll && l.text == "$C").count();
+        assert!(until(&mut a, 5.0, |a| checks(a) == 2), "check mode is entered and left: {} times $C", checks(&a));
+        assert_eq!(a.status, tr("The check found nothing wrong."));
     }
 
     #[test]

@@ -679,6 +679,9 @@ mod control_layout_tests {
         // START, then Trace outline (always the left one) and Outline frame in a row of two under STOP, as in LightCreator, and
         // From line… under them.
         assert!(h.query_by_label("START").is_some());
+        // TEST (blue) beside START, on its right.
+        assert_eq!(y(&h, "START"), y(&h, "TEST RUN"));
+        assert!(h.get_by_label("START").rect().right() < h.get_by_label("TEST RUN").rect().left());
         assert_eq!(y(&h, "Trace outline"), y(&h, "Outline frame"));
         assert!(h.get_by_label("Trace outline").rect().left() < h.get_by_label("Outline frame").rect().left(), "the outline is on the left");
         assert!(y(&h, "STOP") < y(&h, "Trace outline") && y(&h, "Outline frame") < y(&h, "From line…") && y(&h, "From line…") < y(&h, "Position"));
@@ -692,7 +695,7 @@ mod control_layout_tests {
         for view in ["Toolpaths", "Preview…"] {
             assert!(h.query_by_label(view).is_some(), "{view} stays in the bar");
         }
-        for gone in ["START", "Trace outline", "Outline frame", "From line…"] {
+        for gone in ["START", "TEST RUN", "Trace outline", "Outline frame", "From line…"] {
             assert!(h.query_by_label(gone).is_none(), "{gone} is only in the Control tab");
         }
     }
