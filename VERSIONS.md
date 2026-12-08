@@ -2,7 +2,7 @@
 
 Each release gets the next version number. Newest first.
 
-## v1.2.8 (not released yet)
+## v1.2.8
 
 * **egui 0.38** (was 0.37; baseCreator v3.6.2): the newest version of the library that draws the windows, with eframe and egui_extras. The rows of lists and menus are one point further apart.
 
