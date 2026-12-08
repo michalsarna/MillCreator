@@ -906,7 +906,7 @@ mod tests {
         let img = base_ui::view3d::solid_picture(&pj, sc.solid.as_ref().unwrap(), rect, 1.0, 400, 300, 1.0);
         let at = |x: f64, y: f64| {
             let p = pj.project([x, y, 0.0]);
-            img.pixels[p.y as usize * 400 + p.x as usize]
+            img.pixels()[p.y as usize * 400 + p.x as usize]
         };
         // The window: 45..75 across, 25..55 from the top of the page (program Y up: 80 - 55 .. 80 - 25).
         assert_eq!(at(60.0, 40.0), egui::Color32::TRANSPARENT, "through the window");
