@@ -926,7 +926,7 @@ mod tests {
         let own = a.stock.color;
         // Pure blue: the shades of the faces keep red and green at nothing.
         let blue = |c: &egui::Color32| c.r() == 0 && c.g() == 0 && c.b() > 40;
-        let mut draw = |a: &mut App| {
+        let draw = |a: &mut App| {
             let mut found = vec![];
             let mut label = false;
             for _ in 0..2 {
