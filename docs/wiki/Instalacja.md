@@ -45,7 +45,7 @@ Zainstaluj `.deb` (`sudo apt install ./millcreator-vX.Y.Z-linux-amd64.deb`), na 
 
 Zainstalowany program otwiera pliki projektów (`.cre`) dwuklikiem. Wszystkie programy (LightCreator, MillCreator, PenCreator, BaseCreator) mają ten sam typ pliku i należy on do programu zainstalowanego lub zaktualizowanego jako ostatni: w Windows instalator przypisuje go swojemu programowi (odinstalowanie zostawia pliki innemu programowi, który je ma); w macOS i Linuksie program przejmuje je przy pierwszym uruchomieniu nowej wersji. Wybór zrobiony w systemie (*Otwórz za pomocą → Zawsze*) ma pierwszeństwo.
 
-Projekt utworzony w innym z programów otwiera się po oknie: **Otwórz w …**, gdy ten program jest zainstalowany, **Pobierz …** (jego część strony programów), gdy go nie ma, **Otwórz tutaj** albo **Anuluj**. **Nie pokazuj więcej** wyłącza okno; **Ustawienia → Opcje programu → Projekty innych programów** włącza je z powrotem.
+Projekt utworzony w innym z programów otwiera się po oknie: **Otwórz w …**, gdy ten program jest zainstalowany, **Pobierz …** (jego część strony programów), gdy go nie ma, **Otwórz tutaj** albo **Anuluj**. **Nie pokazuj więcej** wyłącza okno; **Ustawienia → Opcje programu → Projekty innych programów** włącza je z powrotem. Przyciski stoją obok siebie: **Otwórz tutaj** (zielony), **Otwórz w …** albo **Pobierz …** (niebieski) i **Anuluj** (pomarańczowy). Projekt utworzony w BaseCreator otwiera się bez okna.
 
 ## FreeBSD
 Rozpakuj `millcreator-vX.Y.Z-freebsd-x86_64.tar.gz` i uruchom `millcreator`. Program potrzebuje kilku pakietów i pulpitu X11 albo Wayland (jako root):
