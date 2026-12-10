@@ -2,6 +2,10 @@
 
 Each release gets the next version number. Newest first.
 
+## v1.3.0 (not released yet)
+
+* Built with **baseCreator v3.7.0**: plugins can be of a new kind, **product previews** (a drawing on a T-shirt or a hoodie, for LightCreator and PenCreator); the plugin window lists them among what a plugin brings. MillCreator does not use them.
+
 ## v1.2.9
 
 * **The window of a project of another program** (baseCreator v3.6.3) has a yellow title bar and three big buttons side by side: **Open here** (green), **Open in …** or **Download …** (blue) and **Cancel** (orange). A project created in BaseCreator opens without the window.
