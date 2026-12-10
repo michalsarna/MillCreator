@@ -2,7 +2,7 @@
 
 Each release gets the next version number. Newest first.
 
-## v1.3.0 (not released yet)
+## v1.3.0
 
 * Built with **baseCreator v3.7.0**: plugins can be of a new kind, **product previews** (a drawing on a T-shirt or a hoodie, for LightCreator and PenCreator); the plugin window lists them among what a plugin brings. MillCreator does not use them.
 
