@@ -2,6 +2,10 @@
 
 Each release gets the next version number. Newest first.
 
+## v1.3.1 (not released yet)
+
+* **Tools greyed out when no drawing is in front** (baseCreator v3.7.1): while the preview, the G-code, the camera, the technical drawing or another tab that is only looked at is in front of the pane used last, the tools on the left, the arrange bar on the right and the colours of the layers are greyed out and do nothing. A click anywhere in a pane (not only on its tab) makes it the pane used last, so a click in a drawing brings the tools back.
+
 ## v1.3.0
 
 * Built with **baseCreator v3.7.0**: plugins can be of a new kind, **product previews** (a drawing on a T-shirt or a hoodie, for LightCreator and PenCreator); the plugin window lists them among what a plugin brings. MillCreator does not use them.
