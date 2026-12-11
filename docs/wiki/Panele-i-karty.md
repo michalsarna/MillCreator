@@ -65,7 +65,7 @@ Kliknij jej krzyżyk, kliknij ją **środkowym przyciskiem** albo wybierz **Zamk
 
 ## Na którym rysunku działają narzędzia
 
-Jeden rysunek jest **aktywny**: na nim działają narzędzia, menu i klawisze. Rysunek w innym panelu jest pokazany tylko do oglądania, z własnym przybliżeniem. **Kliknij go albo jego kartę, a stanie się aktywny.**
+Jeden rysunek jest **aktywny**: na nim działają narzędzia, menu i klawisze. Rysunek w innym panelu jest pokazany tylko do oglądania, z własnym przybliżeniem. **Kliknij go albo jego kartę, a stanie się aktywny.** Gdy na wierzchu panelu używanego ostatnio jest podgląd, G-code, kamera albo inna karta tylko do oglądania, narzędzia z lewej, pasek układania z prawej i kolory warstw są wyszarzone; kliknięcie w rysunek przywraca je.
 
 ## Karta w osobnym oknie
 

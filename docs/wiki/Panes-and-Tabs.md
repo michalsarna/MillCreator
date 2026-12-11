@@ -65,7 +65,7 @@ Click its cross, click it with the **middle button**, or choose **Close tab** in
 
 ## Which drawing the tools work on
 
-One drawing is the **active** one: the tools, the menus and the keys work on it. A drawing in another pane is shown for looking only, with a zoom of its own. **Click it, or its tab, to make it the active one.**
+One drawing is the **active** one: the tools, the menus and the keys work on it. A drawing in another pane is shown for looking only, with a zoom of its own. **Click it, or its tab, to make it the active one.** While the preview, the G-code, the camera or another tab that is only looked at is in front of the pane you used last, the tools on the left, the arrange bar on the right and the colours of the layers are greyed out; a click in a drawing brings them back.
 
 ## A tab in a window of its own
 
