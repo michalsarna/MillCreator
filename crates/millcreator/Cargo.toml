@@ -3,7 +3,7 @@ name = "millcreator"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "MillCreator: open-source CNC milling software: layers, bits, toolpaths, 3D view and G-code"
+description = "Open-source CNC mill design and control software"
 
 [dependencies]
 base-core = { git = "https://github.com/michalsarna/baseCreator", tag = "v3.7.1" }
@@ -46,6 +46,7 @@ assets = [
   ["target/release/millcreator", "usr/bin/", "755"],
   ["../../assets/millcreator.desktop", "usr/share/applications/", "644"],
   ["../../assets/millcreator-mime.xml", "usr/share/mime/packages/millcreator.xml", "644"],
+  ["../../assets/io.github.michalsarna.millcreator.metainfo.xml", "usr/share/metainfo/io.github.michalsarna.millcreator.metainfo.xml", "644"],
   ["../../assets/millcreator.thumbnailer", "usr/share/thumbnailers/millcreator.thumbnailer", "644"],
   ["../../assets/icons/icon-48.png", "usr/share/icons/hicolor/48x48/apps/millcreator.png", "644"],
   ["../../assets/icons/icon-128.png", "usr/share/icons/hicolor/128x128/apps/millcreator.png", "644"],
@@ -65,6 +66,7 @@ assets = [
   { source = "target/release/millcreator", dest = "/usr/bin/millcreator", mode = "755" },
   { source = "assets/millcreator.desktop", dest = "/usr/share/applications/millcreator.desktop", mode = "644" },
   { source = "assets/millcreator-mime.xml", dest = "/usr/share/mime/packages/millcreator.xml", mode = "644" },
+  { source = "assets/io.github.michalsarna.millcreator.metainfo.xml", dest = "/usr/share/metainfo/io.github.michalsarna.millcreator.metainfo.xml", mode = "644" },
   { source = "assets/millcreator.thumbnailer", dest = "/usr/share/thumbnailers/millcreator.thumbnailer", mode = "644" },
   { source = "assets/icons/icon-48.png", dest = "/usr/share/icons/hicolor/48x48/apps/millcreator.png", mode = "644" },
   { source = "assets/icons/icon-128.png", dest = "/usr/share/icons/hicolor/128x128/apps/millcreator.png", mode = "644" },
