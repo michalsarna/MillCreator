@@ -20,7 +20,7 @@ pub fn target_of(dev: &Device) -> Option<Target> {
         return None;
     }
     Some(match dev.connection.link {
-        LinkKind::Serial => Target::Serial { port: link::resolve_port(&dev.connection.port, &dev.connection.usb_id, &link::list_port_info()), baud: dev.connection.baud },
+        LinkKind::Serial => Target::Serial { port: link::resolve_port(&dev.connection.port, &dev.connection.usb_id, &link::list_port_info()), baud: dev.connection.baud, release_dtr: dev.connection.release_dtr },
         LinkKind::Tcp => Target::Tcp { host: dev.connection.host.trim().to_string(), port: dev.connection.tcp_port },
     })
 }
