@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- AppStream data of the Linux packages (/usr/share/metainfo): the software centres (GNOME Software, KDE Discover, the
+     App Center of Ubuntu) show the licence, the author and the date of the release of the installed program from it.
+     The release workflow puts the version and the day of the release in the empty releases element. -->
+<component type="desktop-application">
+  <id>io.github.michalsarna.millcreator</id>
+  <name>MillCreator</name>
+  <summary>Design and control software for CNC mills</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT OR Apache-2.0</project_license>
+  <developer id="io.github.michalsarna">
+    <name>MillCreator contributors</name>
+  </developer>
+  <description>
+    <p>MillCreator is an open-source program that designs jobs for CNC mills and runs them.</p>
+    <p>Design shapes, set layers, bits and material, see the job in 3D and write G-code for CNC milling.</p>
+  </description>
+  <launchable type="desktop-id">millcreator.desktop</launchable>
+  <url type="homepage">https://michalsarna.github.io/creatorapps/</url>
+  <url type="bugtracker">https://github.com/michalsarna/MillCreator/issues</url>
+  <url type="help">https://github.com/michalsarna/MillCreator/wiki</url>
+  <url type="vcs-browser">https://github.com/michalsarna/MillCreator</url>
+  <screenshots>
+    <screenshot type="default">
+      <caption>The job in the 3D view</caption>
+      <image>https://raw.githubusercontent.com/michalsarna/MillCreator/main/docs/screenshots/16-3d-view.png</image>
+    </screenshot>
+  </screenshots>
+  <provides>
+    <binary>millcreator</binary>
+    <mediatype>application/x-creator-project</mediatype>
+  </provides>
+  <content_rating type="oars-1.1"/>
+  <releases/>
+</component>
