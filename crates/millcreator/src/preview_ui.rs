@@ -104,7 +104,7 @@ impl App {
     /// has no cuts yet.
     pub(crate) fn shapes_box(&self) -> Option<[f64; 4]> {
         let h = self.device.area.y;
-        self.scene.shapes.iter().filter_map(|s| s.bounds()).reduce(base_core::geom::Rect::union).map(|b| [b.min.x, h - b.max.y, b.max.x, h - b.min.y])
+        self.scene.shapes.iter().filter(|s| !s.nest_area).filter_map(|s| s.bounds()).reduce(base_core::geom::Rect::union).map(|b| [b.min.x, h - b.max.y, b.max.x, h - b.min.y])
     }
 
     /// The two sides of a two-sided project for the 3D view, as seen from side A: the top and the bottom (made again with the program).

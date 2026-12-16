@@ -204,8 +204,8 @@ checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
 
 [[package]]
 name = "base-core"
-version = "3.7.5"
-source = "git+https://github.com/michalsarna/baseCreator?tag=v3.7.5#7423d7cda8dbda00974a5fb327f518942c103049"
+version = "3.7.8"
+source = "git+https://github.com/michalsarna/baseCreator?tag=v3.7.8#ca16749de1593a053b96d9f3d686742f18d657af"
 dependencies = [
  "argon2",
  "base64",
@@ -231,8 +231,8 @@ dependencies = [
 
 [[package]]
 name = "base-ui"
-version = "3.7.5"
-source = "git+https://github.com/michalsarna/baseCreator?tag=v3.7.5#7423d7cda8dbda00974a5fb327f518942c103049"
+version = "3.7.8"
+source = "git+https://github.com/michalsarna/baseCreator?tag=v3.7.8#ca16749de1593a053b96d9f3d686742f18d657af"
 dependencies = [
  "arboard",
  "base-core",
@@ -2387,7 +2387,7 @@ dependencies = [
 
 [[package]]
 name = "millcreator"
-version = "1.3.2"
+version = "1.3.3"
 dependencies = [
  "base-core",
  "base-ui",

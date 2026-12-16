@@ -847,6 +847,8 @@ pub fn generate_sides(scene: &Scene, side_b: Option<&Scene>, layers: &[MillLayer
 }
 
 fn generate_side(scene: &Scene, layers: &[MillLayer], tools: &Library, dev: &Device, stock: &Stock, opts: JobOptions) -> Program {
+    // A nesting area is only a place to nest shapes in: never milled.
+    let scene = &*scene.without_nest_areas();
     let mut prog = Program::default();
     let mut b = Builder { moves: vec![], notes: vec![], at: [0.0, 0.0, dev.safe_z], safe: dev.safe_z, layer: 0, feed: 0.0, plunge: 0.0, dev, zones: zones_of(dev), zone_margin: 1.0, zone_blocked: vec![] };
     run_layers(&mut b, &mut prog, scene, layers, tools, dev, stock, opts.one_by_one);
@@ -1818,6 +1820,23 @@ mod tests {
     /// Where the bit goes down into the material: the ends of the plunges below the surface.
     fn plunge_points(prog: &Program) -> Vec<P3> {
         prog.moves.iter().filter(|m| m.kind == MoveKind::Plunge && m.to[2] < 0.0 && m.from[2] >= 0.0).map(|m| m.to).collect()
+    }
+
+    #[test]
+    fn a_nesting_area_is_never_milled() {
+        let (lib, dev, stock, mut layers) = setup();
+        layers[0].depth = 3.0;
+        layers[0].step_down = 1.5;
+        let mut scene = Scene::default();
+        square(&mut scene, 0, 50.0, 50.0, 40.0);
+        let plain = generate(&scene, &layers, &lib, &dev, &stock);
+        // A big rectangle on the same layer round the square: milled as a rectangle, left out as a nesting area.
+        let area = scene.add(0, Kind::Rect { w: 200.0, h: 150.0 }, Xf::translate(10.0, 10.0));
+        let drawn = generate(&scene, &layers, &lib, &dev, &stock);
+        assert!(drawn.cut_length() > plain.cut_length() + 100.0);
+        scene.shape_mut(area).unwrap().nest_area = true;
+        let with_area = generate(&scene, &layers, &lib, &dev, &stock);
+        assert_eq!(to_gcode(&with_area, &dev, &layers, &lib, "job"), to_gcode(&plain, &dev, &layers, &lib, "job"));
     }
 
     #[test]
