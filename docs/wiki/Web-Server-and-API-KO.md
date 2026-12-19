@@ -26,7 +26,7 @@
 |---|---|
 | `GET /api/status` | 프로그램, 장치(이름, 컨트롤러, 연결 여부, 상태, X, Y), 작업(실행 중 여부, 완료 / 전체 줄 수, 경과 및 추정 초), 프로젝트(파일 이름, 리비전, 설명) |
 | `GET /api/project.svg` | 프로젝트를 SVG로 |
-| `GET /api/cameras` | 카메라 목록: 인덱스, 이름, 활성화 여부, 활성 카메라 여부, `rotation`, `rotated`, `url`(카메라 자체의 http / https 주소, 또는 `null`), `snapshot` |
+| `GET /api/cameras` | 카메라 목록: 인덱스, 이름, 활성화 여부, 활성 카메라 여부, `rotation`, `rotated`, `url`(카메라 자체의 http / https 주소, 또는 `null`. 주소에 로그인 정보가 있으면 내보내지 않고 `null`이며, 이때는 `snapshot`을 사용), `snapshot` |
 | `GET /api/camera.jpg` | 카메라 보기의 최신 화면을 JPEG로(프로그램에서 카메라 보기가 열려 있을 때만; 그렇지 않으면 503) |
 | `POST /api/stop` | 실행 중인 작업을 멈춤(STOP과 같음) |
 | `POST /api/home` | 원점 복귀, 연결되어 있고 실행 중인 작업이 없을 때만 |
