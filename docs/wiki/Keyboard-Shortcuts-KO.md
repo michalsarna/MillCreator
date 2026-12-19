@@ -25,7 +25,7 @@ Windows와 Linux의 Ctrl은 macOS에서 **Cmd**입니다. 단축키는 편집기
 | Delete 또는 Backspace | **삭제**(Delete) (*Del*로 표시) | 편집 |
 | Ctrl+A | **모두 선택**(Select all) | 편집 |
 | Ctrl+G | **그룹**(Group) | 정렬 |
-| Ctrl+Shift+G | **그룹 해제**(Ungroup) | 정렬 |
+| Ctrl+Shift+G / Ctrl+U | **그룹 해제**(Ungroup) | 정렬 |
 | Ctrl+L | **잠금**(Lock) | 정렬 |
 | Ctrl+Shift+L | **잠금 해제**(Unlock) | 정렬 |
 | N | **노드 편집**(Edit nodes) | 정렬 (노드 도구, 아래 참고) |

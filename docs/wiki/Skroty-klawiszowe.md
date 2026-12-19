@@ -23,7 +23,7 @@ Klawisze pokazane obok pozycji menu (zob. [Menu](Menu)). Działają, gdy tylko o
 | Delete albo Backspace | **Usuń** (Delete; w menu *Del*) | Edycja |
 | Ctrl+A | **Zaznacz wszystko** (Select all) | Edycja |
 | Ctrl+G | **Grupuj** (Group) | Rozmieść |
-| Ctrl+Shift+G | **Rozgrupuj** (Ungroup) | Rozmieść |
+| Ctrl+Shift+G / Ctrl+U | **Rozgrupuj** (Ungroup) | Rozmieść |
 | Ctrl+L | **Zablokuj** (Lock) | Rozmieść |
 | Ctrl+Shift+L | **Odblokuj** (Unlock) | Rozmieść |
 | N | **Edytuj węzły** (Edit nodes) | Rozmieść (narzędzie węzłów, zob. niżej) |

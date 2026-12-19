@@ -243,6 +243,8 @@ enum SideTab {
     Zones,
     /// The styles of a picture, while one is selected.
     PictureStyles,
+    /// The tree of the groups, while a grouped shape is selected.
+    Groups,
     /// The tab of a plugin with settings (which one: `App::plugin_tab`).
     Plugin,
 }
@@ -265,12 +267,13 @@ impl SideTab {
             SideTab::Camera => "camera",
             SideTab::Zones => "zones",
             SideTab::PictureStyles => base_ui::editor::style_gallery::TAB_ID,
+            SideTab::Groups => base_ui::editor::group_tree::TAB_ID,
             SideTab::Plugin => "plugin",
         }
     }
 
     fn from_id(id: &str) -> Option<SideTab> {
-        [SideTab::Properties, SideTab::Layers, SideTab::Material, SideTab::Device, SideTab::Control, SideTab::Console, SideTab::Clipart, SideTab::Description, SideTab::Recording, SideTab::Camera, SideTab::Zones, SideTab::PictureStyles].into_iter().find(|t| t.id() == id)
+        [SideTab::Properties, SideTab::Layers, SideTab::Material, SideTab::Device, SideTab::Control, SideTab::Console, SideTab::Clipart, SideTab::Description, SideTab::Recording, SideTab::Camera, SideTab::Zones, SideTab::PictureStyles, SideTab::Groups].into_iter().find(|t| t.id() == id)
     }
 
     fn label(self) -> String {
@@ -287,6 +290,7 @@ impl SideTab {
             SideTab::Camera => tr("Camera").to_string(),
             SideTab::Zones => tr(base_ui::zones_ui::PAGE).to_string(),
             SideTab::PictureStyles => base_ui::editor::style_gallery::tab_label().to_string(),
+            SideTab::Groups => base_ui::editor::group_tree::tab_label().to_string(),
             SideTab::Plugin => String::new(),
         }
     }
@@ -1211,7 +1215,7 @@ impl App {
 
     /// The ids of the tabs that exist only sometimes: the camera view, and the tab of every plugin that has settings.
     fn extra_tabs(&self) -> Vec<&'static str> {
-        self.camera_side_tab().then_some("camera").into_iter().chain((!self.device.zones.is_empty()).then_some("zones")).chain(self.plugins.side_tabs().into_iter().map(|(id, _)| id)).chain(base_ui::editor::style_gallery::picture_selected(self).then_some(base_ui::editor::style_gallery::TAB_ID)).collect()
+        self.camera_side_tab().then_some("camera").into_iter().chain(base_ui::editor::group_tree::group_selected(self).then_some(base_ui::editor::group_tree::TAB_ID)).chain((!self.device.zones.is_empty()).then_some("zones")).chain(self.plugins.side_tabs().into_iter().map(|(id, _)| id)).chain(base_ui::editor::style_gallery::picture_selected(self).then_some(base_ui::editor::style_gallery::TAB_ID)).collect()
     }
 
     /// The label of a tab, also of a tab of a plugin.
@@ -1258,9 +1262,15 @@ impl App {
         if self.side_tab == SideTab::Camera && !extra.contains(&"camera") || self.side_tab == SideTab::Zones && !extra.contains(&"zones") || self.side_tab == SideTab::Plugin && !extra.contains(&self.plugin_tab) || self.side_tab == SideTab::PictureStyles && !extra.contains(&base_ui::editor::style_gallery::TAB_ID) {
             self.side_tab = SideTab::Properties;
         }
-        // A picture that becomes selected shows the tab of its styles.
+        // The tab of the groups goes with the last grouped shape and comes back with the next one, when it was shown.
+        match base_ui::editor::group_tree::follow(self, self.side_tab == SideTab::Groups, self.side_tab == SideTab::Properties) {
+            Some(base_ui::editor::group_tree::Go::Properties) => self.side_tab = SideTab::Properties,
+            Some(base_ui::editor::group_tree::Go::Groups) => self.side_tab = SideTab::Groups,
+            None => {}
+        }
+        // A picture that becomes selected shows the tab of its styles (a picture picked in the tree of the groups leaves the tree open).
         let picture = base_ui::editor::style_gallery::picture_selected(self);
-        if picture && !self.picture_was_selected {
+        if picture && !self.picture_was_selected && self.side_tab != SideTab::Groups {
             self.side_tab = SideTab::PictureStyles;
         }
         self.picture_was_selected = picture;
@@ -1337,6 +1347,7 @@ impl App {
                 egui::ScrollArea::vertical().id_salt("tab_recording").auto_shrink([false, false]).show(ui, |ui| self.recording_tab(ui));
             }
             SideTab::PictureStyles => base_ui::editor::style_gallery::panel(self, ui),
+            SideTab::Groups => base_ui::editor::group_tree::panel(self, ui),
             SideTab::Zones => {
                 let units = base_ui::editor::EditorHost::units(self);
                 let mut zones = self.device.zones.clone();
@@ -2381,7 +2392,7 @@ mod tests {
         use base_ui::menu::{MenuHost, StdAct};
         let mut a = app();
         let acts: Vec<StdAct> = menu::menus().iter().flat_map(|m| m.1.iter()).filter_map(|e| if let base_ui::menu::Entry::Item(menu::Act::Std(s), ..) = e { Some(*s) } else { None }).collect();
-        for s in [StdAct::GridArray, StdAct::CircleArray, StdAct::CopyAlongPath, StdAct::TextOnPath, StdAct::TrimByShape, StdAct::RemoveDuplicates, StdAct::BreakApart, StdAct::SimplifyShapes, StdAct::SerialText, StdAct::MakeCode, StdAct::NestShapes, StdAct::MeasureShapes] {
+        for s in [StdAct::GridArray, StdAct::CircleArray, StdAct::CopyAlongPath, StdAct::TextOnPath, StdAct::BendArc, StdAct::TrimByShape, StdAct::RemoveDuplicates, StdAct::BreakApart, StdAct::SimplifyShapes, StdAct::SerialText, StdAct::MakeCode, StdAct::NestShapes, StdAct::MeasureShapes] {
             assert!(acts.contains(&s), "{s:?} is in a menu");
         }
         // Two equal squares on a layer: the second one goes; the grid window opens from the menu.

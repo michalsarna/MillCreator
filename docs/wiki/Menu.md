@@ -77,7 +77,7 @@ Dalej **Generuj kształt…** (generatory z wtyczek, zob. [Wtyczki](Wtyczki)) i 
 | **Odbij w poziomie**, **Odbij w pionie** | | Odbijają zaznaczenie. |
 | **Obróć 90° w prawo**, **Obróć 90° w lewo** | | Obracają zaznaczenie o ćwierć obrotu. |
 | **Grupuj** (Group) | Ctrl+G | Robi z zaznaczonych kształtów jedną grupę. |
-| **Rozgrupuj** (Ungroup) | Ctrl+Shift+G | Rozbija grupę. |
+| **Rozgrupuj** (Ungroup) | Ctrl+Shift+G / Ctrl+U | Rozbija grupę. |
 | **Zablokuj** (Lock) | Ctrl+L | Kształtów nie można już przesuwać ani zmieniać. |
 | **Odblokuj** (Unlock) | Ctrl+Shift+L | Zwalnia zablokowane kształty. |
 | **Przesuń na wierzch**, **Przesuń na spód** | | Kolejność kształtów. |

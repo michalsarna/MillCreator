@@ -79,7 +79,7 @@
 | **좌우 뒤집기**(Flip horizontal), **상하 뒤집기**(Flip vertical) | | 선택 항목을 대칭으로 뒤집습니다. |
 | **시계 방향 90° 회전**(Rotate 90° CW), **반시계 방향 90° 회전**(Rotate 90° CCW) | | 선택 항목을 4분의 1 바퀴 돌립니다. |
 | **그룹**(Group) | Ctrl+G | 선택한 도형을 하나의 그룹으로 만듭니다. |
-| **그룹 해제**(Ungroup) | Ctrl+Shift+G | 그룹을 풉니다. |
+| **그룹 해제**(Ungroup) | Ctrl+Shift+G / Ctrl+U | 그룹을 풉니다. |
 | **잠금**(Lock) | Ctrl+L | 도형을 더 이상 옮기거나 바꿀 수 없게 합니다. |
 | **잠금 해제**(Unlock) | Ctrl+Shift+L | 잠긴 도형을 풉니다. |
 | **맨 앞으로 가져오기**(Bring to front), **맨 뒤로 보내기**(Send to back) | | 도형의 순서. |
