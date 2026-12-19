@@ -12,6 +12,7 @@ Each release gets the next version number. Newest first.
 * **Ctrl+U** (⌘U on a Mac) ungroups too, as Ctrl+Shift+G does.
 * **The preview is made only when its tab is opened, gone to or clicked**, not while the project is being changed, also with the preview in a pane beside the drawing. When the project has changed since, a line above the picture says so, with a *Refresh* button; TEST and the switch of the side in the preview make it again too. The *Toolpaths* over the work area follow the drawing as before.
 * **The buttons *Preview…* and *Camera view*** bring an open view to the front first when it is behind another tab, in a pane that is not in use or in a window of its own; they close it when it is in front.
+* **Trace outline and Outline frame** of a project without cuts go only round the objects that lie on the work area (with cuts they already did).
 
 ## v1.3.4
 

@@ -159,10 +159,10 @@ impl App {
     }
 
     /// The box of the milled shapes (min x, min y, max x, max y) in the coordinates of the work area, for a project that
-    /// has no cuts yet.
+    /// has no cuts yet. Only those that lie at least partly on the work area, as in the job.
     pub(crate) fn shapes_box(&self) -> Option<[f64; 4]> {
         let h = self.device.area.y;
-        self.scene.shapes.iter().filter(|s| !s.nest_area).filter_map(|s| s.bounds()).reduce(base_core::geom::Rect::union).map(|b| [b.min.x, h - b.max.y, b.max.x, h - b.min.y])
+        self.on_area(&self.scene).shapes.iter().filter_map(|s| s.bounds()).reduce(base_core::geom::Rect::union).map(|b| [b.min.x, h - b.max.y, b.max.x, h - b.min.y])
     }
 
     /// The two sides of a two-sided project for the 3D view, as seen from side A: the top and the bottom (made again with the program).
@@ -1002,6 +1002,21 @@ mod tests {
         frame(&mut a);
         let now = made(&a);
         assert!(!std::sync::Arc::ptr_eq(&now.0, &before.0) && now.1 != before.1 && now.2 != before.2);
+    }
+
+    /// The frame of a project without cuts goes round its shapes: only those on the work area, as the job.
+    #[test]
+    fn the_box_of_the_shapes_leaves_out_what_lies_beside_the_work_area() {
+        let ctx = egui::Context::default();
+        let mut a = App::build(&ctx, None, false);
+        a.new_design();
+        a.scene.add(0, Kind::Rect { w: 10.0, h: 10.0 }, Xf::translate(20.0, 20.0));
+        let on = a.shapes_box().unwrap();
+        a.scene.add(0, Kind::Rect { w: 10.0, h: 10.0 }, Xf::translate(a.device.area.x + 50.0, 20.0));
+        assert_eq!(a.shapes_box(), Some(on));
+        a.layers[0].tool = Some("std-flat-3".into());
+        let (lo, hi) = a.make_program().bounds.unwrap();
+        assert!(lo[0] > 10.0 && hi[0] < 40.0, "the cuts, and so both frames, are of the shape on the work area");
     }
 
     #[test]
