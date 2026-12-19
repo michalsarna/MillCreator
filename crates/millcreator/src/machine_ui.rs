@@ -538,7 +538,8 @@ impl App {
     pub(crate) fn quick_row(&mut self, ui: &mut egui::Ui) {
         use base_ui::control_ui::Quick;
         let moves = self.machine.connected && !self.machine.job_running();
-        match base_ui::control_ui::quick_buttons(ui, moves, self.machine.connected) {
+        let held = self.machine.barrier.is_some() || base_ui::control_ui::may_resume(&self.machine.state, self.machine.job_running());
+        match base_ui::control_ui::quick_buttons(ui, moves, self.machine.connected, held) {
             Some(Quick::Home) => self.machine.home(),
             Some(Quick::Unlock) => self.machine.unlock(),
             Some(Quick::Pause) => self.pause_job(),
