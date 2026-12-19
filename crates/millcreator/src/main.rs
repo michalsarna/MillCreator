@@ -416,6 +416,8 @@ struct App {
     web_job: Option<(std::time::Instant, f64)>,
     /// The last tab was closed: asking whether to close the program or to go back to the start screen.
     ask_quit: bool,
+    /// Saves the projects in the background.
+    pub(crate) saver: base_ui::save_bg::Saver,
     allow_close: bool,
     /// When the tabs that are not shown were last written.
     parked_saved_at: std::time::Instant,
@@ -627,6 +629,7 @@ impl App {
             quitting: false,
             close_program: false,
             ask_quit: false,
+            saver: Default::default(),
             allow_close: false,
             parked_saved_at: std::time::Instant::now(),
             recovery: base_core::autosave::find_all(&data_paths().base, "millcreator"),
@@ -955,12 +958,15 @@ impl App {
         p
     }
 
+    /// Save: to the file the project has in the background, told only when it fails; to a new one (asked for) at once.
     fn save(&mut self, as_new: bool) {
-        let path = match (&self.path, as_new) {
-            (Some(p), false) => Some(p.clone()),
-            _ => rfd::FileDialog::new().add_filter("Project", &[project::EXTENSION]).set_file_name("untitled.cre").save_file(),
-        };
-        let Some(path) = path else { return };
+        if let Some(p) = self.path.clone().filter(|_| !as_new) {
+            self.add_recent(&p);
+            self.save_behind(&p, base_ui::save_bg::Kind::ByHand);
+            return;
+        }
+        let Some(path) = rfd::FileDialog::new().add_filter("Project", &[project::EXTENSION]).set_file_name("untitled.cre").save_file() else { return };
+        self.settle_saves();
         let name = path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
         // Who saves it, and when: kept with the project for the next save too.
         base_ui::authorship_ui::stamp(&mut self.kept.authorship, "MillCreator", VERSION, false);
@@ -973,7 +979,7 @@ impl App {
                 // The project has a name now: what was kept for it while it had none is not needed.
                 self.autosave_saved_by_hand();
             }
-            Err(e) => self.status = format!("Could not save {name}: {e}"),
+            Err(e) => self.saver.failed(&path, &e.to_string()),
         }
     }
 
@@ -1265,11 +1271,9 @@ impl App {
         if self.side_tab == SideTab::Camera && !extra.contains(&"camera") || self.side_tab == SideTab::Zones && !extra.contains(&"zones") || self.side_tab == SideTab::Plugin && !extra.contains(&self.plugin_tab) || self.side_tab == SideTab::PictureStyles && !extra.contains(&base_ui::editor::style_gallery::TAB_ID) {
             self.side_tab = SideTab::Properties;
         }
-        // The tab of the groups goes with the last grouped shape and comes back with the next one, when it was shown.
-        match base_ui::editor::group_tree::follow(self, self.side_tab == SideTab::Groups, self.side_tab == SideTab::Properties) {
-            Some(base_ui::editor::group_tree::Go::Properties) => self.side_tab = SideTab::Properties,
-            Some(base_ui::editor::group_tree::Go::Groups) => self.side_tab = SideTab::Groups,
-            None => {}
+        // The tab of the groups comes forward with a group that is selected or made, and goes with the last one.
+        if let Some(id) = base_ui::editor::group_tree::follow(self, self.shown_tab_id()) {
+            self.pick_side_tab(id);
         }
         // A picture that becomes selected shows the tab of its styles (a picture picked in the tree of the groups leaves the tree open).
         let picture = base_ui::editor::style_gallery::picture_selected(self);
@@ -1524,6 +1528,7 @@ impl App {
             self.camera_pump(&ctx);
             ctx.request_repaint_after(std::time::Duration::from_millis(100));
         }
+        self.saves_tick(&ctx);
         self.autosave_tick(&ctx, false);
         self.sync_picture_layers();
         self.poll_machine();
@@ -2014,6 +2019,11 @@ impl MenuHost for App {
 }
 
 impl eframe::App for App {
+    fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
+        // What is being saved is written before the program goes.
+        self.settle_saves();
+    }
+
     fn save(&mut self, storage: &mut dyn eframe::Storage) {
         // Called every half minute and when the program closes: a last chance to keep the work.
         self.autosave_tick(&egui::Context::default(), true);
@@ -2065,6 +2075,7 @@ fn main() -> eframe::Result {
         native_menu::set_dock_icon(app_icon().1);
         // The object of the 3D view may be drawn by the graphics card when the window is drawn with OpenGL (else the processor).
         base_ui::gl3d::offer(cc.gl.is_some());
+        base_ui::lost_release::install(&cc.egui_ctx);
         let mut app = App::new(cc);
         // The project files: the files the system hands over, and this program as theirs the first time a version runs.
         base_ui::open_files::set_context(&cc.egui_ctx);
@@ -2555,6 +2566,7 @@ mod tests {
         // Edit and save in place.
         a.scene.add(0, Kind::Rect { w: 5.0, h: 5.0 }, Xf::IDENTITY);
         a.save(false);
+        a.settle_saves();
         let saved = Project::from_json(&std::fs::read_to_string(&file).unwrap()).unwrap();
         assert_eq!(saved.scene.shapes.len(), 3);
         assert_eq!(saved.description, "from the laser");
@@ -2603,6 +2615,7 @@ mod tests {
         assert!(a.lock.check(&mut a.scene));
         assert_eq!(a.scene.shapes.len(), shapes, "the drawing is put back");
         a.save(false);
+        a.settle_saves();
         let text = std::fs::read_to_string(&file).unwrap();
         assert!(protect::is_sealed(&text));
         assert_eq!(protect::open(&text, &owner).unwrap().1.access, Access::Owner);
@@ -2683,7 +2696,9 @@ mod tests {
         a.open(file.clone());
         assert!(a.act_enabled(Act::ProjectInfo));
         a.save(false);
+        a.settle_saves();
         a.save(false);
+        a.settle_saves();
         let back = Project::from_json(&std::fs::read_to_string(&file).unwrap()).unwrap().authorship;
         assert_eq!(back.creator.unwrap().name, "Anna");
         assert_eq!(back.contributors.len(), 1);
@@ -2840,6 +2855,7 @@ mod tests {
         let n = a.scene.shapes.len();
         a.touch_rev();
         a.autosave_tick(&egui::Context::default(), true);
+        a.settle_saves();
         assert_eq!(base_core::autosave::find(base, "millcreator").map(|f| f.shapes), Some(n), "kept while it has no name");
         // The program is started again: the start screen has the offer; Recover opens it as a project without a name.
         let mut b = App::build(&egui::Context::default(), None, false);
@@ -2855,6 +2871,7 @@ mod tests {
         // Discard removes it too.
         a.touch_rev();
         a.autosave_tick(&egui::Context::default(), true);
+        a.settle_saves();
         let mut c = App::build(&egui::Context::default(), None, false);
         c.recovery_choice(base_ui::autosave_ui::Recovery::Discard);
         assert!(base_core::autosave::find(base, "millcreator").is_none() && c.recovery.is_empty());
@@ -2871,12 +2888,14 @@ mod tests {
         a.path = Some(file.clone());
         a.touch_rev();
         a.autosave_tick(&egui::Context::default(), true);
+        a.settle_saves();
         let text = std::fs::read_to_string(&file).unwrap();
         assert_eq!(Project::from_json(&text).unwrap().scene.shapes.len(), a.scene.shapes.len());
         assert!(base_core::autosave::find(&data_paths().base, "millcreator").is_none());
         // Nothing changed since: nothing is written again.
         std::fs::remove_file(&file).unwrap();
         a.autosave_tick(&egui::Context::default(), true);
+        a.settle_saves();
         assert!(!file.exists());
         std::fs::remove_dir_all(dir).ok();
     }
@@ -3521,6 +3540,7 @@ mod tests {
         drawn(&mut a, 1);
         let ctx = egui::Context::default();
         a.autosave_tick(&ctx, true);
+        a.settle_saves();
         assert_eq!(base_core::autosave::find_all(base, "millcreator").len(), 1);
         a.discard_active();
         a.close_shown_tab();
@@ -3540,6 +3560,7 @@ mod tests {
         let closing = out.viewport_output.values().any(|v| v.commands.iter().any(|c| matches!(c, egui::ViewportCommand::Close)));
         assert!(closing && a.allow_close);
         a.autosave_tick(&ctx, true);
+        a.settle_saves();
         assert!(!a.any_dirty());
         assert!(base_core::autosave::find_all(base, "millcreator").is_empty(), "nothing the person gave up comes back");
     }
@@ -3558,6 +3579,7 @@ mod tests {
         drawn(&mut a, 2);
         assert!(a.parked_need_autosave());
         a.autosave_tick(&egui::Context::default(), true);
+        a.settle_saves();
         assert!(!a.parked_need_autosave());
         assert_eq!(base_core::autosave::find_all(base, "millcreator").len(), 2, "every unsaved tab has its file");
         // The program is started again: Recover opens each of them in a tab.
