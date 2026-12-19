@@ -23,7 +23,7 @@ The keys shown next to the entries of the menus (see [Menus](Menus)). They work 
 | Delete or Backspace | **Delete** (shown as *Del*) | Edit |
 | Ctrl+A | **Select all** | Edit |
 | Ctrl+G | **Group** | Arrange |
-| Ctrl+Shift+G | **Ungroup** | Arrange |
+| Ctrl+Shift+G / Ctrl+U | **Ungroup** | Arrange |
 | Ctrl+L | **Lock** | Arrange |
 | Ctrl+Shift+L | **Unlock** | Arrange |
 | N | **Edit nodes** | Arrange (the node tool, see below) |

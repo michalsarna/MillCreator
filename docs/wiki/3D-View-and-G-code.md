@@ -14,7 +14,7 @@ From the shapes, the layers, the bits and the device the program makes the moves
 **Toolpaths** (the green button in the bar above the work area) draws the cuts over the drawing in the colour of their layer and the moves above the material in blue-grey; press it again to hide them. The paths follow every change of the drawing.
 
 ## The preview
-**Preview…** (the button above the work area) or **Milling → 3D view of the job…** (Ctrl+Shift+P) opens the **Preview** tab, titled *Preview: name of the project*. It is a tab of the work area like the drawings: drag it to another pane, or right-click it and choose **Open in a separate window** (**Back to the main window** puts it back). Its cross closes it. The preview follows the active drawing and makes the program again after every change of the project.
+**Preview…** (the button above the work area) or **Milling → 3D view of the job…** (Ctrl+Shift+P) opens the **Preview** tab, titled *Preview: name of the project*. It is a tab of the work area like the drawings: drag it to another pane, or right-click it and choose **Open in a separate window** (**Back to the main window** puts it back). Its cross closes it. The preview is of the active drawing. The preview is made when its tab is opened, gone to or clicked, not while you work on the project. With the preview in a pane beside the drawing, a line above the picture says when the project has changed since, and **Refresh** there (or a click on the tab) makes it again.
 
 It shows only the area of the job, **10 % larger than the job** in each direction, as a block of the chosen material with its thickness.
 

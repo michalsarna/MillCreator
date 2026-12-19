@@ -930,7 +930,7 @@ mod tests {
         a.device.cameras = vec![cam];
         a.device.active_camera = 0;
         assert!(!a.camera_work_tab(), "no tab until the view is opened");
-        a.toggle_camera_view();
+        a.toggle_camera_view(&ctx);
         assert!(a.camera_work_tab() && a.cam_ws_shown && !a.camera_side_tab());
         // A drawing tab is picked: the drawing is back, the tab stays in the bar.
         a.switch_to(0);
@@ -950,9 +950,19 @@ mod tests {
         a.device.cameras = vec![CameraSource::url("c", "http://127.0.0.1:9/none.mjpg", 0)];
         a.device.active_camera = 0;
         assert!(!a.extra_tabs_have_camera(), "no camera tab while the view is closed");
-        a.toggle_camera_view();
+        a.toggle_camera_view(&ctx);
         assert_eq!(a.stream_mode, StreamMode::Tab, "a side tab when nothing was chosen");
         assert!(a.camera_side_tab() && a.extra_tabs_have_camera() && a.side_tab == crate::SideTab::Camera);
+        // Behind another tab of the side panel, or in the collapsed panel: the button brings it to the front; in front it is closed.
+        a.side_tab = crate::SideTab::Properties;
+        a.toggle_camera_view(&ctx);
+        assert!(a.show_camera && a.side_tab == crate::SideTab::Camera);
+        a.tabs.collapsed = true;
+        a.toggle_camera_view(&ctx);
+        assert!(a.show_camera && !a.tabs.collapsed);
+        a.toggle_camera_view(&ctx);
+        assert!(!a.show_camera);
+        a.toggle_camera_view(&ctx);
         a.change_mode_for_test(StreamMode::Detached);
         assert!(!a.camera_side_tab() && !a.camera_work_tab() && a.side_tab != crate::SideTab::Camera, "a window of its own");
         // Drawn without a window system the window falls back to the side tab.
@@ -963,7 +973,7 @@ mod tests {
         let mut out = ctx.run_ui(Default::default(), |ui| a.camera_tab(ui));
         out.textures_delta.clear();
         assert_eq!((a.device.camera_view.mode, a.device.cameras[0].view_mode), (3, Some(3)), "kept with the device and the camera");
-        a.toggle_camera_view();
+        a.toggle_camera_view(&ctx);
         assert!(!a.show_camera && !a.camera_work_tab());
         // An old device file without the view still loads, and an untouched view is not written.
         let json = serde_json::to_string(&crate::device::Device::dummy()).unwrap();

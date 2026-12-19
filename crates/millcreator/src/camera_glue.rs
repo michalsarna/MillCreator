@@ -7,6 +7,11 @@ use base_ui::i18n::{tr, trf};
 use base_ui::theme;
 use eframe::egui::{self, Color32, RichText};
 
+/// The window of its own of the camera view.
+fn camera_window_id() -> egui::ViewportId {
+    egui::ViewportId::from_hash_of("millcreator-camera")
+}
+
 impl App {
     /// The device's and the active camera's way of showing the view and its zoom, once the device or the camera changed.
     pub(crate) fn follow_active_camera(&mut self) {
@@ -54,10 +59,20 @@ impl App {
         }
     }
 
-    /// The Camera view button: open the view the way of the camera, or close it.
-    pub(crate) fn toggle_camera_view(&mut self) {
+    /// The Camera view button: open the view the way of the camera; an open one comes to the front, and is closed when it is there
+    /// already.
+    pub(crate) fn toggle_camera_view(&mut self, ctx: &egui::Context) {
         if self.show_camera {
-            self.camera_closed();
+            let in_front = match self.stream_mode {
+                StreamMode::Tab => self.side_tab == SideTab::Camera && !self.tabs.collapsed,
+                StreamMode::Workspace => self.panes.close_or_raise(ctx, base_ui::work_panes::Content::Camera),
+                StreamMode::Detached => base_ui::window::close_or_raise(ctx, camera_window_id()),
+            };
+            if in_front {
+                self.camera_closed();
+            } else {
+                self.show_mode(self.stream_mode);
+            }
             return;
         }
         self.cam_view_for = None;
@@ -152,7 +167,7 @@ impl App {
         if self.stream_mode != StreamMode::Detached {
             return;
         }
-        let id = egui::ViewportId::from_hash_of("millcreator-camera");
+        let id = camera_window_id();
         let saved = self.device.camera_view.clone();
         let logo = self.logo.clone();
         let seen = cv::window(ctx, id, &tr("Camera view"), logo.as_ref(), &saved, |ui| self.camera_tab(ui));

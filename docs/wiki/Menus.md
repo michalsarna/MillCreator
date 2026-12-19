@@ -77,7 +77,7 @@ Then **Generate shape…** (the generators of plugins, see [Plugins](Plugins)) a
 | **Flip horizontal**, **Flip vertical** | | Mirror the selection. |
 | **Rotate 90° CW**, **Rotate 90° CCW** | | Turn the selection by a quarter. |
 | **Group** | Ctrl+G | Makes the selected shapes one group. |
-| **Ungroup** | Ctrl+Shift+G | Takes the group apart. |
+| **Ungroup** | Ctrl+Shift+G / Ctrl+U | Takes the group apart. |
 | **Lock** | Ctrl+L | The shapes can no longer be moved or changed. |
 | **Unlock** | Ctrl+Shift+L | Frees locked shapes. |
 | **Bring to front**, **Send to back** | | The order of the shapes. |

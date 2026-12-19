@@ -25,7 +25,7 @@ Windows 和 Linux 上的 Ctrl 在 macOS 上为 **Cmd**。这些快捷键在编�
 | Delete 或 Backspace | **删除**（**Delete**，显示为 *Del*） | 编辑 |
 | Ctrl+A | **全选**（**Select all**） | 编辑 |
 | Ctrl+G | **组合**（**Group**） | 排列 |
-| Ctrl+Shift+G | **取消组合**（**Ungroup**） | 排列 |
+| Ctrl+Shift+G / Ctrl+U | **取消组合**（**Ungroup**） | 排列 |
 | Ctrl+L | **锁定**（**Lock**） | 排列 |
 | Ctrl+Shift+L | **解锁**（**Unlock**） | 排列 |
 | N | **编辑节点**（**Edit nodes**） | 排列（节点工具，见下文） |
