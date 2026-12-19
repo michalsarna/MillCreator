@@ -514,17 +514,21 @@ impl App {
         }
         base_ui::editor::dims_button(ui, &mut self.ed);
         if base_ui::widgets::window_toggle(ui, &tr("Preview…"), &tr("Open the preview window"), self.show_3d, self.screen == crate::Screen::Editor) {
-            self.toggle_preview();
+            self.toggle_preview(ui.ctx());
         }
         if self.device.camera().is_some() && base_ui::widgets::window_toggle(ui, &tr("Camera view"), &tr("Show the live camera picture of this machine"), self.show_camera, true) {
-            self.toggle_camera_view();
+            self.toggle_camera_view(ui.ctx());
         }
     }
 
-    /// The preview shown or hidden, as its button does.
-    pub(crate) fn toggle_preview(&mut self) {
+    /// The button of the preview: open it; an open one comes to the front (and is made again), and is closed when it is there already.
+    pub(crate) fn toggle_preview(&mut self, ctx: &egui::Context) {
         if self.show_3d {
-            self.show_3d = false;
+            if self.panes.close_or_raise(ctx, base_ui::work_panes::Content::Preview) {
+                self.preview_close();
+            } else {
+                self.pv_hold.refresh();
+            }
         } else {
             self.open_preview();
         }

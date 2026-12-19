@@ -373,7 +373,9 @@ struct App {
     /// The lines of the drawing for the 3D window, kept while the drawing, the work area and the shown layers stay as they are.
     project_lines: Option<((u64, u64, Vec<bool>), Vec<view3d::ProjectLine>)>,
     show_3d: bool,
-    prog: Option<Program>,
+    prog: Option<std::sync::Arc<Program>>,
+    /// What the preview shows: the project as it was when the preview was opened or gone to.
+    pv_hold: base_ui::preview_hold::PreviewHold<preview_ui::Previewed>,
     /// Counts the changes of the project; the program is made again when `job_stamp` differs from `prog_rev`.
     rev: u64,
     /// The layers that hold pictures and were switched to the Picture operation already (so that a person who changes the
@@ -605,6 +607,7 @@ impl App {
             project_lines: None,
             show_3d: false,
             prog: None,
+            pv_hold: Default::default(),
             rev: 0,
             picture_layers: Default::default(),
             show_all_layers: false,
@@ -1938,7 +1941,7 @@ impl MenuHost for App {
             Act::Preview3d => self.open_preview(),
             Act::TechnicalDrawing => self.drawing_open = true,
             Act::ToggleDrawing => self.drawing_open = !self.drawing_open,
-            Act::TogglePreview => self.toggle_preview(),
+            Act::TogglePreview => self.toggle_preview(ctx),
             Act::ExportDrawing(f) => {
                 let sheet = self.drawing_sheet();
                 self.export_drawing_as(&sheet, f);

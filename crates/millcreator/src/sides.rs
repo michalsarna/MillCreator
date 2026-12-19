@@ -36,6 +36,10 @@ impl Sides {
         let n = solid.count();
         Sides { solid, ghosts: true, shown: 0, others: vec![Scene::default(); n], histories: (0..n).map(|_| History::default()).collect() }
     }
+    /// The faces without their undo histories.
+    pub(crate) fn drawings(&self) -> Sides {
+        Sides { solid: self.solid.clone(), ghosts: self.ghosts, shown: self.shown, others: self.others.clone(), histories: vec![] }
+    }
     /// Side B of a sheet is the one shown.
     pub(crate) fn shown_b(&self) -> bool {
         matches!(self.solid.body, Body::Sheet(_)) && self.shown == 1
