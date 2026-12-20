@@ -1116,3 +1116,19 @@ fn pictures_of_posts_and_blocks() {
     }
     shot(&mut h, "block-3d-b.png");
 }
+
+/// With the screen off, or the window minimised or covered, only `App::logic` is called: the work goes on there.
+#[test]
+fn the_work_goes_on_while_the_window_is_not_drawn() {
+    let ctx = egui::Context::default();
+    let mut a = App::build(&ctx, None, false);
+    a.screen = crate::Screen::Editor;
+    a.machine.reconnect_at = Some(std::time::Instant::now());
+    a.device.connection.auto_reconnect = false;
+    a.scene.add(0, base_core::scene::Kind::Ellipse { w: 5.0, h: 5.0 }, base_core::geom::Xf::IDENTITY);
+    a.touch_rev();
+    let out = base_ui::unseen::hidden_pass(&ctx, true, |c| a.unseen_tick(c));
+    let cmds = &out.viewport_commands[&egui::ViewportId::ROOT];
+    assert!(cmds.contains(&egui::ViewportCommand::CancelClose) && a.quitting, "unsaved work is not lost: {cmds:?}");
+    assert!(a.machine.reconnect_at.is_none(), "the machine is looked after");
+}
