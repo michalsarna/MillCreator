@@ -3241,6 +3241,18 @@ mod tests {
         a.pane_event(PaneEvent::Close(Content::Preview));
         frame(&mut a);
         assert!(!a.panes.has(Content::Preview));
+        // Opened again it comes back to the pane it was closed in, also when that pane went away with it.
+        a.show_3d = true;
+        frame(&mut a);
+        assert!(a.panes.move_to(Content::Preview, 2, None));
+        a.pane_event(PaneEvent::Close(Content::Preview));
+        frame(&mut a);
+        assert_eq!(a.panes.layout().len(), 2);
+        a.show_3d = true;
+        frame(&mut a);
+        assert_eq!(a.panes.layout()[2], [Content::Preview]);
+        a.pane_event(PaneEvent::Close(Content::Preview));
+        frame(&mut a);
         a.pane_event(PaneEvent::Close(Content::Doc(second)));
         a.close_shown_tab_for_test(second);
         frame(&mut a);
