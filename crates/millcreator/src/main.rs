@@ -418,6 +418,7 @@ struct App {
     ask_quit: bool,
     /// Saves the projects in the background.
     pub(crate) saver: base_ui::save_bg::Saver,
+    unseen: base_ui::unseen::Unseen,
     allow_close: bool,
     /// When the tabs that are not shown were last written.
     parked_saved_at: std::time::Instant,
@@ -630,6 +631,7 @@ impl App {
             close_program: false,
             ask_quit: false,
             saver: Default::default(),
+            unseen: Default::default(),
             allow_close: false,
             parked_saved_at: std::time::Instant::now(),
             recovery: base_core::autosave::find_all(&data_paths().base, "millcreator"),
@@ -1509,25 +1511,56 @@ impl App {
         base_ui::dialogs::about_window(ctx, &mut self.show_about, &about, self.logo.as_ref());
     }
 
+    /// The recordings of the cameras. One goes on when no view shows its camera (`drawn_last`: a view showed the one in use).
+    fn rigs_tick(&mut self, ctx: &egui::Context, drawn_last: bool) {
+        // Every camera records on its own; the one of the view gets its pictures from the view, the others read their own.
+        self.rigs.lift_mode = true;
+        self.rigs.sync(&self.device.cameras, self.path.as_deref());
+        let view = self.device.camera().map(|_| self.device.active_camera);
+        self.rigs.pump(ctx, &self.device.cameras, view, std::time::Instant::now());
+        if self.rigs.reading() {
+            ctx.request_repaint_after(std::time::Duration::from_millis(100));
+        }
+        if !drawn_last && view.is_some_and(|i| self.rigs.active(i)) {
+            self.camera_pump(ctx);
+            ctx.request_repaint_after(std::time::Duration::from_millis(100));
+        }
+    }
+
+    /// Before every frame, and instead of it while the window is not drawn (the screen is off, the window is minimised or covered):
+    /// the machine, the recordings, the web page and the saving go on then. Nothing may be shown here.
+    pub(crate) fn unseen_tick(&mut self, ctx: &egui::Context) {
+        let busy = self.machine.connected || self.web.on || self.saver.busy() || self.rigs.recorders().iter().any(|r| r.active());
+        if !self.unseen.logic(ctx, busy) {
+            return;
+        }
+        self.web_tick(ctx);
+        // The web page shows the camera while the view is open.
+        let shown = self.web.on && self.cam.is_some();
+        self.rigs_tick(ctx, shown);
+        if shown {
+            self.camera_pump(ctx);
+        }
+        for s in self.saver.poll(ctx) {
+            self.save_done(s);
+        }
+        self.autosave_tick(ctx, false);
+        self.sync_picture_layers();
+        self.poll_machine();
+        self.poll_duet(ctx);
+        if self.close_requested_tick(ctx) {
+            base_ui::unseen::stay_and_ask(ctx);
+        }
+    }
+
     fn draw(&mut self, ui: &mut egui::Ui) {
+        self.unseen.drawn();
         let drawn_last = self.drop_idle_camera();
         let ctx = ui.ctx().clone();
         self.web_tick(&ctx);
         // Before the editor: a key of the control device is not also a key of the editor.
         self.control_devices_frame(&ctx);
-        // A recording goes on when no view shows the camera.
-        // Every camera records on its own; the one of the view gets its pictures from the view, the others read their own.
-        self.rigs.lift_mode = true;
-        self.rigs.sync(&self.device.cameras, self.path.as_deref());
-        let view = self.device.camera().map(|_| self.device.active_camera);
-        self.rigs.pump(&ctx, &self.device.cameras, view, std::time::Instant::now());
-        if self.rigs.reading() {
-            ctx.request_repaint_after(std::time::Duration::from_millis(100));
-        }
-        if !drawn_last && view.is_some_and(|i| self.rigs.active(i)) {
-            self.camera_pump(&ctx);
-            ctx.request_repaint_after(std::time::Duration::from_millis(100));
-        }
+        self.rigs_tick(&ctx, drawn_last);
         self.saves_tick(&ctx);
         self.autosave_tick(&ctx, false);
         self.sync_picture_layers();
@@ -2030,6 +2063,10 @@ impl eframe::App for App {
         for (k, v) in self.settings_pairs() {
             storage.set_string(k, v);
         }
+    }
+
+    fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        self.unseen_tick(ctx);
     }
 
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
