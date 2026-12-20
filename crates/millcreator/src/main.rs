@@ -3282,10 +3282,13 @@ mod tests {
         a.new_design();
         a.side_tab = SideTab::Layers;
         a.place_text(base_core::geom::Pt { x: 20.0, y: 30.0 });
-        assert_eq!(a.side_tab, SideTab::Properties, "the field to type in is there");
+        assert_eq!(a.side_tab, SideTab::Properties, "the font is chosen there");
         assert!(a.ed.focus_text);
         let id = a.ed.sel[0];
-        assert!(matches!(a.scene.shape(id).unwrap().kind, Kind::Text(_)));
+        let Kind::Text(t) = &mut a.scene.shape_mut(id).unwrap().kind else { panic!("a text") };
+        assert!(t.text.is_empty(), "nothing is written in it yet");
+        t.text = "Text".into();
+        a.touch_rev();
         a.preview_gcode();
         a.refresh_gcode_text_after(std::time::Duration::ZERO);
         assert!(a.gcode_texts[0].text.lines().filter(|l| l.starts_with("G1")).count() > 10, "{}", a.gcode_texts[0].text);
