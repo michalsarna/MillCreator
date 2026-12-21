@@ -12,6 +12,7 @@ Each release gets the next version number. Newest first.
 * **Nest into the area** is also in *Arrange* in the menu of the right button (baseCreator v3.8.9).
 * **Trace image draws a smooth line** (baseCreator v3.9.1): the outline runs where the greys at an edge say it is, between the pixels, so slanted and round edges have no steps any more, with sharp corners left sharp. **Smoothing** takes out what ripples are left (0 turns it off), and **Auto** puts the threshold halfway between the background and the shapes. The preview of a big picture is that of the result now.
 * **Trace image makes a group** (baseCreator v3.9.2): every closed line is an object of its own, and *Ungroup* sets them free. A hole stays a hole in the print, in *Convert to image*, in the product preview and in the offset. 3D shapes keep such holes too.
+* **The settings of the jog buttons are off while a job runs** (baseCreator v3.9.3), like the buttons themselves: the step, *Hold to move*, *Keyboard* and the speed. The work position cannot be typed and the coordinate system (G54…G59) cannot be changed in the middle of a job any more. At a pause for a change all of them work.
 
 ## v1.3.8
 

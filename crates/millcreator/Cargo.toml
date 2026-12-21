@@ -6,8 +6,8 @@ license.workspace = true
 description = "Open-source CNC mill design and control software"
 
 [dependencies]
-base-core = { git = "https://github.com/michalsarna/baseCreator", tag = "v3.9.2" }
-base-ui = { git = "https://github.com/michalsarna/baseCreator", tag = "v3.9.2" }
+base-core = { git = "https://github.com/michalsarna/baseCreator", tag = "v3.9.3" }
+base-ui = { git = "https://github.com/michalsarna/baseCreator", tag = "v3.9.3" }
 eframe = { version = "0.38", default-features = false, features = ["clipboard", "default_fonts", "glow", "x11", "wayland", "persistence", "links"] }
 rfd = "0.18"
 serde = { version = "1", features = ["derive"] }
@@ -93,4 +93,4 @@ winit = { version = "0.30", default-features = false }
 # Renders the UI headlessly to PNG for the README screenshots (see src/screenshots.rs).
 egui_kittest = { version = "0.38", features = ["wgpu"] }
 # The harness of the tests against the GRBL simulator (src/grbl_sim_tests.rs).
-base-ui = { git = "https://github.com/michalsarna/baseCreator", tag = "v3.9.2", features = ["sim-tests", "tool-checks"] }
+base-ui = { git = "https://github.com/michalsarna/baseCreator", tag = "v3.9.3", features = ["sim-tests", "tool-checks"] }
