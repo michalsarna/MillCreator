@@ -1058,7 +1058,7 @@ fn run_layer_of(b: &mut Builder, prog: &mut Program, scene: &Scene, li: usize, l
         run_layer(b, &layer, tool, &outlines, &depths, anchors, rest_r, &mut prog.warnings);
         // A 3D shape: the closed shapes of the layer (in the coordinates of the page) as a height map, cut like a relief.
         if layer.op == Operation::Shape3d {
-            let shapes: Vec<Vec<Polyline>> = scene.shapes.iter().filter(|s| s.layer == li && !matches!(s.kind, Kind::Image(_))).map(|s| s.polys().into_iter().filter(|p| p.closed).collect::<Vec<_>>()).filter(|v: &Vec<Polyline>| !v.is_empty()).collect();
+            let shapes: Vec<Vec<Polyline>> = base_core::fill_parts::outlines(scene.shapes.iter().filter(|s| s.layer == li && !matches!(s.kind, Kind::Image(_)))).into_iter().map(|v| v.into_iter().filter(|p| p.closed).collect::<Vec<_>>()).filter(|v: &Vec<Polyline>| !v.is_empty()).collect();
             let step = (tool.dims.diameter * layer.step_over_pct / 100.0).max(0.05);
             let full = depths.last().copied().unwrap_or(layer.depth);
             if let Some(map) = crate::shape3d::height_map(&shapes, &layer.model, full, step, tool.dims.diameter, boundary) {
@@ -3538,6 +3538,25 @@ mod tests {
         let other = generate(&g, &layers, &lib, &dev, &stock);
         assert_ne!(other.moves.len(), prog.moves.len());
         assert!(!serde_json::to_string(&layers[0]).unwrap().contains("sketch_style"));
+    }
+
+    #[test]
+    fn a_hole_of_a_group_stays_a_hole_of_a_3d_shape() {
+        use crate::shape3d::{Form, Model};
+        let (lib, dev, stock, mut layers) = setup();
+        layers[3].op = Operation::Shape3d;
+        layers[3].use_tool(lib.get("std-ball-3").unwrap());
+        layers[3].depth = 3.0;
+        layers[3].step_over_pct = 20.0;
+        layers[3].model = Model { form: Form::Flat, raised: true, ..Model::default() };
+        let mut scene = Scene::default();
+        square(&mut scene, 3, 40.0, 40.0, 40.0);
+        square(&mut scene, 3, 50.0, 50.0, 20.0);
+        // The deepest cut inside the inner square.
+        let mid = |scene: &Scene| generate(scene, &layers, &lib, &dev, &stock).moves.iter().filter(|m| m.kind == MoveKind::Cut && (m.to[0] - 60.0).abs() < 9.5 && (m.to[1] - (dev.area.y - 60.0)).abs() < 9.5).map(|m| m.to[2]).fold(0.0f64, f64::min);
+        assert!(mid(&scene) > -0.1, "two shapes on their own: the inner one adds nothing");
+        scene.shapes.iter_mut().for_each(|s| s.group = Some(1));
+        assert!((mid(&scene) + 3.0).abs() < 1e-6, "a traced shape with its hole: {}", mid(&scene));
     }
 
     #[test]
