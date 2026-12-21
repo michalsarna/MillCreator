@@ -113,10 +113,11 @@ impl App {
         (off, partly, several)
     }
 
-    /// Tell the person what the job leaves out beside its work area (nothing when all of it is on it).
+    /// Tell the person what the job leaves out beside its work area (nothing when all of it is on it, or when they asked not to be
+    /// told again for this project).
     pub(crate) fn note_outside(&self) {
         let (off, partly, several) = self.outside_objects();
-        base_ui::area_note::tell(off, partly, several);
+        base_ui::area_note::tell_job(off, partly, several, &self.ed.outside_quiet);
     }
 
     /// The work area of the drawing that is shown: the face of a post or a block, else the work area of the machine.
