@@ -765,6 +765,8 @@ impl App {
         self.autosave_in_sync();
         self.ed.sel.clear();
         self.ed.node_sel.clear();
+        // Asked and told again about objects beside the work area: a new project, or one opened again.
+        self.ed.outside_quiet = Default::default();
         self.ed.view.need_fit = true;
         self.lock = Default::default();
         self.ed.locked = false;
@@ -875,6 +877,8 @@ impl App {
                 self.history = History::default();
                 self.ed.sel.clear();
                 self.ed.node_sel.clear();
+                // Asked and told again about objects beside the work area: a new project, or one opened again.
+                self.ed.outside_quiet = Default::default();
                 self.ed.view.need_fit = true;
                 self.screen = Screen::Editor;
                 self.add_recent(&path);
@@ -1492,8 +1496,12 @@ impl App {
         self.update.tick(ctx, &update_glue::CONFIG);
         base_ui::alert_ui::window(ctx, &mut self.machine);
         self.program_options_window(ctx);
-        // Objects beside the work area, told when the preview, the G-code or the machine starts.
-        base_ui::area_note::show(ctx);
+        // Objects beside the work area: told when the preview or the G-code opens, asked about before a job starts.
+        if let Some(from) = base_ui::area_note::show(ctx, &mut self.ed.outside_quiet) {
+            if self.can_start() {
+                self.start_job_go(from);
+            }
+        }
         if self.show_project_info {
             let info = base_ui::authorship_ui::Info { path: self.path.as_deref(), authorship: &self.kept.authorship };
             base_ui::authorship_ui::window(ctx, &mut self.show_project_info, &info);

@@ -346,7 +346,15 @@ impl App {
             self.status = tr("Connect to the machine first (Device tab)").to_string();
             return;
         }
-        self.note_outside();
+        // Objects beside the work area: the person is asked first, and nothing is made or sent before *Continue*.
+        let (off, partly, several) = self.outside_objects();
+        if base_ui::area_note::ask_start(off, partly, several, from, &self.ed.outside_quiet) {
+            self.start_job_go(from);
+        }
+    }
+
+    /// Start the job at line `from`, once the person said so (or there was nothing to ask).
+    pub(crate) fn start_job_go(&mut self, from: usize) {
         let Some((all, secs)) = self.job_lines() else { return };
         let lines = match base_core::resume::plan(&all, from, self.device.safe_z, self.device.spindle.spin_up) {
             Ok(l) => l,
@@ -666,12 +674,15 @@ mod tests {
     #[test]
     fn a_job_stops_at_the_change_of_the_bit_and_its_time_is_counted_with_the_device() {
         let mut a = connected_app();
-        // An object beside the work area: the person is told when the machine starts.
+        // An object beside the work area: the person is asked before the machine starts, and nothing runs before Continue.
         let (w, _) = a.work_area();
         a.scene.add(0, base_core::scene::Kind::Rect { w: 5.0, h: 5.0 }, base_core::geom::Xf::translate(w + 40.0, 10.0));
-        base_ui::area_note::tell(0, 0, false);
+        a.touch_rev();
         a.start_job();
-        assert_eq!(base_ui::area_note::shown().map(|o| o.count), Some(1));
+        assert_eq!(base_ui::area_note::asked().map(|(o, from)| (o.count, from)), Some((1, 0)));
+        assert!(!a.machine.job_active(), "not before the answer");
+        let from = base_ui::area_note::answer(true, false, &mut a.ed.outside_quiet).expect("Continue");
+        a.start_job_go(from);
         assert!(until(&mut a, 5.0, |a| a.machine.barrier.is_some()), "the demo job changes the bit");
         assert!(a.status.contains("Change the bit"), "{}", a.status);
         a.machine.continue_job();
