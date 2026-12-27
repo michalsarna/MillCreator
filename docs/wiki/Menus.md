@@ -103,7 +103,7 @@ All of them are explained in [Design Tools](Design-Tools).
 
 | Entry | Key | What it does |
 |---|---|---|
-| **Grid**, **Snap to grid**, **Snap to objects** | | Switches (ticked when on). The grid itself is set in **Settings → View options…**. |
+| **Grid**, **Snap to grid**, **Snap to objects** | | Switches (ticked when on). Snapping takes the secondary grid too when it is on. The grids are set in **Settings → View options…**. |
 | **Zoom in** | Ctrl++ | Zooms in about the middle of the work area (the key is Ctrl and `=`). |
 | **Zoom out** | Ctrl+- | Zooms out. |
 | **Fit bed to window** | Ctrl+Shift+0 | The whole work area in the window. |
