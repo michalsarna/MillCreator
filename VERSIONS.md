@@ -2,9 +2,9 @@
 
 Each release gets the next version number. Newest first.
 
-## v1.4.6 (not released yet)
+## v1.4.6
 
-* baseCreator v4.0.2: nothing changes in MillCreator (the product preview of LightCreator and PenCreator can show the mirror image).
+* baseCreator v4.0.3: nothing changes in MillCreator (the product preview of LightCreator and PenCreator can show the mirror image).
 
 ## v1.4.5
 
