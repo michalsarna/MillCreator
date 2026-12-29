@@ -2,6 +2,10 @@
 
 Each release gets the next version number. Newest first.
 
+## v1.4.8 (not released yet)
+
+* **The name of the selected layer can be read in every colour scheme** (baseCreator v4.0.5): it was written in the accent colour on a fill of the same colour, red on red for example. The colour of a layer has a line round it now, so a dark one is seen on a dark panel.
+
 ## v1.4.7
 
 * **The connection over USB is not lost any more when a line takes a moment to go out** (Windows; baseCreator v4.0.4): a line had only 5 ms to be handed to the port, and when the driver needed longer the program took it for a lost connection, connected again and the job was gone. Now a line has up to 3 seconds. When a connection really is lost, the console says why.
