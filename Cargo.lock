@@ -2438,7 +2438,7 @@ dependencies = [
 
 [[package]]
 name = "millcreator"
-version = "1.4.6"
+version = "1.4.7"
 dependencies = [
  "base-core",
  "base-ui",
