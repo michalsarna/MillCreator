@@ -2,7 +2,7 @@
 
 Each release gets the next version number. Newest first.
 
-## v1.4.8 (not released yet)
+## v1.4.8
 
 * **The name of the selected layer can be read in every colour scheme** (baseCreator v4.0.5): it was written in the accent colour on a fill of the same colour, red on red for example. The colour of a layer has a line round it now, so a dark one is seen on a dark panel.
 
