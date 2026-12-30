@@ -2,6 +2,11 @@
 
 Each release gets the next version number. Newest first.
 
+## v1.4.9
+
+* **The progress of a job in the status bar**: while a job runs or is paused, the bar at the bottom of the window shows a progress bar with the percentage, on every tab, as LightCreator does.
+* **Objects beside the work area are seen on a dark background** (baseCreator v4.0.6): a black line on a nearly black space around the work area was hardly seen. There, a colour that does not stand out is drawn lighter; on the work area the objects keep the colours of their layers, and an object across the edge has each part in the colour for its background. The colours of the layers do not change.
+
 ## v1.4.8
 
 * **The name of the selected layer can be read in every colour scheme** (baseCreator v4.0.5): it was written in the accent colour on a fill of the same colour, red on red for example. The colour of a layer has a line round it now, so a dark one is seen on a dark panel.

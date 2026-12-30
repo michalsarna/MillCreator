@@ -1224,6 +1224,10 @@ impl App {
                     (tr("Disconnected").to_string(), theme::text_dim())
                 };
                 ui.label(RichText::new(text).color(color));
+                if self.machine.job_running() {
+                    let (done, total) = self.machine.progress;
+                    ui.add(egui::ProgressBar::new(done as f32 / total as f32).desired_width(120.0).desired_height(16.0).show_percentage());
+                }
             });
         });
     }

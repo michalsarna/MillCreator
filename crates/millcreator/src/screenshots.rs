@@ -1132,3 +1132,35 @@ fn the_work_goes_on_while_the_window_is_not_drawn() {
     assert!(cmds.contains(&egui::ViewportCommand::CancelClose) && a.quitting, "unsaved work is not lost: {cmds:?}");
     assert!(a.machine.reconnect_at.is_none(), "the machine is looked after");
 }
+
+/// While a job runs, the status bar shows how far it is, whichever tab is open; without a job there is no bar.
+#[test]
+fn the_status_bar_shows_the_progress_of_a_job() {
+    use eframe::egui::accesskit::Role;
+    use egui_kittest::kittest::Queryable;
+    let mut h: Shot = Harness::builder().with_accessibility_check(false).with_size([1280.0, 800.0]).build_ui_state(
+        |ui, state: &mut Option<App>| {
+            let a = state.get_or_insert_with(|| App::build(ui.ctx(), None, false));
+            a.draw(ui);
+        },
+        None,
+    );
+    h.run_steps(2);
+    {
+        let a = app(&mut h);
+        a.use_dummy_device();
+        demo_job(a);
+        a.side_tab = crate::SideTab::Layers;
+        a.machine.connected = true;
+        a.machine.state = "Run".into();
+    }
+    h.run_steps(5);
+    assert!(h.query_by_role(Role::ProgressIndicator).is_none(), "no job, no bar");
+    app(&mut h).machine.progress = (42, 100);
+    h.run_steps(5);
+    let bar = h.get_by_role(Role::ProgressIndicator);
+    assert!(bar.rect().top() > 770.0 && bar.rect().width() > 100.0, "in the status bar: {:?}", bar.rect());
+    app(&mut h).machine.progress = (100, 100);
+    h.run_steps(5);
+    assert!(h.query_by_role(Role::ProgressIndicator).is_none(), "the job is over");
+}
