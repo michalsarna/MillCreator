@@ -44,6 +44,7 @@ In the device settings, page **Probe**, say whether you have a **touch plate** (
 * **Start** streams the whole job; **From line…** (also in the menu *Machine*) starts at a line of the program: the machine is first brought into the state the program has there (units, coordinate system, spindle and its speed, feed, position), at the safe height, and the rest follows. It refuses when it cannot work that out (for example after `G53` or `G92`).
 * **Check the program** (menu *Machine*, or *Check the program before every run* on the page **Jogging**): the controller goes through the program in check mode (`$C`). Nothing moves, and the lines it does not understand are reported with their line number. With the option on, the real job starts only when the check found nothing.
 * **Pauses:** When the program reaches a change of the bit, the machine stops there (the line before it has finished) and a window says which bit to put in. **Probe Z** sets Z again with the plate; **Continue the job** goes on, **Stop the job** ends it. While the job waits you can jog, zero and probe on the Control tab.
+* **Status bar:** the bar at the bottom of the window shows the state of the machine and, while a job runs or is paused, a progress bar with the percentage of the lines the controller has taken.
 * Errors and alarms that come during a job are counted and the first line of each is remembered.
 
 ## Machine menu
