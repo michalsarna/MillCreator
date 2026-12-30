@@ -2,7 +2,7 @@
 
 Each release gets the next version number. Newest first.
 
-## v1.4.9 (not released yet)
+## v1.4.9
 
 * **The progress of a job in the status bar**: while a job runs or is paused, the bar at the bottom of the window shows a progress bar with the percentage, on every tab, as LightCreator does.
 
