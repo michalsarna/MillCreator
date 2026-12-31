@@ -157,6 +157,7 @@ impl App {
                 Notice::TlsFailed => self.status = tr("The measurement at the sensor failed: no contact, or an alarm.").to_string(),
             }
         }
+        self.clock.follow(self.machine.job_now());
         // The layers of the job that are done by now: a picture each, for the time-lapse of the camera.
         for _ in 0..self.layer_watch.progress(self.machine.progress.0) {
             self.rigs.recorders().into_iter().for_each(|r| r.layer_done(std::time::Instant::now()));
@@ -188,12 +189,23 @@ impl App {
         }
     }
 
+    /// Where the bit is on the work area (Y down, as the shapes) and whether it is in the material, when the machine has said it.
+    pub(crate) fn live_bit(&self) -> Option<(base_core::geom::Pt, base_ui::live_tool::ToolAt)> {
+        use base_ui::live_tool::ToolAt;
+        let at = base_ui::editor::EditorHost::work_axes(self).point(self.machine.work_xy()?);
+        let z = self.machine.wpos[2] - self.device.with_stock(&self.stock).z_offset;
+        let state = if !z.is_finite() { ToolAt::Unknown } else if z < -0.001 { ToolAt::Down } else { ToolAt::Up };
+        Some((at, state))
+    }
+
     /// The job is handed to the machine, with its photos aside.
-    fn send_job(&mut self, lines: Vec<String>, before: Vec<String>, after: Vec<String>) {
+    pub(crate) fn send_job(&mut self, lines: Vec<String>, before: Vec<String>, after: Vec<String>) {
         // A picture after each layer of the time-lapse of the camera, when it is on.
         self.layer_watch.start(link::layer_marks(&lines));
         let setup = self.trip_setup();
         let trip_lines = if setup.park.enabled { lines.clone() } else { vec![] };
+        let pace = base_core::job_time::Pace { rapid: self.device.rapid, motion: self.device.motion, dwell: self.device.gcode.flavour.dwell };
+        self.clock.start(base_core::job_time::LineTimes::of(&lines, &pace));
         self.machine.start_job(lines, before, after, false);
         let m = &mut self.machine;
         self.trips.start(&trip_lines, Some(setup), &mut |c| m.photo_cmd(c));
@@ -367,7 +379,6 @@ impl App {
         let lines = base_core::gcode_split::split_long_lines(&lines, &self.device.control.split);
         let Some((before, after)) = self.hook_lines() else { return };
         self.machine.info(trf("Starting job: {} lines, ~{}", &[&lines.len(), &base_ui::widgets::fmt_time(secs)]));
-        self.web_job = Some((std::time::Instant::now(), secs));
         if self.device.control.check_first && from == 0 {
             // The real job waits for a clean check run.
             self.after_check = Some(AfterCheck { lines: lines.clone(), before, after });

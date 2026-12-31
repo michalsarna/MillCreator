@@ -1118,6 +1118,7 @@ fn first_pass(b: &mut Builder, layer: &MillLayer, tool: &Tool, outlines: &[Polyl
         Operation::ProfileOutside | Operation::ProfileInside | Operation::Bore | Operation::DogboneSlot => {
             let d = if layer.op == Operation::ProfileOutside { r } else { -r };
             for ring in ops::offset(&closed_only(outlines), d) {
+                b.feed = layer.feed_of(ring.length());
                 ring_passes(b, &ring, &depths);
             }
         }
@@ -1128,6 +1129,7 @@ fn first_pass(b: &mut Builder, layer: &MillLayer, tool: &Tool, outlines: &[Polyl
         }
         Operation::OnPath | Operation::Chamfer => {
             for line in outlines {
+                b.feed = layer.feed_of(line.length());
                 if line.closed {
                     ring_passes(b, line, &depths);
                 } else {
@@ -1137,6 +1139,7 @@ fn first_pass(b: &mut Builder, layer: &MillLayer, tool: &Tool, outlines: &[Polyl
         }
         Operation::Drill | Operation::Picture | Operation::Face | Operation::VCarve | Operation::DragKnife | Operation::ThreadMill | Operation::Fluting | Operation::Moulding | Operation::Texture | Operation::Shape3d => {}
     }
+    b.feed = layer.feed;
 }
 
 fn run_layer(b: &mut Builder, layer: &MillLayer, tool: &Tool, outlines: &[Polyline], depths: &[f64], anchors: Vec<Pt>, rest_r: Option<f64>, warnings: &mut Vec<Warn>) {
@@ -1173,6 +1176,7 @@ fn run_layer(b: &mut Builder, layer: &MillLayer, tool: &Tool, outlines: &[Polyli
         for (i, (ring, hole)) in rings.iter().zip(&hole).enumerate() {
             let what = if *hole { "Contour of a hole" } else { "Contour" };
             b.note(format!("{what} {} of {n} start: {} mm round", i + 1, num(ring.length())));
+            b.feed = layer.feed_of(ring.length());
             match &plan.lead {
                 Some(lead) => {
                     // The waste is inside the ring of an inside profile, and inside a hole of an outside one.
@@ -1186,6 +1190,7 @@ fn run_layer(b: &mut Builder, layer: &MillLayer, tool: &Tool, outlines: &[Polyli
             }
             b.note_end(format!("{what} {} end", i + 1));
         }
+        b.feed = layer.feed;
     };
     // Clear a region (where the centre of the bit may go) by rings or by a raster, every depth in turn.
     let step = (tool.dims.diameter * layer.step_over_pct / 100.0).max(0.05);
@@ -1276,6 +1281,7 @@ fn run_layer(b: &mut Builder, layer: &MillLayer, tool: &Tool, outlines: &[Polyli
             let outlines = in_cut_order(outlines.to_vec(), b);
             for (i, line) in outlines.iter().enumerate() {
                 b.note(format!("Line {} of {} start: {}, {} mm", i + 1, outlines.len(), if line.closed { "closed" } else { "open" }, num(line.length())));
+                b.feed = layer.feed_of(line.length());
                 // Trochoids: the bit loops along the line, the slot is the loops plus the bit wide.
                 let looped;
                 let (line, ring) = if layer.trochoid.enabled && layer.op == Operation::OnPath {
@@ -1305,6 +1311,7 @@ fn run_layer(b: &mut Builder, layer: &MillLayer, tool: &Tool, outlines: &[Polyli
                 if axis.len() < 2 {
                     continue;
                 }
+                b.feed = layer.feed_of(outlines[*i].length());
                 b.note(format!("Cut {} of {} start: {}, {} mm", n + 1, order.len(), if *closed { "closed" } else { "open" }, num(outlines[*i].length())));
                 // One pass at the full depth: passes back and forth would turn the blade the other way.
                 passes::open_passes(b, &Polyline::new(axis, false), &[full], &plan);
@@ -1416,6 +1423,7 @@ fn run_layer(b: &mut Builder, layer: &MillLayer, tool: &Tool, outlines: &[Polyli
             }
         }
     }
+    b.feed = layer.feed;
     if notes.helix_fallback {
         warnings.push(Warn::new("{}: a helix did not fit somewhere: the ramp along the contour was used there", &[&layer.name]));
     }
@@ -1701,6 +1709,9 @@ pub fn to_gcode_info(prog: &Program, dev: &Device, layers: &[MillLayer], tools: 
                 ];
                 for t in lines {
                     g.push_str(&format!("({})\n", note_text(&t)));
+                }
+                if let Some(s) = l.short.filter(|_| l.op.has_short()) {
+                    g.push_str(&format!("({})\n", note_text(&format!("Lines shorter than {} mm: feed {} mm/min", num(s.below), num(s.speed)))));
                 }
                 here = Here { layer_name: l.name.clone(), layer_index: layer, total_layers: layers.len(), tool: l.tool.as_deref().and_then(|id| tools.get(id)).cloned() };
                 custom(&mut g, &dev.gcode.operation_change, &|n| value_of(&info, &here, n));
@@ -3157,6 +3168,28 @@ mod tests {
     }
 
     /// A bit that comes back after another one is told; the bits one after the other are not.
+    #[test]
+    fn short_lines_have_their_own_feed_where_the_bit_follows_the_shapes() {
+        let (lib, dev, stock, mut layers) = setup();
+        let mut scene = Scene::default();
+        circle(&mut scene, 0, 30.0, 30.0, 6.0);
+        circle(&mut scene, 0, 100.0, 60.0, 50.0);
+        layers[0] = layers[0].clone().with_tool(&lib.builtin[0]);
+        layers[0].op = Operation::OnPath;
+        layers[0].feed = 900.0;
+        let feeds = |layers: &[MillLayer], small: bool| -> std::collections::BTreeSet<i64> {
+            let p = generate(&scene, layers, &lib, &dev, &stock);
+            p.moves.iter().filter(|m| m.kind == MoveKind::Cut && (m.to[0] < 50.0) == small).map(|m| m.feed as i64).collect()
+        };
+        assert_eq!((feeds(&layers, true), feeds(&layers, false)), ([900].into(), [900].into()));
+        layers[0].short = Some(base_core::short_lines::ShortLines { below: 40.0, speed: 300.0 });
+        assert_eq!((feeds(&layers, true), feeds(&layers, false)), ([300].into(), [900].into()), "every pass of the small circle, and only of it");
+        layers[0].op = Operation::ProfileOutside;
+        assert_eq!((feeds(&layers, true), feeds(&layers, false)), ([300].into(), [900].into()));
+        layers[0].op = Operation::Pocket;
+        assert_eq!(feeds(&layers, false), [900].into(), "the rings of a pocket are no details");
+    }
+
     #[test]
     fn a_bit_put_in_again_is_told() {
         let (lib, dev, stock, mut layers) = setup();

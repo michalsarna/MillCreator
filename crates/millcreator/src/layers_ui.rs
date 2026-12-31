@@ -541,6 +541,9 @@ impl App {
                     ui.label(tr("Feed"));
                     changed |= ui.add(egui::DragValue::new(&mut l.feed).range(1.0..=100000.0).unit(" mm/min")).changed();
                     ui.end_row();
+                    if l.op.has_short() {
+                        changed |= base_ui::short_lines_ui::rows(ui, units, l.feed, &mut l.short);
+                    }
                     ui.label(tr("Plunge feed"));
                     changed |= ui.add(egui::DragValue::new(&mut l.plunge).range(1.0..=100000.0).unit(" mm/min")).changed();
                     ui.end_row();

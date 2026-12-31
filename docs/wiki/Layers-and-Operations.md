@@ -33,6 +33,7 @@ Other shapes on the same layer are followed as lines. On a layer with another op
 | Pass depth | how deep one pass goes; the last pass always ends at the full depth. **0 means the full depth in one pass** (a warning says so when that is deeper than the cutting part of the bit); the same for *Pass depth (of the diameter)* of a bit in the library |
 | Step over | for a pocket: the distance between rings, as a part of the diameter |
 | Feed, plunge feed | mm/min in the material and for the plunge |
+| Slower on short lines | Off by default. Lines shorter than **Shorter than** are cut at the **Speed of short lines**, so small letters and details come out cleaner; the whole line counts, so a long curve keeps the feed of the layer. For the operations that follow the lines of the shapes (inside, outside and along the line, holes, chamfer, dogbone slot, drag knife) |
 | Spindle speed | rpm; a value outside the range of the device is reported |
 | Direction | for a profile or a pocket: **As drawn** (what the program always did), **Climb** or **Conventional**. With a clockwise spindle a climb cut keeps the material on the left of the bit (counter-clockwise round a part, clockwise in a pocket); the rings of a hole of a part go the other way round |
 | Stock to leave, Finishing pass | the passes down to the depth stay this far from the line; with *Finishing pass* one more pass at the full depth takes the rest off along the real line |

@@ -13,11 +13,7 @@ impl App {
             self.web_command(c);
         }
         let Some(shared) = shared else { return };
-        let (est, elapsed) = match self.web_job {
-            Some((t, secs)) if self.machine.job_running() => (secs, t.elapsed().as_secs_f64()),
-            Some((_, secs)) => (secs, 0.0),
-            None => (0.0, 0.0),
-        };
+        let (est, elapsed) = (self.clock.total().unwrap_or(0.0), self.clock.elapsed().unwrap_or(0.0));
         let (device, job) = web_api::machine_status(&self.machine, &self.device.name, &format!("{:?}", self.device.connection.grbl_version), est, elapsed);
         let status = json!({
             "app": "MillCreator",

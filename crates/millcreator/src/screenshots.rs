@@ -1163,4 +1163,22 @@ fn the_status_bar_shows_the_progress_of_a_job() {
     app(&mut h).machine.progress = (100, 100);
     h.run_steps(5);
     assert!(h.query_by_role(Role::ProgressIndicator).is_none(), "the job is over");
+    // A real job has the times beside the bar, and the place of the tool is marked on the work area.
+    {
+        let a = app(&mut h);
+        let (lines, _) = a.job_lines().unwrap();
+        a.send_job(lines, vec![], vec![]);
+        a.machine.progress = (42, 100);
+        a.machine.wpos = [60.0, 60.0, -1.0];
+        assert_eq!(a.live_bit().unwrap().1, base_ui::live_tool::ToolAt::Down);
+    }
+    h.run_steps(5);
+    assert!(h.query_by_label_contains("Elapsed 0:00:0").is_some());
+    if let Some(dir) = std::env::var_os("LIVE_SHOTS") {
+        h.render().unwrap().save(std::path::Path::new(&dir).join("live-down.png")).unwrap();
+        app(&mut h).machine.wpos[2] = 5.0;
+        app(&mut h).layers[0].short = Some(base_core::short_lines::ShortLines::for_speed(3000.0));
+        h.run_steps(3);
+        h.render().unwrap().save(std::path::Path::new(&dir).join("live-up.png")).unwrap();
+    }
 }
