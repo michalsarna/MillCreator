@@ -377,6 +377,11 @@ impl Operation {
         matches!(self, Operation::ProfileOutside | Operation::ProfileInside | Operation::Pocket | Operation::OnPath | Operation::Bore | Operation::DogboneSlot | Operation::Drill)
     }
 
+    /// Does the bit follow the lines of the shapes, so that a short one can have a feed of its own (`MillLayer::short`)?
+    pub fn has_short(self) -> bool {
+        matches!(self, Operation::ProfileOutside | Operation::ProfileInside | Operation::OnPath | Operation::Bore | Operation::Chamfer | Operation::DogboneSlot | Operation::DragKnife)
+    }
+
     /// Can a closed shape bound the carving of the layer (`MillLayer::boundary`)? A V-carve, a 3D shape and a relief (of a picture
     /// or of a 3D model).
     pub fn has_boundary(self, picture: PictureMethod) -> bool {
@@ -459,6 +464,9 @@ pub struct MillLayer {
     pub step_over_pct: f64,
     /// Feed in the material (mm/min).
     pub feed: f64,
+    /// Its short lines have a feed of their own (`Operation::has_short`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub short: Option<base_core::short_lines::ShortLines>,
     /// Feed of the plunge (mm/min).
     pub plunge: f64,
     pub rpm: f64,
@@ -619,6 +627,11 @@ impl MillLayer {
         v
     }
 
+    /// The feed along a line of this length (mm).
+    pub fn feed_of(&self, length: f64) -> f64 {
+        base_core::short_lines::speed_of(self.short.filter(|_| self.op.has_short()), self.feed, length)
+    }
+
     /// The boundary of the layer while its operation takes one (`Operation::has_boundary`).
     pub fn active_boundary(&self) -> Option<u64> {
         self.boundary.filter(|_| self.op.has_boundary(self.picture))
@@ -641,6 +654,9 @@ impl MillLayer {
         let t = &self.tabs;
         if !ok(t.length, 0.1, 1000.0) || !ok(t.height, 0.0, 1000.0) || !ok(t.slope, 5.0, 89.0) || !ok(t.spacing, 1.0, 100_000.0) || t.min > 100 || t.max > 100 || t.min > t.max {
             return Err(format!("layer {}: a number of the tabs is out of range", self.name));
+        }
+        if let Some(s) = &self.short {
+            s.check().map_err(|e| format!("layer {}: {e}", self.name))?;
         }
         self.lead.check().map_err(|e| format!("layer {}: {e}", self.name))?;
         self.thread.check().map_err(|e| format!("layer {}: {e}", self.name))?;
@@ -699,6 +715,7 @@ pub fn default_layers(tools: &crate::tools::Library) -> Vec<MillLayer> {
                 step_down: 1.0,
                 step_over_pct: 40.0,
                 feed: 800.0,
+                short: None,
                 plunge: 300.0,
                 rpm: 12000.0,
                 picture: PictureMethod::default(),

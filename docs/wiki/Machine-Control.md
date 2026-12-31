@@ -45,6 +45,8 @@ In the device settings, page **Probe**, say whether you have a **touch plate** (
 * **Check the program** (menu *Machine*, or *Check the program before every run* on the page **Jogging**): the controller goes through the program in check mode (`$C`). Nothing moves, and the lines it does not understand are reported with their line number. With the option on, the real job starts only when the check found nothing.
 * **Pauses:** When the program reaches a change of the bit, the machine stops there (the line before it has finished) and a window says which bit to put in. **Probe Z** sets Z again with the plate; **Continue the job** goes on, **Stop the job** ends it. While the job waits you can jog, zero and probe on the Control tab.
 * **Status bar:** the bar at the bottom of the window shows the state of the machine and, while a job runs or is paused, a progress bar with the percentage of the lines the controller has taken.
+* **The times of the job:** beside the progress bar, how long the job has run and about how long it still takes (**Elapsed 0:04:12, left 0:08:48**); hold the pointer over them for the estimate of the whole job. The time left counts the waits and, when the accelerations of the device are known, the speeding up and slowing down; it follows the pace the machine really keeps and stands still during a pause.
+* **The place of the bit:** while the machine is connected, a mark on the work area shows where the bit is: a red dot when it is below the top of the material, a blue ring when it is above it.
 * Errors and alarms that come during a job are counted and the first line of each is remembered.
 
 ## Machine menu
