@@ -22,3 +22,7 @@ Język, schemat kolorów, opcje widoku, ostatnie pliki, **lista urządzeń** i *
   * **Wtyczki…**, **Język** (30, dla wspólnych tekstów i własnych MillCreatora) i **Schemat kolorów** (18 oraz świąteczne w okolicy świąt).
 * Inne pliki we wspólnym folderze danych: `mill_layer_presets.json` (presety warstw), `saved_positions.json` (zapisane pozycje maszyny), `camera_recording.json` (folder, format wideo i poklatkowe nagrań kamery) oraz folder `camera` na nagrania projektów jeszcze nie zapisanych. Panele i karty obszaru roboczego oraz panel boczny są zapamiętywane z ustawieniami.
 * **Pomoc → Strona projektu na GitHubie** otwiera repozytorium.
+
+## Jedna kopia naraz
+
+Program działa w jednej kopii: uruchomiony jeszcze raz, także przez otwarcie projektu z przeglądarki plików, otwiera projekt w oknie, które już jest, i wysuwa je na wierzch. BaseCreator, LightCreator, MillCreator i PenCreator nadal działają obok siebie. Kopia z własnym folderem danych (zmienna środowiskowa `BASECREATOR_DIR`) liczy się jako inny program.

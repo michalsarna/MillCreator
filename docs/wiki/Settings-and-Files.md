@@ -22,3 +22,7 @@ Language, colour scheme, view options, recent files, **the list of devices** and
   * **Plugins…**, **Language** (30, for the shared texts and MillCreator's own) and **Colour scheme** (18, and festive ones around a holiday).
 * Other files in the shared data folder: `mill_layer_presets.json` (the layer presets), `saved_positions.json` (the saved positions of the machine), `camera_recording.json` (the folder, the video format and the time-lapse of the camera recordings) and the folder `camera` for recordings of projects not saved yet. The panes and tabs of the work area and the side panel are remembered with the settings.
 * **Help → Project page on GitHub** opens the repository.
+
+## One copy at a time
+
+The program runs once: started again, also by opening a project from the file browser, it opens the project in the window that is already there and brings it to the front. BaseCreator, LightCreator, MillCreator and PenCreator still run side by side. A copy with a data folder of its own (the environment variable `BASECREATOR_DIR`) counts as another program.
