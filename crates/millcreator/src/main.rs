@@ -2108,6 +2108,8 @@ fn main() -> eframe::Result {
     if let Some(code) = base_core::mcp::cli(&std::env::args().collect::<Vec<_>>(), "MillCreator", VERSION) {
         std::process::exit(code);
     }
+    // Started again while it runs: the files go to the copy that runs, and this one ends.
+    let Some(_only) = base_ui::one_copy::start("MillCreator", &data_paths().settings) else { return Ok(()) };
     let mut viewport = egui::ViewportBuilder::default()
         .with_title(format!("MillCreator {VERSION}"))
         .with_app_id("millcreator")
