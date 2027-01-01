@@ -73,6 +73,9 @@ A letter without Ctrl chooses a tool of the left palette. The letters are in the
 | Wheel, or a pinch on a touchpad | Zooms about the pointer. |
 | Middle or right button drag | Moves the view, on the work area and beside it (with the **Pan** tool also the left button; a right click that does not move opens the menu). |
 | Shift + click, Ctrl + click | Adds a shape to the selection, or takes it out. |
+| Dragging the line of a shape (or a picture, or a letter) | Moves it. |
+| Dragging from anywhere else, also inside a shape | Draws the selection rectangle. |
+| Shift with **Line (L)** or **Polyline / pen (P)** | The line is level or upright, whichever way the pointer has gone further. |
 | Right click (Select tool) | Selects the shape under the pointer and opens the context menu. |
 | Shift with the zoom tools | Swaps zoom in and zoom out. |
 | Click on a drawing in another pane (or on its tab) | Makes that drawing the active one. |

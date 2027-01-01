@@ -73,6 +73,9 @@ Litera bez Ctrl wybiera narzędzie lewej palety. Litery są w nazwach narzędzi 
 | Kółko albo szczypnięcie na touchpadzie | Powiększa wokół wskaźnika. |
 | Przeciąganie środkowym lub prawym przyciskiem | Przesuwa widok, na obszarze roboczym i obok niego (z narzędziem **Przesuwanie widoku** także lewym; prawy klik bez ruchu otwiera menu). |
 | Shift + klik, Ctrl + klik | Dodaje kształt do zaznaczenia albo go z niego wyjmuje. |
+| Przeciąganie linii kształtu (albo obrazu lub litery) | Przesuwa obiekt. |
+| Przeciąganie z każdego innego miejsca, także z wnętrza kształtu | Rysuje prostokąt zaznaczania. |
+| Shift z **Linią (L)** lub **Linią łamaną / piórem (P)** | Linia jest pozioma albo pionowa, zależnie od tego, w którą stronę kursor odszedł dalej. |
 | Prawy przycisk (narzędzie Zaznaczanie) | Zaznacza kształt pod wskaźnikiem i otwiera menu kontekstowe. |
 | Shift z narzędziami powiększania | Zamienia powiększanie z pomniejszaniem. |
 | Klik na rysunek w innym panelu (albo na jego kartę) | Robi z tego rysunku aktywny. |

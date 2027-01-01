@@ -622,38 +622,6 @@ pub fn generate(scene: &Scene, layers: &[MillLayer], tools: &Library, dev: &Devi
     generate_with(scene, layers, tools, dev, stock, JobOptions::default())
 }
 
-/// The elements among `shapes` in the order they are cut one by one: groups and single shapes, each next one the nearest to where
-/// the head was left (`from`, in the coordinates of the page). Each element is a scene of its own shapes (with the counters of
-/// `scene`); also the middle of the last one, where the next layer starts looking.
-fn elements_by_distance(shapes: &[&Shape], scene: &Scene, from: Pt) -> (Vec<Scene>, Pt) {
-    let mut elements: Vec<(Option<u64>, Vec<Shape>)> = vec![];
-    for s in shapes {
-        match s.group.and_then(|g| elements.iter().position(|(k, _)| *k == Some(g))) {
-            Some(i) => elements[i].1.push((*s).clone()),
-            None => elements.push((s.group, vec![(*s).clone()])),
-        }
-    }
-    let (next_id, next_group) = scene.counters();
-    let center = |e: &[Shape]| -> Pt {
-        match e.iter().filter_map(|s| s.bounds()).reduce(base_core::geom::Rect::union) {
-            Some(b) => Pt::new((b.min.x + b.max.x) / 2.0, (b.min.y + b.max.y) / 2.0),
-            None => Pt::new(0.0, 0.0),
-        }
-    };
-    let mut left: Vec<(Pt, Vec<Shape>)> = elements.into_iter().map(|(_, e)| (center(&e), e)).collect();
-    let (mut at, mut out) = (from, vec![]);
-    while !left.is_empty() {
-        let next = (0..left.len()).min_by(|&a, &b| {
-            let d = |i: usize| (left[i].0.x - at.x).powi(2) + (left[i].0.y - at.y).powi(2);
-            d(a).total_cmp(&d(b))
-        });
-        let (c, e) = left.remove(next.unwrap_or(0));
-        at = c;
-        out.push(Scene::from_parts(e, next_id, next_group));
-    }
-    (out, at)
-}
-
 /// The order the layers are cut in: the order of the list (`layers::layer_order`), except that a layer which starts below the
 /// top of the material comes after every layer that opens its place: one that clears the inside of its shapes from higher up
 /// down to at least where it starts, over the same part of the work area (a pocket, a face; an inside profile, a bore or a
@@ -939,20 +907,25 @@ fn run_layers(b: &mut Builder, prog: &mut Program, scene: &Scene, layers: &[Mill
     // The machine's zero is the bottom left of the work area; the scene counts from the top.
     let mut at = Pt::new(0.0, dev.area.y);
     let mut items: Vec<(usize, Scene)> = vec![];
+    // Where the closed lines are worked as areas, or beside the line, a shape inside another is its hole: the two are cut together.
+    let areas = |s: &Shape| {
+        let lines = matches!(layers[s.layer].op, Operation::OnPath | Operation::Drill | Operation::Bore | Operation::ThreadMill | Operation::Fluting | Operation::DragKnife);
+        (!lines && !s.is_image()).then_some(s.layer)
+    };
+    let (next_id, next_group) = scene.counters();
     for li in order {
         if !layers[li].enabled {
             continue;
         }
         let on_layer: Vec<&Shape> = scene.shapes.iter().filter(|s| s.layer == li).collect();
-        let (elements, end) = elements_by_distance(&on_layer, scene, at);
+        let (elements, end) = base_core::elements::by_distance(scene, &on_layer, at, &areas);
         at = end;
         if boundaries[li].is_some() {
             // A carving with a boundary is one element: the shapes inside it are carved together (a raised shape made alone would
             // have the others inside the boundary cut down round it).
-            let (next_id, next_group) = scene.counters();
             items.push((li, Scene::from_parts(on_layer.into_iter().cloned().collect(), next_id, next_group)));
         } else {
-            items.extend(elements.into_iter().map(|e| (li, e)));
+            items.extend(elements.into_iter().map(|e| (li, Scene::from_parts(e.into_iter().cloned().collect(), next_id, next_group))));
         }
     }
     let total = items.len();
@@ -3211,6 +3184,34 @@ mod tests {
         assert!(told(&layers));
         layers[1].tool = Some("std-flat-3".into());
         assert!(!told(&layers));
+    }
+
+    /// A drawing grouped once more as a whole is still made part by part, the frame round the others last.
+    #[test]
+    fn the_parts_of_a_group_of_groups_are_elements_of_their_own() {
+        let (lib, dev, stock, mut layers) = setup();
+        layers[0].depth = 2.0;
+        layers[0].step_down = 1.0;
+        layers[0].op = Operation::OnPath;
+        let mut scene = Scene::default();
+        let frame = scene.add(0, Kind::Rect { w: 200.0, h: 200.0 }, Xf::translate(0.0, 0.0));
+        let a = scene.add(0, Kind::Rect { w: 30.0, h: 30.0 }, Xf::translate(20.0, 20.0));
+        let b = scene.add(0, Kind::Rect { w: 30.0, h: 30.0 }, Xf::translate(60.0, 20.0));
+        let c = scene.add(0, Kind::Rect { w: 30.0, h: 30.0 }, Xf::translate(120.0, 120.0));
+        for sel in [vec![a, b], vec![frame, a, b, c]] {
+            let units = scene.units(&sel, &|_| false);
+            scene.group_units(&units).unwrap();
+        }
+        let sizes = |p: &Program| -> Vec<String> { p.notes.iter().filter(|n| n.text.contains("start:") && n.text.starts_with("Element")).map(|n| n.text.clone()).collect() };
+        let one = |layers: &[MillLayer]| generate_with(&scene, layers, &lib, &dev, &stock, JobOptions { one_by_one: true, ..Default::default() });
+        let p = one(&layers);
+        assert_eq!(sizes(&p).len(), 3, "{:?}", sizes(&p));
+        assert!(sizes(&p).contains(&"Element 3 of 3 start: 1 objects".to_string()), "{:?}", sizes(&p));
+        let last = p.moves.iter().rev().find(|m| m.kind == MoveKind::Cut).unwrap();
+        assert!([last.from[0], last.to[0]].iter().all(|x| *x < 1.0 || *x > 199.0) || [last.from[1], last.to[1]].iter().all(|y| (*y - dev.area.y).abs() < 1.0 || (*y - dev.area.y + 200.0).abs() < 1.0), "the frame last: {last:?}");
+        // A pocket leaves the shapes inside the frame standing: all of it is one element.
+        layers[0].op = Operation::Pocket;
+        assert_eq!(sizes(&one(&layers)).len(), 1);
     }
 
     #[test]
